@@ -68,13 +68,17 @@ sudo make install   # /usr/local/bin にインストールする
 
 ### Windows(MSYS2 + MinGW-w64)
 
-<https://www.msys2.org/> からインストーラをダウンロードしてインストールし、*MSYS2 MINGW64* のターミナルを起動して次を実行する。
+<https://www.msys2.org/> からインストーラをダウンロードしてインストールし、*MSYS2 UCRT64* のターミナルを起動して次を実行する。
 
 ```sh
 pacman -Syuu
-pacman -S mingw-w64-x86_64-toolchain mingw-w64-x86_64-autotools \
-          mingw-w64-x86_64-glib2 mingw-w64-x86_64-gsl mingw-w64-x86_64-fftw
+pacman -S mingw-w64-ucrt-x86_64-toolchain mingw-w64-ucrt-x86_64-autotools \
+          mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-glib2 \
+          mingw-w64-ucrt-x86_64-gsl mingw-w64-ucrt-x86_64-fftw \
+          mingw-w64-ucrt-x86_64-python
 ```
+
+(`python` は `make check` にだけ必要である。)
 
 そのあとは上の Ubuntu の手順に従う。
 最後に `make bin` を実行すると、実行ファイルが `src/windimp_bin` にコピーされる。これを適当な場所に移動して使う。

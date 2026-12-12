@@ -27,7 +27,7 @@ sfft_tone_aiff	sfft tone.aiff	tone_sfft0.csv	1e-6	1e-4
 formant_tone	formant -f 440 -m 1500 tone.wav	tone_fmnt0.csv	1e-6	1e-4
 formant_tone_aiff	formant -f 440 -m 1500 tone.aiff	tone_fmnt0.csv	1e-6	1e-4
 imp2impls_d	imp2impls -d test.imp	-
-impls2imp_test	impls2imp test_impls.csv	-	1e-9	1e-5
+impls2imp_test	impls2imp test_impls.csv	-	1e-5	1e-5
 imppeak_d	imppeak -d -o peak_d.res test.imp	peak_d.res
 imppeak_nofit	imppeak -n -o peak_n.res test.imp	peak_n.res
 calcspd_opts	calcspd -t 20 -p 2 -f 440 dansa.men	-

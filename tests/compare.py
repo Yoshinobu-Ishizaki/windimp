@@ -34,14 +34,19 @@ def main(argv):
     with open(actual, encoding="utf-8", errors="replace") as fa, \
          open(expected, encoding="utf-8", errors="replace") as fe:
         la, le = fa.readlines(), fe.readlines()
-    if len(la) != len(le):
-        print(f"line count differs: {len(la)} vs {len(le)}")
-        return 1
     for n, (a, e) in enumerate(zip(la, le), 1):
         ta, te = tokens(a), tokens(e)
         if len(ta) != len(te) or not all(same(p, q, rel, absol) for p, q in zip(ta, te)):
+            if len(la) != len(le):
+                print(f"line count differs: {len(la)} vs {len(le)}")
             print(f"line {n} differs:\n  actual:   {a.rstrip()}\n  expected: {e.rstrip()}")
             return 1
+    if len(la) != len(le):
+        n = min(len(la), len(le))
+        extra = (la if len(la) > len(le) else le)[n].rstrip()
+        side = "actual" if len(la) > len(le) else "expected"
+        print(f"line count differs: {len(la)} vs {len(le)}; first extra line ({side}, {n + 1}): {extra}")
+        return 1
     return 0
 
 

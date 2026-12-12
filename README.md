@@ -73,13 +73,17 @@ sudo make install   # installs into /usr/local/bin
 
 ### Windows (MSYS2 + MinGW-w64)
 
-Install <https://www.msys2.org/>, start the *MSYS2 MINGW64* terminal and run
+Install <https://www.msys2.org/>, start the *MSYS2 UCRT64* terminal and run
 
 ```sh
 pacman -Syuu
-pacman -S mingw-w64-x86_64-toolchain mingw-w64-x86_64-autotools \
-          mingw-w64-x86_64-glib2 mingw-w64-x86_64-gsl mingw-w64-x86_64-fftw
+pacman -S mingw-w64-ucrt-x86_64-toolchain mingw-w64-ucrt-x86_64-autotools \
+          mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-glib2 \
+          mingw-w64-ucrt-x86_64-gsl mingw-w64-ucrt-x86_64-fftw \
+          mingw-w64-ucrt-x86_64-python
 ```
+
+(`python` is only needed for `make check`.)
 
 then follow the Ubuntu steps above.  `make bin` copies the
 executables into `src/windimp_bin`, which can be moved anywhere.

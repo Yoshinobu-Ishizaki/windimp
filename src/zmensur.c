@@ -212,6 +212,19 @@ void scale_men(mensur* men,double a )
  * 単純に単一テーパを区分しているだけ
  * OBSOLETE: cannot handle side branch !
  */
+/*
+ * Remainder of a segment of length l cut into pieces of length step.  A
+ * remainder of the order of the rounding error is taken as 0: whether
+ * l - step*num gives exactly 0 or 1e-16 depends on the compiler (fused
+ * multiply-add) and would otherwise add a segment of almost zero length.
+ */
+#define SLICE_EPS 1e-9
+static double slice_rest( double l, double step, int num )
+{
+  double r = l - step*num;
+  return ( fabs(r) <= SLICE_EPS*step ) ? 0.0 : r;
+}
+
 void hokan_men( mensur* men, double step )
 {
   int i,num;
@@ -237,7 +250,7 @@ void hokan_men( mensur* men, double step )
     }
     /* 最後のブランチの調整 */
     df = db;
-    r = l - step*num;
+    r = slice_rest(l,step,num);
     if( r > 0 ){
       /* テーパ計算の確認 */
       db = df + t*r;
@@ -301,7 +314,7 @@ void divide_men( mensur* men, double step )
 
       /* 最後のブランチの調整 */
       db = df;
-      r = l - step*num;
+      r = slice_rest(l,step,num);
       if( r > 0 ){
 	/* テーパ計算の確認 */
 	df = db - t*r;
