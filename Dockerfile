@@ -13,23 +13,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libgsl-dev \
         libfftw3-dev \
         python3 \
-        unzip \
     && rm -rf /var/lib/apt/lists/*
 
-# The source tree, including the bundled cephes-lib.zip
 COPY . /opt/windimp
 
-# cephes math library (bundled as cephes-lib.zip)
-RUN cd /opt \
-    && unzip -q /opt/windimp/cephes-lib.zip \
-    && cd cephes-lib \
-    && aclocal && automake --add-missing && autoconf \
-    && ./configure && make
-
-# windimp: build, run the regression tests, install to /usr/local/bin
+# build, run the regression tests, install to /usr/local/bin
 RUN cd /opt/windimp/src \
     && aclocal && autoheader && automake --add-missing && autoconf \
-    && CEPHES_PATH=/opt/cephes-lib ./configure \
+    && ./configure \
     && make \
     && make check \
     && make install

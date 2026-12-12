@@ -40,7 +40,6 @@ English: [`docs/en`](docs/en/) · 日本語: [`docs/ja`](docs/ja/)
 
 必要なもの: C コンパイラ、GNU autotools、および次のライブラリ。
 
-* [cephes math library](http://sal.linet.gr.jp/)(ビルドしやすい版を `cephes-lib.zip` として同梱。本家は <https://github.com/Yoshinobu-Ishizaki/cephes-lib>)
 * [GSL](http://www.gnu.org/software/gsl/) 1.11 以上
 * [FFTW3](http://www.fftw.org/)
 * [GLib 2](http://www.gtk.org/) 2.12 以上
@@ -50,17 +49,11 @@ English: [`docs/en`](docs/en/) · 日本語: [`docs/ja`](docs/ja/)
 ```sh
 sudo apt update
 sudo apt install -y build-essential automake autoconf pkg-config \
-     libglib2.0-dev libgsl-dev libfftw3-dev python3 unzip
+     libglib2.0-dev libgsl-dev libfftw3-dev python3
 
-# 1. cephes-lib(同梱のアーカイブから)
-unzip cephes-lib.zip -d ..                  # ../cephes-lib ができる
-(cd ../cephes-lib && aclocal && automake --add-missing && autoconf \
-   && ./configure && make)
-
-# 2. windimp
 cd src
 aclocal && autoheader && automake --add-missing && autoconf
-CEPHES_PATH=$(cd ../../cephes-lib && pwd) ./configure
+./configure
 make
 make check          # 任意: 回帰テストを実行する
 sudo make install   # /usr/local/bin にインストールする
@@ -70,7 +63,6 @@ sudo make install   # /usr/local/bin にインストールする
 
 | オプション | 効果 |
 |------------|------|
-| `CEPHES_PATH=dir` または `--with-cephes=dir` | ビルド済みの cephes-lib の場所 |
 | `--enable-sjis` | 実行時の出力を Shift-JIS にする(Windows のコンソール用)。ソースは UTF-8 |
 | `CFLAGS=...` | コンパイラのフラグ(既定は `-g -O2`。`-Wall` は常に付く) |
 
@@ -84,7 +76,7 @@ pacman -S mingw-w64-x86_64-toolchain mingw-w64-x86_64-autotools \
           mingw-w64-x86_64-glib2 mingw-w64-x86_64-gsl mingw-w64-x86_64-fftw
 ```
 
-そのあとは上の Ubuntu の手順に従う(先に cephes-lib をビルドする)。
+そのあとは上の Ubuntu の手順に従う。
 最後に `make bin` を実行すると、実行ファイルが `src/windimp_bin` にコピーされる。これを適当な場所に移動して使う。
 
 > ビルド関連ファイルの最近の整理のあと、Windows でのビルドは**再確認していない**。
@@ -98,7 +90,7 @@ pacman -S mingw-w64-x86_64-toolchain mingw-w64-x86_64-autotools \
 brew install automake autoconf pkg-config glib gsl fftw
 ```
 
-そのあとは上の Ubuntu の手順に従う(先に cephes-lib をビルドする)。
+そのあとは上の Ubuntu の手順に従う。
 `configure.ac` は Darwin を検出し(`OS_DARWIN` の条件と定義)、プラットフォーム固有の設定に使える。
 
 ### Docker
@@ -108,7 +100,7 @@ docker build -t windimp .
 docker run -it windimp
 ```
 
-イメージは、ソースツリーから cephes-lib と windimp をビルドする(プライベートリポジトリへのアクセスやトークンは不要)。
+イメージは、ソースツリーから windimp をビルドする(プライベートリポジトリへのアクセスやトークンは不要)。
 `make check` を実行し、プログラムを `/usr/local/bin` にインストールする。
 
 Windows で Docker を使うには WSL2 が必要である。
@@ -143,7 +135,6 @@ calcspd -f 440 dansa.men     # 440 Hz での管に沿った音圧
 | `sample/` | 入力データと結果の例。[サンプルデータ](docs/ja/samples.md)を参照 |
 | `tests/` | 回帰テスト(`make check`)。[テスト](docs/ja/testing.md)を参照 |
 | `docs/` | ドキュメント(英語と日本語) |
-| `cephes-lib.zip` | 同梱の cephes math library |
 | `Dockerfile` | コンテナのビルド |
 
 ## バージョン
@@ -162,6 +153,6 @@ calcspd -f 440 dansa.men     # 440 Hz での管に沿った音圧
 
 MIT ライセンス([LICENSE](LICENSE))、Copyright (c) 1998-2026 Yoshinobu Ishizaki。
 
-`src/aiff.c`(Apple のコードを含む)と `cephes-lib.zip`(Cephes)は、それぞれ元の条件のままである。
+`src/aiff.c`(Apple のコードを含む)は元の条件のままである。
 GPL のライブラリ GSL と FFTW3 をリンクしたバイナリは、GPL で配布する必要がある。
 詳細は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) を参照すること。

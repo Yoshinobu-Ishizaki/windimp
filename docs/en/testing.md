@@ -83,6 +83,6 @@ Several real bugs were found this way; see the [ChangeLog](../../src/ChangeLog).
 
 ## Docker
 
-The [`Dockerfile`](../../Dockerfile) builds cephes-lib and windimp from the
+The [`Dockerfile`](../../Dockerfile) builds windimp from the
 source tree and runs `make check` while building the image, so a successful
 `docker build` also means that all tests passed inside the container.

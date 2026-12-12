@@ -19,6 +19,10 @@
 	* tests/: CAD/3-D cases removed, samplehorn cases added.
 	* AUTHORS, ChangeLog: old e-mail addresses replaced.
 	* README, docs/: updated for the new scope; the change summary of 1.8.0 removed.
+	* cephes-lib is no longer needed: specfun.c provides J1 (from GSL),
+	  the Struve function H1 (own implementation, checked against mpmath by
+	  the new test specfun_test) and powi.  cephes-lib.zip, CEPHES_PATH and
+	  --with-cephes removed; the build is ./configure && make.
 
 2026-10-10 Claude Sonnet 5.5 (Anthropic) <noreply@anthropic.com>
 

@@ -33,10 +33,8 @@ The original author's wish list is in [src/TODO](src/TODO); its open entries are
 
 ## Build and packaging
 
-- [ ] `make dist`: `EXTRA_DIST` names `sample` and `tosjis.sh` relative to `src/`, but they live in `../sample` and do not exist; `../tests`, `../docs`, the README files and `cephes-lib.zip` are not distributed.
+- [ ] `make dist`: `EXTRA_DIST` names `sample` and `tosjis.sh` relative to `src/`, but they live in `../sample` and do not exist; `../tests`, `../docs` and the README files are not distributed.
 - [ ] `autoreconf -fi` overwrites the tracked `src/INSTALL`; the documented command sequence avoids it, but consider untracking the generated files (`INSTALL`, `COPYING`).
-- [ ] After a change of `configure.ac`, `make` re-runs `configure` **without** `CEPHES_PATH`. Make cephes detection robust (e.g. remember the path in `config.status`, or use pkg-config / `--with-cephes` default `../../cephes-lib`).
-- [ ] `cephes-lib.zip` is the 2020 snapshot; compare with the upstream repository.
 - [ ] Optionally add CI (GitHub Actions) that builds on Ubuntu and runs `make check`, and a Docker image tag with MSYS2.
 
 ## Samples and documentation

@@ -67,5 +67,5 @@ calcimp_dansa	calcimp dansa.men	dansa.imp
 
 ## Docker
 
-[`Dockerfile`](../../Dockerfile) は、ソースツリーから cephes-lib と windimp をビルドし、イメージの作成中に `make check` を実行する。
+[`Dockerfile`](../../Dockerfile) は、ソースツリーから windimp をビルドし、イメージの作成中に `make check` を実行する。
 `docker build` が成功すれば、コンテナ内ですべてのテストが通ったことになる。

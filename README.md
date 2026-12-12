@@ -45,8 +45,6 @@ extension *Markdown Preview Enhanced*.
 
 Requirements: a C compiler, GNU autotools, and the libraries
 
-* [cephes math library](http://sal.linet.gr.jp/) (a build-friendly copy is bundled as `cephes-lib.zip`, upstream:
-  <https://github.com/Yoshinobu-Ishizaki/cephes-lib>)
 * [GSL](http://www.gnu.org/software/gsl/) ≥ 1.11
 * [FFTW3](http://www.fftw.org/)
 * [GLib 2](http://www.gtk.org/) ≥ 2.12
@@ -56,17 +54,11 @@ Requirements: a C compiler, GNU autotools, and the libraries
 ```sh
 sudo apt update
 sudo apt install -y build-essential automake autoconf pkg-config \
-     libglib2.0-dev libgsl-dev libfftw3-dev python3 unzip
+     libglib2.0-dev libgsl-dev libfftw3-dev python3
 
-# 1. cephes-lib (from the bundled archive)
-unzip cephes-lib.zip -d ..                  # creates ../cephes-lib
-(cd ../cephes-lib && aclocal && automake --add-missing && autoconf \
-   && ./configure && make)
-
-# 2. windimp
 cd src
 aclocal && autoheader && automake --add-missing && autoconf
-CEPHES_PATH=$(cd ../../cephes-lib && pwd) ./configure
+./configure
 make
 make check          # optional: run the regression tests
 sudo make install   # installs into /usr/local/bin
@@ -76,7 +68,6 @@ sudo make install   # installs into /usr/local/bin
 
 | option | effect |
 |--------|--------|
-| `CEPHES_PATH=dir` or `--with-cephes=dir` | where the compiled cephes-lib is |
 | `--enable-sjis` | make programs print Shift-JIS (for Windows consoles); sources are UTF-8 |
 | `CFLAGS=...` | compiler flags (default `-g -O2`; `-Wall` is always added) |
 
@@ -90,7 +81,7 @@ pacman -S mingw-w64-x86_64-toolchain mingw-w64-x86_64-autotools \
           mingw-w64-x86_64-glib2 mingw-w64-x86_64-gsl mingw-w64-x86_64-fftw
 ```
 
-then follow the Ubuntu steps above (cephes-lib first).  `make bin` copies the
+then follow the Ubuntu steps above.  `make bin` copies the
 executables into `src/windimp_bin`, which can be moved anywhere.
 
 > The Windows build was **not** re-tested after the latest cleanup of the
@@ -105,7 +96,7 @@ build files were cleaned up in kanutils 1.8.0; **not re-tested since**):
 brew install automake autoconf pkg-config glib gsl fftw
 ```
 
-Then follow the Ubuntu steps above (cephes-lib first).  `configure.ac` detects
+Then follow the Ubuntu steps above.  `configure.ac` detects
 Darwin (`OS_DARWIN` conditional and define) for platform-specific settings.
 
 ### Docker
@@ -115,7 +106,7 @@ docker build -t windimp .
 docker run -it windimp
 ```
 
-The image builds cephes-lib and windimp from the source tree (no network
+The image builds windimp from the source tree (no network
 access to private repositories, no token), runs `make check`, and installs the
 programs into `/usr/local/bin`.
 
@@ -149,7 +140,6 @@ calcspd -f 440 dansa.men     # pressure along the bore at 440 Hz
 | `sample/` | input data and example results, see [samples](docs/en/samples.md) |
 | `tests/` | regression tests (`make check`), see [testing](docs/en/testing.md) |
 | `docs/` | documentation (English and Japanese) |
-| `cephes-lib.zip` | bundled cephes math library |
 | `Dockerfile` | container build |
 
 ## Version
@@ -168,6 +158,6 @@ See [src/ChangeLog](src/ChangeLog) for the details.
 
 MIT License (see [LICENSE](LICENSE)), Copyright (c) 1998-2026 Yoshinobu Ishizaki.
 
-`src/aiff.c` (Apple code) and `cephes-lib.zip` (Cephes) keep their own terms, and
+`src/aiff.c` (Apple code) keeps its own terms, and
 binaries that link the GPL libraries GSL and FFTW3 must be distributed under the
 GPL: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
