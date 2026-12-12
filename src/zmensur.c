@@ -85,7 +85,7 @@ mensur* get_join_men(mensur *inmen, mensur* bhead)
   while(1){
     if( n == NULL ){
       fprintf(stderr,"Caution! Cannot find joining point.\n");
-      exit(-1);
+      exit(255);
     }
     if(n->side != NULL && n->s_type == JOIN ){
       bh = get_first_men(n->side);
@@ -105,7 +105,7 @@ mensur* prepend_men( mensur* inmen,double df,double db,double r,char* comm)
 
   if( new == NULL ){
     fprintf(stderr,"cant create new mensur item\n");
-    exit(-1);
+    exit(255);
   }
   if( inmen != NULL ){
     /* insert new to current pos if inmen has prev */
@@ -127,7 +127,7 @@ mensur* append_men( mensur* inmen ,double df,double db,double r,char* comm)
   new = create_men( df,db,r,comm );
   if( new == NULL ){
     fprintf(stderr,"cant create new mensur item\n");
-    exit(-1);
+    exit(255);
   }
 
   if( inmen != NULL ){
@@ -936,20 +936,20 @@ mensur* read_mensur( char *path )
 
   if( (err = stat(path,&fstatus)) != 0 ){
     fprintf(stderr,"open err at read_mensur : %d\n",err);
-    exit(-1);
+    exit(255);
   }
     
   readbytes = fstatus.st_size;
   readbuffer = malloc( readbytes + 1 );
   if( readbuffer == NULL ){
     fprintf(stderr,"cant assign memory for read.\n");
-    exit(-1);
+    exit(255);
   }
 
   infile = fopen(path,"r");
   if( infile == NULL ){
     fprintf(stderr,"cannot open %s\n",path);
-    exit(-1);
+    exit(255);
   }
   readbytes = fread(readbuffer,1,readbytes,infile);
   readbuffer[readbytes] = '\0';
@@ -967,7 +967,7 @@ mensur* read_mensur( char *path )
   if( men == NULL ){
     /* empty file or title line only: the callers dereference the result */
     fprintf(stderr,"no mensur data found in %s\n",path);
-    exit(-1);
+    exit(255);
   }
 
   resolve_child(men);
@@ -1173,6 +1173,14 @@ void do_calc_imp( double frq, mensur* men )
     men->ui = men->uo;
     men->m11 = men->m22 = 1.0;
     men->m12 = men->m21 = 0.0;
+    /* a cell of zero length passes the load impedance through.  zi was not
+       set here, so it stayed 0 and the cell acted as a short circuit (seen
+       where two branches start at the same point, e.g. a tone hole and a
+       valve: build_men() then inserts such a cell). */
+    if( men->side == NULL && men->next->y == 0.0 )
+      men->y = 0.0;       /* infinite impedance (closed end) behind it */
+    else
+      men->zi = men->zo;
   }else{
     d1 = men->df;
     d2 = men->db;

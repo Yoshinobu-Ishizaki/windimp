@@ -118,7 +118,7 @@ double* read_ires(FILE *in,double* delta, unsigned long *num)
     buf = malloc( sizeof(double) * DSIZE );
     if( buf == NULL ){
 	fprintf(stderr,"cant allocate memory\n");
-	exit(-1);
+	exit(255);
     }
     count = DSIZE;
 
@@ -141,7 +141,7 @@ double* read_ires(FILE *in,double* delta, unsigned long *num)
 	    buf = realloc( buf, sizeof(double) * count );
 	    if( buf == NULL ){
 		fprintf(stderr,"memory full\n");
-		exit(-1);
+		exit(255);
 	    }
 	}
     }
@@ -238,7 +238,7 @@ int16* double_to_int16( double* data, double sf,unsigned long num )
     out = malloc( sizeof(int16) * num );
     if( out == NULL ){
 	fprintf(stderr,"cant assign memory to blow16\n");
-	exit(-1);
+	exit(255);
     }
     
     for( i = 0; i < num; i++ ){
@@ -280,7 +280,7 @@ int main( int argc, char* argv[])
     fin = fopen(fname,"r");
     if( fin == NULL ){
 	fprintf(stderr,"cant open file %s\n",fname);
-	exit(-1);
+	exit(255);
     }
     
     if( strlen(outname) == 0 ){
@@ -332,7 +332,7 @@ int main( int argc, char* argv[])
     fout = fopen(outname,"wb");
     if( fout == NULL ){
 	fprintf(stderr,"cant open %s to write\n",outname);
-	exit(-1);
+	exit(255);
     }
     
     sprintf(header,"Pb:%f,ts:%f,frq:%f,ires:%s",Pb,ts,fp,fname);

@@ -78,7 +78,7 @@ int main( int argc,char* argv[])
 	infile = fopen(infilename,"r");
 	if( infile == NULL ){
 	    fprintf(stderr,"cant open %s\n",infilename);
-	    exit(-1);
+	    exit(255);
 	}
 	
 	xl = malloc(sizeof(double)*data_count);
@@ -158,7 +158,7 @@ int main( int argc,char* argv[])
 	cbuf = fftw_malloc(sizeof(fftw_complex) * (count + 1));
 	if( fft == NULL || tm == NULL || cbuf == NULL ){
 	    fprintf(stderr,"cant allocate memory\n");
-	    exit(-1);
+	    exit(255);
 	}
 
 	/* store data to complex buffer (frequency domain) */

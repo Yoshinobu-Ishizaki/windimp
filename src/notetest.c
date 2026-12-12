@@ -18,7 +18,7 @@ int main( int argc, char* argv[] )
 
   if( argc < 2 ){
     fprintf(stderr, "notetest frq basefrq. basefrq can be omitted.\n");
-    exit(-1);
+    exit(255);
   }
 
   frq = atof(argv[1]);

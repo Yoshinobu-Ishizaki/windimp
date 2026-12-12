@@ -16,7 +16,7 @@ int main( int argc, char *argv[])
 
     if( argc < 2 ){
 	fprintf(stderr,"wavread <file.wav|file.aiff>\n");
-	exit(-1);
+	exit(255);
     }
 
     /* data = (int16*)m_malloc(sizeof(int16)*32768); */
@@ -25,13 +25,13 @@ int main( int argc, char *argv[])
     fin = fopen(path,"rb");
     if( fin == NULL ){
 	fprintf(stderr,"cannot open %s\n",path);
-	exit(-1);
+	exit(255);
     }
     data = read_sound(fin,&common,NULL);
     fclose(fin);
     if( data == NULL ){
 	fprintf(stderr,"no sound data found in %s\n",path);
-	exit(-1);
+	exit(255);
     }
 
     pts = common.numSampleFrames * common.numChannels;

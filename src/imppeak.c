@@ -449,7 +449,7 @@ int main(int argc,char* argv[])
     fout = fopen(out_name,"w");
     if( fout == NULL ){
       fprintf(stderr,"cant open file %s to write\n",out_name);
-      exit(-1);
+      exit(255);
     }
   }
 

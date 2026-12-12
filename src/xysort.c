@@ -48,7 +48,7 @@ void parse_opt(int argc,char* argv[])
 	    break;
 	case '?':
 	    fprintf(stderr,"unrecognizable option %c\n",optopt);
-	    exit(-1);
+	    exit(255);
 	    break;
 	}
     }

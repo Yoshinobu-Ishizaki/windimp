@@ -82,7 +82,7 @@ int main( int argc, char *argv[])
     fd = fopen(fname,"r");
     if( fd == NULL ){
 	fprintf(stderr,"cant open file %s\n",fname);
-	exit(-1);
+	exit(255);
     }
 
     xlist = malloc(sizeof(double)*data_count);

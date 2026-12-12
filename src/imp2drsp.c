@@ -70,13 +70,13 @@ int main( int argc,char* argv[])
 
     if( infilename == NULL ){
 	usage(message);
-	exit(-1);
+	exit(255);
     }
 
     infile = fopen(infilename,"r");
     if( infile == NULL ){
 	fprintf(stderr,"cant open %s\n",infilename);
-	exit(-1);
+	exit(255);
     }
 
     xlist = malloc(sizeof(double)*data_count);

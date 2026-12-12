@@ -93,7 +93,7 @@ int main( int argc, char* argv[])
 		se = s - sr;
 		if( se < 0 ){
 		    fprintf(stderr,"migite is larger than bell\n");
-		    exit(-1);
+		    exit(255);
 		}
 		y2 = sqrt(4/PI*se);
 		printf("%f,%f\n",x,y2);

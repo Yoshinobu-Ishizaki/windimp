@@ -193,7 +193,7 @@ int main(int argc,char* argv[])
     file = fopen(filename,"r");
     if( file == NULL ){
 	fprintf(stderr,"cant open file %s\n",filename);
-	exit(-1);
+	exit(255);
     }
     xy = m_malloc(sizeof(struct xylist));
     xy->data = m_malloc(sizeof(struct xy)*ln);
@@ -307,7 +307,7 @@ int main(int argc,char* argv[])
     fout = fopen(out_name,"w");
     if( fout == NULL ){
 	fprintf(stderr,"cant open file %s to write\n",out_name);
-	exit(-1);
+	exit(255);
     }
     
     /* find fitted peak */
@@ -315,7 +315,7 @@ int main(int argc,char* argv[])
     if( fitting > 0 ){
 	pxy = (struct xy*)malloc( sizeof(struct xy) * found );
 	if( pxy == NULL )
-	    exit(-1);
+	    exit(255);
 	
 	d = pxy;
 	for( i = 0; i < found ; i++,d++){

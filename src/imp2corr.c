@@ -74,7 +74,7 @@ int main( int argc,char* argv[])
 	infile = fopen(infilename,"r");
 	if( infile == NULL ){
 	    fprintf(stderr,"cant open %s\n",infilename);
-	    exit(-1);
+	    exit(255);
 	}
 	
 	xl = m_malloc(sizeof(double)*data_count);

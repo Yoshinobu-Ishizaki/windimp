@@ -177,7 +177,7 @@ void check_ptr(void* ptr)
     if( ptr == NULL ){
 	fprintf(stderr,
 		"Can't assign memory at %s line %u.\n",__FILE__,__LINE__);
-	exit(-1);
+	exit(255);
     }
 }
 

@@ -97,7 +97,7 @@ int main( int argc,char* argv[])
 #if 0 
   if( deriv == 0 && strlen(xfile) == 0 && pitch == 0 ){
     fprintf(stderr,"-x,-p,-dのどれかのオプションを指定してください。\n");
-    exit(-1);
+    exit(255);
   }
 #endif
   /* もしpathが空だったら標準入力を読み込む */

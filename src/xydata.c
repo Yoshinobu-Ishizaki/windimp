@@ -68,7 +68,7 @@ struct xylist* read_xy( char* inpath, int with_comment )
     infile = fopen(inpath,"r");
     if( infile == NULL ){
       fprintf(stderr,"Error : can't open \"%s\"\n",inpath);
-      exit(-1);
+      exit(255);
     }
   }
     

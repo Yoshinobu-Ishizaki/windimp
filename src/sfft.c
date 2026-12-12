@@ -91,7 +91,7 @@ void parse_opt( int argc, char* argv[])
 	case 'o':
 	    if( strlen(optarg) > 255 ){
 		fprintf(stderr,"out_name %s is too long.\n",optarg);
-		exit(-1);
+		exit(255);
 	    }
 	    strcpy(out_name,optarg); /* length checked above */
 	    break;
@@ -121,7 +121,7 @@ int main( int argc, char* argv[])
     infile = fopen(in_name,"rb");
     if( infile == NULL ){
 	fprintf(stderr,"cannot open %s\n",in_name);
-	exit(-1);
+	exit(255);
     }
     snd_buff = read_sound(infile,&chunk,snd_header);
     fclose(infile);
@@ -204,7 +204,7 @@ int main( int argc, char* argv[])
     outfile = fopen(out_name,"w");
     if( outfile == NULL ){
 	fprintf(stderr,"cannot open %s\n",out_name);
-	exit(-1);
+	exit(255);
     }
     
     /* info */
