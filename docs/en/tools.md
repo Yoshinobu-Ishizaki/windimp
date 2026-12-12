@@ -1,0 +1,246 @@
+# Tool reference
+
+[日本語](../ja/tools.md) · [Docs index](../../README.md#documentation)
+
+Every tool is a command-line program; `PROGRAM -h` prints its usage (in
+Japanese) and `PROGRAM -v` the version.  Lines in `console` blocks that start
+with `$ ` are run by `make check` (see [testing](testing.md)); they are executed
+inside a copy of [`sample/`](../../sample/), and their output is compared with
+`tests/expected/`.  Only the first lines of each output are shown here.
+
+| group | tools |
+|-------|-------|
+| [Acoustics](#acoustics) | `calcimp` `calcspd` `imppeak` `imp2drsp` `imp2adm` `imp2corr` `imp2impls` `impls2imp` `resppeak` `blow` `sblow` `sfft` `formant` |
+| [Mensur utilities](#mensur-utilities) | `menlen` `menvol` `men2xy` `xy2men` `reversemen` `zmen2men` `righthand` |
+| [XY utilities](#xy-utilities) | `reslice` `intrplte` `smoothing` `xysort` |
+
+## Acoustics
+
+### `calcimp` — input impedance
+
+```text
+calcimp [-m maxfreq] [-s step | -n count] [-t temp] [-O]
+        [-R pipe|buffle|none] [-D wall|none] [-o out | -o -] file.men
+```
+
+Reads a [mensur](file-formats.md#men--mensur-bore-profile) (plain or
+[extended](zmensur.md)) and writes the input impedance to `file.imp`
+(the input name with its extension replaced).  Theory:
+[theory](theory.md).
+
+| option | meaning |
+|--------|---------|
+| `-m f` | highest frequency, default 2000 Hz |
+| `-s df` | frequency step, default 2.5 Hz |
+| `-n N` | number of steps (overrides `-s`: step = max / N) |
+| `-t T` | temperature in °C, default 24 |
+| `-O` | write the pressure ratio end/input instead of the impedance |
+| `-R` | radiation model: `pipe` (default, unflanged), `buffle` (infinite flange), `none` |
+| `-D` | `wall` (default) includes wall loss, `none` switches it off |
+| `-o f` | output file; `-` writes to standard output |
+| `-V` | verbose |
+
+```console
+$ calcimp dansa.men
+$ calcimp -O dansa.men
+```
+
+```text
+freq,imp.real,imp.imag,mag
+0.000000,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00
+2.500000,2.0032400420E+00,1.5910469949E+01,2.4101967034E+01
+```
+
+### `calcspd` — pressure distribution
+
+```text
+calcspd [-t temp] [-p step] [-s] [-m] (-f freq | -r file.res) [-o out] file.men
+```
+
+Sound pressure level along the bore for one or several frequencies.  `-p`
+divides the mensur into pieces of that length in mm (default 1), `-s` adds the
+diameter steps (to match `men2xy -s`), `-m` also prints the mensur as XY
+columns, `-r file.res` takes the frequencies from the peaks of an
+[`imppeak`](#imppeak--impedance-peaks) result.  One of `-f` and `-r` is required.
+
+```console
+$ calcspd -f 440 dansa.men
+$ calcspd -t 20 -p 2 -f 440 dansa.men
+$ calcspd -s -f 440 dansa.men
+```
+
+```text
+SPD created from dansa.men
+% 1FRQ(440.000000),
+-33.979400,
+-33.937393,
+```
+
+### `imppeak` — impedance peaks
+
+```text
+imppeak [-f points] [-n] [-d] [-o out.res] file.imp
+```
+
+Finds the resonance peaks of a `.imp` file, refines them by a polynomial fit
+(`-f` points on each side, default 3; `-n` disables the fit) and writes the
+[`.res` table](file-formats.md#res--peak-table-imppeak) (default: input name
+with `.res`).  With `-d` the peaks of the driver's response
+([`imp2drsp`](#other-impedance-tools), low-pass filtered) are searched instead.
+
+```console
+$ imppeak -o peak.res test.imp
+$ imppeak -d -o peak_d.res test.imp
+$ imppeak -n -o peak_n.res test.imp
+```
+
+```text
+peaks of test.imp
+%No,NOTE,HEIKINRITU,FRQ,CENT,dB
+1,Eb,155.563492,83.066620,-1086.195323,77.472913
+2,Eb,311.126984,253.253643,-356.304603,72.921141
+```
+
+### Other impedance tools
+
+All read the `.imp` format and write to standard output.
+
+| tool | purpose |
+|------|---------|
+| `imp2drsp [-L] [-H] file.imp` | driver's response: mean level over the harmonics ([theory](theory.md#9-derived-quantities)); `-L` linear average, `-H` use the lower harmonics instead |
+| `imp2adm file.imp` | admittance $Y = 1/Z$ |
+| `imp2corr [-a] file.imp` | auto-correlation of the spectrum; `-a` of the admittance |
+| `imp2impls [-d] [-f] file.imp` | impulse response by inverse FFT; `-d` its derivative, `-f` skip the 33 header lines of a FRARSIS `.frsp` file |
+| `impls2imp file` | back from an impulse response to an impedance |
+
+```console
+$ imp2drsp test.imp
+$ imp2adm test.imp
+$ imp2corr test.imp
+$ imp2impls test.imp
+$ imp2impls -d test.imp
+$ impls2imp test_impls.csv
+```
+
+```text
+time,response
+0.0000000000E+00,5.4347630577E+05
+2.5000000000E-04,1.0365405603E+05
+```
+
+### `resppeak` — peaks of an ARSIS `.resp` file
+
+```text
+resppeak [-n] [-f points] [-o out] file.resp
+```
+
+Peak search for the response files of the old ARSIS measurement system (no
+fit of the table data).  *Not covered by the regression tests* (no `.resp`
+sample is available).
+
+### `blow`, `sblow` — synthesis of a played tone
+
+```text
+blow  [options] impulse.csv
+sblow [options] impulse.csv
+```
+
+Convolve the impulse response of [`imp2impls`](#other-impedance-tools) with a
+lip-reed model and write the resulting sound as a 16-bit AIFF file (default:
+the input name with `.aiff`).  `blow` models the lip as a resonating oscillator
+(`-Y` makes its spring nonlinear; `-P` blowing pressure in Pa, `-H/-D/-W` lip dimensions, `-C` cup
+diameter, `-n` viscosity, `-Q`, `-s/-p` start/end lip frequency, `-a` attack
+time, `-t` duration, `-S` amplitude limit factor, `-A` spring angle, `-N`
+convolution length); `sblow` is a simpler aperture model (`-u` blowing upward,
+`-p -w -y -a -q -f -c -t -s -n`).  `-o` names the output file.  Both print
+`PROGRAM -h` in full.
+
+```console
+$ blow -t 0.05 -o out.aiff test_impls.csv
+$ aiffread tone.aiff
+```
+
+### `sfft`, `formant`, `aiffread` — analysis of AIFF files
+
+```text
+sfft    [-V] [-c channel] [-n frame] [-o out.csv] file.aiff
+formant [-c channel] -f freq [-m maxfreq] [-r] [-o out.csv] file.aiff
+aiffread file.aiff
+```
+
+* `sfft` — short-time FFT; writes the level in dB (one column per frame of
+  `-n` samples, default 2048) to `NAME_sfft0.csv` (`0` = channel).
+* `formant` — FFT with a Hann window and a search for the harmonic peaks of
+  the fundamental `-f`; writes `NAME_fmnt0.csv`.
+* `aiffread` — dumps the samples as `index,value`.
+
+```console
+$ aiffread tone.aiff
+$ sfft tone.aiff
+$ formant -f 440 -m 1500 tone.aiff
+```
+
+```text
+No.,frq,dB
+1,440.429688,-27.552772
+2,879.882812,-33.220648
+O.A.,,-26.510798
+```
+
+`sample/tone.aiff` is a 440 Hz tone with two harmonics, see [samples](samples.md).
+
+## Mensur utilities
+
+| tool | purpose |
+|------|---------|
+| `menlen file.men` | total length in mm |
+| `menvol [-t thickness] file.men` | volume of the shell in mm³ (wall thickness as normal offset, default 0.5 mm) |
+| `men2xy [-n] [-s] [-p step] file.men` | mensur → XY (distance, diameter); `-s` adds the diameter steps, `-p` splits long elements |
+| `xy2men [-n] [file.xy]` | XY → mensur (standard input if no file) |
+| `reversemen [-n] file.men` | reverse the direction |
+| `zmen2men file` | resolve an [extended mensur](zmensur.md) into a plain one |
+| `righthand [-n] [-L length] file.xy` / `-r` | add the correction for a hand in the bell (the XY data run from the bell towards the mouthpiece; `-L` hand insertion depth, default 220 mm); `-r` prints the hand model `x,section,diameter` instead |
+
+```console
+$ menlen dansa.men
+$ menvol dansa.men
+$ men2xy dansa.men
+$ men2xy -s dansa.men
+$ xy2men test.xy
+$ xy2men -n test.xy
+$ reversemen dansa.men
+$ zmen2men dansa.men
+$ righthand -r
+```
+
+```text
+dansa test
+0.000000,10.000000,
+5.000000,12.000000,here is a comment
+15.000000,10.000000,
+```
+
+## XY utilities
+
+| tool | purpose |
+|------|---------|
+| `reslice (-p pitch \| -x xfile) [-n] file.xy` | re-sample at a fixed pitch (linear), or at the x values of `xfile` |
+| `intrplte [-p pitch \| -x xfile] [-d 1\|2] [-n] [file.xy]` | the same with GSL interpolation; `-d` prints the 1st or 2nd derivative |
+| `smoothing [-n pts] file.xy` | FFT smoothing with a band width of 2·pts+1 (default pts = 10) |
+| `xysort file.xy` | order points by nearest neighbour starting from the first |
+
+```console
+$ reslice -p 5 test.xy
+$ reslice -x test.xy test.xy
+$ intrplte test.xy
+$ smoothing -n 3 test.xy
+$ smoothing test.xy
+$ xysort test.xy
+```
+
+## Programs that are built but not installed
+
+`make` also builds small programs used for development and experiments:
+`testcdiv`, `struve_test`, `struve_test2`, `snps`, `bessel_test`, `funcptr`,
+`tblow`, `bernoulli`, `vergezrodet`, `wnlr`, `radimp`, `test_imp`, `aiffread`,
+`notetest` and `polyfittest`.  They are not part of the supported tool set.

@@ -1,0 +1,795 @@
+2026-12-12 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
+
+	windimp 1.0.0: first public release, based on kanutils 1.8.0, done at
+	the request of Yoshinobu Ishizaki.
+
+	* configure.ac: package renamed kanutils -> windimp, version 1.0.0;
+	  --enable-no-dxf-header removed.  Makefile.am: "make bin" writes
+	  windimp_bin, "make snapshot" windimp-DATE.
+	* Removed the CAD and 3-D drawing tools and their sources: txt2dxf,
+	  dxf2txt, xy2dxf, dxf2xy, rtx2dxf, dxf2rtx, rtxrev, rtxlen,
+	  dxf_circle_chain, law, wrap, wappen, r3drot, r3dmov, r3dlen, r3d2pov,
+	  r3d2ibl, r3dist, pltb, and the development programs daenlen,
+	  elliptice, conic_curve_test, hyperbola_test, readdxf (dxf.c, rtx.c,
+	  rtxdxf.c, r3d.c, vector.c, conic_curve.c).  The program names of
+	  the remaining tools are unchanged.
+	* sample/: removed the old instrument data and the CAD/3-D
+	  samples; added samplehorn.{men,imp,res,spd}, a made-up bore generated
+	  by tests/gen_sample_horn.py (Shift-JIS comments, CR line ends).
+	* tests/: CAD/3-D cases removed, samplehorn cases added.
+	* AUTHORS, ChangeLog: old e-mail addresses replaced.
+	* README, docs/: updated for the new scope; the change summary of 1.8.0 removed.
+
+2026-10-10 Claude Sonnet 5.5 (Anthropic) <noreply@anthropic.com>
+
+	Version 1.8.0.  All entries below are the work of Claude, done at the request of Yoshinobu Ishizaki.
+
+	* configure.ac: version 1.8.0.
+	* Merged the macOS port ("MacOS compilation is OK"): OS_DARWIN detection kept in
+	  configure.ac; its AM_LDFLAGS conditional is not needed any more because
+	  --allow-multiple-definition was removed.  README: macOS section.
+	* License changed from GPL-2 to MIT (LICENSE, THIRD_PARTY_NOTICES.md);
+	  src/aiff.c (Apple code) and cephes-lib.zip keep their own terms;
+	  AM_INIT_AUTOMAKE([foreign]); src/COPYING removed.
+	* DOC/ removed (superseded by docs/); sample results
+	  regenerated with the current programs; unused variables removed.
+
+	Tests, documentation and build
+	* tests/: golden-output regression tests (run_tests.sh, cases.tsv,
+	  compare.py, check_doc_examples.py); "make check" runs them.
+	* docs/en, docs/ja, README.md, README.ja.md: tool reference, file formats,
+	  extended mensur, theory (math), samples, testing.
+	* Dockerfile builds from the source tree (no token), uses FFTW3.
+	* configure.ac: honour CFLAGS, pkg-config for GLib/FFTW3, no pcre-config,
+	  --enable-sjis input charset is utf-8; Makefile.am: no
+	  -Wno-implicit-function-declaration, -D__STRICT_ANSI__ or
+	  --allow-multiple-definition.
+	* EUC-JP sources converted to UTF-8 (round trip verified).
+	* mensur.c removed: law, wrap and wappen use zmensur.c (read_fbr()).
+
+	Bug fixes (all found by the tests, ASan/UBSan, -ftrivial-auto-var-init
+	and MALLOC_PERTURB_; see git log for details)
+	* zmensur.c: input_impedance() used an uninitialised pressure (calcimp -O
+	  varied from run to run); create_men() did not zero the cell
+	  (branch results depended on the heap); atoval() looped forever on "+20"
+	  or "-5"; empty mensur files crashed; cut_men()/k uninitialised.
+	* imp2impls/impls2imp: FFTW2 leftovers read out of bounds (imaginary part
+	  index, missing Nyquist bin).
+	* imppeak -d: low_filter() overflowed both buffers, delay line was
+	  uninitialised.
+	* polyfit.c: polyroot() used an uninitialised starting value.
+	* txt2dxf, read_aiff: functions without prototypes (implicit int)
+	  truncated pointers (segfault); aiff.c str2id() precedence bug.
+	* dxf.c: overlapping strncpy, uninitialised error counters;
+	  dxf2txt: heap overflow on empty input; xydata.c: uninitialised comment,
+	  sort_xy with fewer than 3 points; r3d.c: uninitialised r3d array;
+	  law -D crashed (NULL menpath); r3dlen did not read stdin.
+	* dxf_circle_chain: the qsort comparator was not an ordering; circles are
+	  now chained by nearest neighbour.
+	* resppeak: abs() on a double replaced by fabs() (behaviour change, untested).
+	* printf(variable) format strings, %d/%lu mismatches, unterminated strncpy.
+
+2025-10-21 Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* configure.ac: Update FFTW library detection and linking from FFTW2 to FFTW3.
+
+	* sfft.c, imp2impls.c, impls2imp.c, formant.c: Migrate from FFTW2 to FFTW3 API.
+
+	* read_aiff.c: Fix pointer and type safety issues.
+
+	* calc_peak.c: Fix function declarations and unused variables.
+
+	* readdxf.c: Fix string handling and unused variables.
+
+	* Makefile.am: Improve documentation file handling during 'make bin'.
+
+2018-01-29  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* dxf2rtx.c: bug fix chaining dxf entities.
+
+2013-09-20  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* tosjis.sh: new for convert kanji.
+
+2013-09-19  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* configure.in: v1.6.2 for new mensur dividing.
+
+	* testcdiv.c (main): changed to check c99 complex code.
+
+2013-09-13  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* zmensur.c (hokan_men): bug fix
+	(divide_men): new code to fix incorrect mensur dividing.
+
+2013-08-03  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* zmensur.c (get_pressure_dist): bug fix
+
+	* configure.in: v1.6.1 
+	
+	* calcspd.c (main): adjust for new zmensur code.
+
+	* zmensur.c (get_pressure_dist): new code for calc pressure distribution from input end to output end. Using new impedance calc code.
+
+	* zmensur.c (do_calc_imp): changed to handle impedance directly.
+	Have plan to remove p,u calc routine in the future.
+
+2011-03-25  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* configure.in: v1.5.1
+	* dxf.c (dxf_write_header): NO_DXF_HEADER
+
+2011-03-05  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* imppeak.c (find_peak): fixed range check error.
+
+2010-12-16  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* dxf2txt.c (main): fix compile warnings
+	* kutils.h : enabled <math.h> again
+	* configure.in: fixes for Mac OSX
+
+2010-03-02  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* calcspd.c (read_resp): 
+	* imppeak.c (read_from_imp_file): 
+	Winにおける日本語パス対応
+
+2010-01-10  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* zmensur.c (get_men_xy):
+		(get_pressure): calcspdの出力形式変更に伴って新規。
+
+	* imppeak.c (main): 日本語タイトルを使わないように変更。エンコード
+	対策が必要になってしまうので。
+
+	* calcspd.c (main): respファイル対応終了。
+
+2010-01-09  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* calcspd.c (main): respファイルを読み込んで音圧分布を集計ファイル
+	として計算するように変更開始。
+
+	* imppeak.c (make_y_data): main内のコードを整理してサブルーチン化.
+	impから読み込んだMagがLogスケールになっているのに、さらにLogを掛け
+	ていた間違いを訂正。read_from_imp_fileのi番号の間違いを訂正。出力
+	形式を大きく変更し,番号、音名、平均律、周波数、セント値、dB値の表
+	示とした。
+
+2010-01-08  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* calcspd.c: expand option switch.
+
+	* calcimp.c: changed help message.
+
+2009-09-19  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* imppeak.c (main): if out_name == "-", use stdout.
+
+	* polyfit.c: new file
+
+2009-09-17  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* imppeak.c (read_from_imp_file): new code
+
+2009-09-16  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* Makefile.am: added VERSION file to EXTRA_DIST
+
+	* configure.in: Work around checking chephes path. Enabled checking CEPHES_PATH. So that make distcheck works.
+
+2009-09-12  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* Release v1.4.0
+	* wrap.c (wrap_rtx_mensur): 新しいrtx.cのコードを使ってシンプルに書き直した。再びmake対象に入れた。
+	* law.c: changed message text.
+
+2009-09-11  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* Release v1.3.0
+	* rtx.c (rtx_param_point): 接線ベクトルを計算するようにした(将来必要?)
+
+	* Makefile.am: wrap,wrap3d,r3dunwrapをもはや必要性が疑問でrtx.cの書き換えに対応させるまでもないと判断し、Make対象から外した。
+
+2009-09-05  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* rtxlen.c: 
+	* rtx.c: 完全な書き直しを行い、rtxlen -fの計算がサンプルのTS芯線と各点について正しく実行出来るようにした。
+	rtx.cの変更に伴う、他のプログラム影響はまだ残っている。
+
+2009-07-29  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* calcspd.c (parse_opt): 段差と刻みをあたえるオプション文字をmen2xyにあわせて変更。
+
+	* zmensur.c (print_pressure): added show_stair routine.
+
+2009-07-11  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* configure.in: v1.3.0 
+
+	* men2xy.c (main): Added hokan_step routine ( for kanutils-wx on-atu keisan ).
+
+	* calcspd.c: changed help message.
+
+	* zmensur.c (print_pressure): kanutils-wxの音圧計算がWinでもうまくいくよう \r\n -> \nの変更。
+
+2009-07-08  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* configure.in: v1.2.2
+
+	* rtx.c (get_rtx_len_pnt): fixed d1 ~ d0 problem.
+
+2009-05-13  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* configure.in: v1.2.1
+
+	* r3d.c (construct_r3d): 重大なバグフィクス。テーパ計算を間違っていた。
+
+2009-04-24  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* xy2men.c (main): added show_version.
+
+	* xydata.c (read_xy): change comments.
+	(yhalf_xy): added for xy2dxf.
+
+	* rtxlen.c (main): changed to use new read_rtx_file.
+
+2009-04-23  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* dxf.c (dxf_write_header): null str bug fix.
+
+	* rtx2dxf.c (main): changed to use new read_rtx_file.
+
+	* dxf2rtx.c: tiny change.
+
+2009-04-22  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* rtxrev.c (main): changed to use new read_rtx_file.
+
+2009-04-21  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* xydata.h: cmt_str -> cmtstr.
+	due to this, various program which uses xydata.c were changed.
+
+	* intrplte.c (parse_opt): added show_version.
+
+2009-04-19  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* configure.in: begin to brush up rtx reading.
+
+2009-04-18  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* rtx.c (get_rtx_len_pnt): bug fix. maybe ok.
+
+	* dxf2rtx.c (main): angle bug fix.
+
+2009-04-10  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* dxf2rtx.c (chain_dxfobject): bug fix for correct chaining.
+
+	* rtx.c (read_rtx): 1行目をコメント行として必ずスキップするようにした。
+
+2009-04-09  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* rtx.c (get_rtx_coord): bug fix. 座標計算を完全に間違えていた。が、不思議といままで影響無かった模様。
+
+2009-04-08  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* rtx.c (print_rtx_len_pnt): changed output format.
+
+	* rtxlen.c (main): added rtxlen on xy file.
+
+2009-03-05  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* rtx.c (get_rtx_len_pnt): calculation bug fix.
+
+2009-03-04  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* sfft.c (main): 
+	* dxf2txt.c (parse_opt): 
+	* txt2dxf.c (parse_opt): delete \\ sequence for char conversion. ( for MinGW compile )
+
+	* rtx.c (get_rtx_len_pnt): new for rtxlen -p option.
+
+2009-03-02  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* configure.in: 1.1.1 for dxf.h change ( POINT -> DXF_POINT, so on )
+	1.2.0 for expanding rtxlen.
+
+2009-03-01  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* dxf2txt.c (main): 
+	* dxf2xy.c (main): changed to not use "goto".
+
+	* dxf2rtx.c (main): 連結アルゴリズムを変更。dxf2rtx-wxを参考に改良。
+
+2009-02-26  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* configure.in: 1.1.0
+
+2009-02-21  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* configure.in: changed to use euc-jp under MinGW
+
+2009-02-16  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* Makefile.am (#formant_LDFLAGS): changed to use FFTWLIBS variable
+
+2009-02-15  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* intrplte.c: New
+	* configure.in: 1.0.0: 
+
+2009-02-11  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* menvol.c (main): 1.0.0pre5. Bug fix! unit conversion of thickness !
+
+2009-02-07  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* reslice.c (main): 1.0.0pre4. Bug fix of index range over.
+
+2006-04-07  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* zmensur.c (build_men): 分岐が連続している場合に、期待した動作に
+	なるよう長さ0のメンズール単位を追加するよう改良。
+
+2006-04-05  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* mensur.c (conv_line): 重大なバグフィクス。x,y,zの読み込みが全部
+	成功しないとsuccessを返さないようにした。いまだにmensur.cを使って
+	いるが、本当はさっさとzmensur.cに切替えたいものだ。
+
+2006-02-14  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* xydata.c (read_xy): 最初のコメント行読み込み周辺のルーチンがおか
+	しかったバグをFix。結構大きな間違いであったが、実用上はこれまでの
+	物でもそれほど問題なかったはず。
+
+2005-09-14  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* xydata.h: 
+	* xysort.c (main): 
+	* smoothing.c (main): 
+	* righthand.c (main): 
+	* reslice.c (main): 
+	* xy2men.c (main): 
+	* xydata.c (create_xylist):
+	file_comment文字列追加
+	(resize_xylist): bug fix! --- struct xylist -> struct xy
+
+2005-07-21  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* xysort.c (main): 新規
+
+	* xydata.c (sort_xy): xysortのために追加
+
+2005-07-07  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* mensur.c: adding ignoring after % mark
+
+2005-06-22  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* law.c (main): 全長がrtx,mensurでずれていた場合のメッセージを表示
+		するようにした。
+
+2005-06-17  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* rtx.c (get_rtx_coord): bug fix 
+
+	* wappen.c (read_men_file): bug fix
+
+2005-04-19  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* dxf.c: Lay30のカラーを追加
+
+2005-04-01  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* kutils.h: added math.h ( was big bug )
+
+2005-03-31  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* dxf_circle_chain.c (main): newly added.
+
+2005-03-08  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* zmensur.c: 
+	* calcimp.c :
+	* 断面積変化率を考慮した計算部分を追加してみたが、むしろテーパが反転するようなケースで、おかしな結果となり、計算部分は残してあるがこのアイデアは没
+	
+2005-02-28  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* resmrg: newly added
+
+2005-02-24  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* kanutils_1-0-0pre1
+	* Directory構造をフラットに変更するのを開始。これが終了したらkanutils-1_0_0としてタグをいれてバージョンを1.0.0系に上げる。
+	* 同時にcalcimpのWin移植を見越して、同じファイルで直接コンパイル出来るように工夫する。
+	* 一応ディレクトリ構造変換が終了した。
+	
+2005-02-10  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* utils/dxfutils.c (dxf_write_header): DXFハンドブックに基づいて
+	Layer情報を書き込んで色が正しく表示されるようにした。
+
+2005-02-08  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* law/wrap.c (wrap_rtx): 最後の位置合わせバグフィクス
+
+2005-01-27  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* wappen/wappen.c (main): changed to use conic_curve.c
+	切断面の交線が放物線でも双曲線でも計算できるようにした。
+
+	* wappen/conic_curve.c (elliptice): new file
+
+2005-01-24  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* utils/rtx.c (get_rtx_x_from_y): bug fix for negative angle
+
+	* wappen/wappen.c (parse_opt): 暫定完成
+	ワッペンの最後の点をうまく処理するようにした。
+	
+2005-01-21  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* wappen/wappen.c: new file.
+
+	* wappen/elliptice.c: 
+	* wappen/daenlen.c (find_daenlen_param): 
+	新規wappenプログラム作成のため準備。
+	それぞれMathematicaの計算結果と比較して一致することを確認した。
+	
+2005-01-19  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* utils/r3d.c (print_r3d_dxf): 楕円比率バグフィクス
+
+2005-01-18  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* cad/dxf2rtx.c (main): 角度入れ換えのバグフィクス
+
+	* cad/rtxrev.c (main): new file
+
+	* utils/rtxdxf.c (print_rtx_dxf): ARC描画での方向間違い修正
+
+	* utils/r3d.c (print_r3d_dxf): ELLIPSE対応
+
+2005-01-12  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* utils/r3d.c (print_r3d_dxf): DXF書き出しに於ける直線及び円の出力を追加
+
+2005-01-11  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* law/wrap.c (wrap_rtx): bug fix at starting point tx,ty,tz.
+	(map_rtx): bug fix at last point calc
+
+2004-11-22  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* utils/zmensur.c (do_calc_imp): いろいろ検討の結果、放射特性はフランジ付きを実部0.5倍虚部0.7倍し、壁面摩擦は正確に計算するものの波数の虚部にしか入れない。方式とした。
+
+2004-11-19  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* calcimp/calcimp.c: calcimp_winとの整合性を取るために、そちらのコメント部分をマージ(kanutils_0-8-8)
+
+2004-11-18  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* utils/zmensur.c (do_calc_imp): 管壁摩擦計算部分をより正確になるように変更。「管壁摩擦とcalcimp再考」で各種検証を行ったが、この変更による違いは音程面で数セント未満。(kanutils_0-8-7)
+
+2004-09-29  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* utils/zmensur.c (do_calc_imp): なんとループ管のインピーダンス計算式に間違い発見。正しい式に変更した。
+
+2004-09-15  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* utils/calc_peak.c (calc_peak): 計算結果チェック部を追加。アルゴリズム変更は無し。チェック良好に付き出力部はコメントアウト。
+
+	* calcimp/imppeak.c (main): カーブフィット後のピーク周波数計算に間違いがあった。分解能を掛け忘れ!
+
+2004-05-12  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* calcimp/sblow.c (parse_opt): newly added このプログラムは使えそう。
+
+2004-05-11  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* calcimp/tblow.c: newly added
+
+2004-05-10  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* calcimp/calcspd.c (main): hokan_step復活。何故止めていたんだろう?
+
+2004-04-30  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* utils/file_util.c: 改行コード混在の処理
+
+	* utils/zmensur.c (build_men): スペースを含むファイルの読み込みバグの対処をした。
+
+2004-03-29  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* mensur/righthand.c (main): removed '=' from comment
+
+2003-10-08  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* calcimp/wnlr.c: newly added. calculate Weak NonLinear Response from .imp data.
+
+2003-08-19  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* mensur/righthand.c (main): added -L option
+
+	* utils/file_util.c (getline): removed eat_comment
+
+2003-06-10  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* arsis/resppeak.c (main): bug fix finding idx
+
+2003-06-09  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* arsis/resppeak.c: メッセージの書き足しのみ
+
+2003-05-12  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* calcimp/imppeak.c: bug fix of pow(x,i) --> pow(x,(double)i)
+	sometimes it returns wrong ans when x<0,i==2.
+
+Mon Mar  3 22:39:19 2003  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* arsis/resppeak.c: New
+
+Wed Feb 19 13:22:23 2003  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* analyse/formant.c (main): bug fix of oa calc ( oa^2 = sum(p^2[i]) )
+
+Tue Feb  4 11:21:02 2003  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* mensur/xy2men.c (xy2men): bug fix (df,db,0) case.
+
+Fri Dec 13 02:32:07 2002  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* calcimp/blow.c: iroiro parameter tuika. demo kekkyoku ha
+	  amari yaku ni tatanai mitai.
+
+	* calcimp/impls2imp.c: final scaling fix!
+
+	* calcimp/imp2impls.c: final scaling fix!
+
+	* calcimp/blow.c: slight change to old state
+
+	* calcimp/vergezrodet.c: NEW but not so good
+
+Mon Dec  9 13:55:00 2002  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* calcimp/bernoulli.c (calc_bernoulli): NEW
+
+	* calcimp/impls2imp.c (main): saido scaling henkou
+
+Fri Dec  6 00:05:34 2002  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* utils/zmensur.c (print_men_core): bug fix 
+
+	* calcimp/imp2drsp.c (main): renamed imp2dimp to imp2drsp.
+	added half drsp calc.
+	
+	* calcimp/impls2imp.c: 
+	* calcimp/imp2impls.c: 
+	* calcimp/blow.c: scaling factor henkou sono ta.
+
+Thu Dec  5 13:49:53 2002  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* analyse/formant.c (main): NEW
+
+	* analyse/sfft.c (main): scaling bug fix
+
+Tue Dec  3 16:55:25 2002  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* analyse/sfft.c (main): first revision
+	Mma to keisan naiyou ga itti suru koto wo kakunin sumi.
+
+Thu Nov 14 13:21:20 2002  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* calcimp/read_aiff.c: finished. dousa kakunin ok.
+
+Thu Oct 10 18:35:30 2002  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* cad/xy2dxf.c (main): bug fix no_comment
+
+Mon Oct  7 13:52:07 2002  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* mensur : changed to link to zmensur.c
+	* utils/zmensur.c: moved location
+	* utils/zmensur.c: fatal bug fix at transmission_matrix
+
+Fri Sep 27 12:00:59 2002  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* calcimp/zmensur.c (build_men): bug fix zmensur child call 
+	* calcimp/zmensur.h : bug fix zmensur child call 
+
+	* calcimp/impls2imp.c (main): rechanged scaling (this is finaly right!)
+	* calcimp/imp2impls.c (main): rechanged scaling (this is finaly right!)
+	* calcimp/blow.c: changed default nLip,QLip to match imp2impls scaling change.
+
+Thu Sep 26 15:37:29 2002  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* calcimp/imp2impls.c (main): scaling bug fix
+
+Wed Sep 25 14:53:07 2002  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* calcimp/imp2impls.c (main): bug fix of scaling
+	* calcimp/impls2imp.c (main): bug fix of scaling
+
+	* calcimp/imp2adm.c (main): NEW
+
+	* calcimp/imppeak.c (main): bug fix
+
+Tue Sep 24 18:23:21 2002  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* calcimp/zmensur.c (do_calc_imp): support for <,> tag
+
+	* calcimp/calcimp.c: bug fix
+
+Sat Sep 21 02:18:50 2002  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* calcimp/calcimp.h: all newly revised to use transmission_matrix algorism 
+	* calcimp/calcimp.c: 
+	* calcimp/zmensur.c:
+	* calcimp/zmensur.h:
+	
+Thu Sep 12 16:35:49 2002  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* calcimp/calcimp.c: printf format .10e ---> .10E , so that Mathematica can correctly import files.
+
+2002-06-18  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* calcimp/calcimp.c (main): 
+	* calcimp/fletcher_ximp.c (calc_ximp_fletcher_core): added tonehole routine
+
+	* calcimp/zmensur.c (find_var): bug fix
+
+	* calcimp/calcimp.c: 
+	* calcimp/fletcher_ximp.c: changed for zmensur 
+
+	* calcimp/zmensur.c (print_men): initially completed
+
+Thu Jun  6 11:12:48 2002  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* utils/rtxdxf.c (print_rtx_dxf): workaround rotation angle
+
+	* cad/xy2dxf.c (main): bug fix : ignoring comment line
+
+Wed May 15 09:55:25 2002  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* mensur/righthand.c (main): added -r option
+
+Thu Apr  4 20:14:19 2002  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* mensur/menvol.c (main): NEW
+
+Tue Mar 26 10:39:19 2002  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* calcimp/calcimp.c: outfile
+	* calcimp/imppeak.c: outfile
+
+Thu Mar 14 11:00:46 2002  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* mensur/men_utils.c : 
+	* mensur/men_utils.h :
+	* mensur/men2xy.c: improving stair printing
+
+Mon Mar  4 16:51:44 2002  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* mensur/righthand.c: NEW
+
+Fri Mar  1 12:25:28 2002  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* calcimp/blow.c: sprng_angle,test_mode
+
+Wed Feb 27 15:33:00 2002  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* calcimp/impls2imp.c: bug fix
+
+Mon Feb 25 11:23:50 2002  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* calcimp/blow.c (read_ires): skip first line
+
+	* calcimp/calcspd.c: edit message
+
+	* calcimp/imp2impls.c (main): added output printing first line
+
+	* calcimp/impls2imp.c (main): newly added
+
+Fri Feb 22 12:59:47 2002  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* calcimp/blow.c (double_to_int16): added chopping
+
+Thu Feb 14 01:11:18 2002  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* utils/memory.c: Newly added for safe memory handling.
+
+	* calcimp/imp2corr.c (main): Newly added for calculation of Auto
+ 	Correlation of Input Impedance.
+
+	* calcimp/calcimp.c: prinf format %f -> %.10e
+
+	* calcimp/read_aiff.c: added but NOT completed
+
+	* calcimp/aiff.c: initial version finished
+
+	* calcimp/aiff.h: initial version finished
+
+	* calcimp/write_aiff.c : initial version finished
+
+	* calcimp/blow.c : AIFF writing 完成。Mathematicaでの計算と比較し、
+	正しく計算できていることを確認した。
+
+Wed Feb 13 16:29:59 2002  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* calcimp/blow.c : NEW. not yet finished.
+
+	* calcimp/calcimp.c: -n オプション追加
+
+	* calcimp/imp2impls.c (main): インパルスレスポンス計算用に新規に追
+	加
+
+Wed Dec 19 20:08:13 2001  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* cad/dxf2rtx.c: 新規にdxf2rtxを作成。最初のバージョン
+
+Fri Dec 14 15:40:33 2001  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* calcimp/imped: Newly added imped shell script.
+
+Wed Dec 12 14:01:35 2001  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* mensur/reslice.c (main): XFILEの範囲設定オーバー時のエラー回避
+
+Thu Dec  6 17:46:43 2001  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* calcimp/xmensur.h (hokan_men): xmensur形式に対応するよう変更
+
+	* calcimp/xmensur.c: xmensur形式に対応するよう変更
+	
+	* calcimp/spd.c: xmensur形式に対応するよう変更
+
+	* calcimp/calcspd.c: xmensur形式に対応するよう変更
+
+	* mensur/mensur.c: コメント行を無視するコードの組み込み忘れを修正
+
+Fri Nov 30 10:39:10 2001  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* law/r3d2ibl.c (main): 場合によってはひどいねじれが発生することが
+	あるのを回避するように変更。
+
+Wed Nov 28 17:37:22 2001  Yoshinobu Ishizaki <ysnbiszk@gmail.com>
+
+	* law/r3d2ibl.c: added RH<->LH change support
+
+Thu Jun 22 03:40:43 2000  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* utils/kanutils.h, utils/r3d.c: added sessen vector to r3d format
+
+Mon May 15 14:56:17 2000  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* utils/r3d.c: bug fix at construct_r3d
+
+Wed Apr 12 10:09:44 2000  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* utils/usage.c: Initial revision
+
+	* utils/dxfutils.c, utils/r3d.c, utils/rtx.c, utils/rtxdxf.c:
+	work around for libkan
+
+	* utils/rtxdxf.c: Initial revision
+
+Wed Apr 12 05:49:16 2000  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* utils/kanutils.h, utils/r3d.c, utils/rtx.c: Initial revision 
+
+	* ディレクトリ構成を変えて各種のプログラムで共通で使うルーチンは
+	utilsの中にいれた
+	
+Thu Nov 25 01:26:06 1999  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* utils/file_util.c: changed comment flag from # to %
+
+Tue Nov 16 17:40:56 1999  Yoshinobu Ishizaki  <ysnbiszk@gmail.com>
+
+	* utils/file_util.c, utils/dxfutils.c: Initial revision
+

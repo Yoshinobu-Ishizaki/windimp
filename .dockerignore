@@ -1,0 +1,18 @@
+.git
+.github_token
+
+# src/: only hand-written sources go into the image; everything generated
+# by autotools or by a previous build is rebuilt inside the image.
+src/*
+!src/*.c
+!src/*.h
+!src/Makefile.am
+!src/configure.ac
+!src/AUTHORS
+!src/ChangeLog
+!src/INSTALL
+!src/NEWS
+!src/README
+!src/TODO
+src/config.h
+src/config.h.in

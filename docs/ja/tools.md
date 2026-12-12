@@ -1,0 +1,235 @@
+# ツール一覧
+
+[English](../en/tools.md) · [ドキュメント索引](../../README.ja.md#ドキュメント)
+
+すべてのツールはコマンドラインプログラムである。
+`PROGRAM -h` で使い方(日本語)、`PROGRAM -v` でバージョンを表示する。
+`console` ブロック内の `$ ` で始まる行は `make check` が実行する([テスト](testing.md)を参照)。
+各コマンドは [`sample/`](../../sample/) のコピーの中で実行され、出力が `tests/expected/` と比較される。
+出力は先頭の数行だけを示す。
+
+| 分類 | ツール |
+|------|--------|
+| [音響計算](#音響計算) | `calcimp` `calcspd` `imppeak` `imp2drsp` `imp2adm` `imp2corr` `imp2impls` `impls2imp` `resppeak` `blow` `sblow` `sfft` `formant` |
+| [メンズール関連](#メンズール関連) | `menlen` `menvol` `men2xy` `xy2men` `reversemen` `zmen2men` `righthand` |
+| [XY データ関連](#xy-データ関連) | `reslice` `intrplte` `smoothing` `xysort` |
+
+## 音響計算
+
+### `calcimp` — 入力インピーダンス
+
+```text
+calcimp [-m maxfreq] [-s step | -n count] [-t temp] [-O]
+        [-R pipe|buffle|none] [-D wall|none] [-o out | -o -] file.men
+```
+
+[メンズール](file-formats.md#men--メンズール管の形状)(通常または[拡張](zmensur.md))を読み、入力インピーダンスを `file.imp` に出力する(入力名の拡張子を置き換えた名前)。
+理論は[理論](theory.md)を参照すること。
+
+| オプション | 意味 |
+|------------|------|
+| `-m f` | 最高周波数。既定は 2000 Hz |
+| `-s df` | 周波数刻み。既定は 2.5 Hz |
+| `-n N` | 分割数(`-s` より優先。刻み = 最高周波数 / N) |
+| `-t T` | 温度(℃)。既定は 24 |
+| `-O` | インピーダンスの代わりに、開口端と入力端の音圧比を出力する |
+| `-R` | 放射モデル。`pipe`(既定、フランジなし)、`buffle`(無限フランジ)、`none` |
+| `-D` | `wall`(既定)は管壁損失を含め、`none` は含めない |
+| `-o f` | 出力ファイル。`-` は標準出力 |
+| `-V` | 詳細表示 |
+
+```console
+$ calcimp dansa.men
+$ calcimp -O dansa.men
+```
+
+```text
+freq,imp.real,imp.imag,mag
+0.000000,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00
+2.500000,2.0032400420E+00,1.5910469949E+01,2.4101967034E+01
+```
+
+### `calcspd` — 音圧分布
+
+```text
+calcspd [-t temp] [-p step] [-s] [-m] (-f freq | -r file.res) [-o out] file.men
+```
+
+1 つまたは複数の周波数について、管に沿った音圧レベルを求める。
+`-p` はメンズールをこの長さ(mm、既定 1)の小片に分割する。
+`-s` は径段差の行を追加する(`men2xy -s` に合わせるため)。
+`-m` はメンズールを XY 列として一緒に出力する。
+`-r file.res` は [`imppeak`](#imppeak--インピーダンスのピーク) の結果から周波数を読む。
+`-f` か `-r` のどちらかが必須である。
+
+```console
+$ calcspd -f 440 dansa.men
+$ calcspd -t 20 -p 2 -f 440 dansa.men
+$ calcspd -s -f 440 dansa.men
+```
+
+```text
+SPD created from dansa.men
+% 1FRQ(440.000000),
+-33.979400,
+-33.937393,
+```
+
+### `imppeak` — インピーダンスのピーク
+
+```text
+imppeak [-f points] [-n] [-d] [-o out.res] file.imp
+```
+
+`.imp` ファイルの共振ピークを探し、多項式で近似して精密化し(`-f` は片側の点数で既定 3、`-n` は近似なし)、[`.res` 表](file-formats.md#res--ピーク表imppeak)を出力する(既定は入力名の拡張子を `.res` にした名前)。
+`-d` では、ドライバーズレスポンス([`imp2drsp`](#インピーダンスのその他のツール)をローパスフィルタしたもの)のピークを探す。
+
+```console
+$ imppeak -o peak.res test.imp
+$ imppeak -d -o peak_d.res test.imp
+$ imppeak -n -o peak_n.res test.imp
+```
+
+```text
+peaks of test.imp
+%No,NOTE,HEIKINRITU,FRQ,CENT,dB
+1,Eb,155.563492,83.066620,-1086.195323,77.472913
+2,Eb,311.126984,253.253643,-356.304603,72.921141
+```
+
+### インピーダンスのその他のツール
+
+いずれも `.imp` 形式を読み、標準出力に書く。
+
+| ツール | 目的 |
+|--------|------|
+| `imp2drsp [-L] [-H] file.imp` | ドライバーズレスポンス。倍音のレベル平均([理論](theory.md#9-派生する量))。`-L` は線形平均、`-H` は下の倍音を使う |
+| `imp2adm file.imp` | アドミッタンス $Y = 1/Z$ |
+| `imp2corr [-a] file.imp` | スペクトルの自己相関。`-a` はアドミッタンスの自己相関 |
+| `imp2impls [-d] [-f] file.imp` | 逆 FFT によるインパルス応答。`-d` はその微分、`-f` は FRARSIS の `.frsp` ファイルの 33 行のヘッダを飛ばす |
+| `impls2imp file` | インパルス応答からインピーダンスに戻す |
+
+```console
+$ imp2drsp test.imp
+$ imp2adm test.imp
+$ imp2corr test.imp
+$ imp2impls test.imp
+$ imp2impls -d test.imp
+$ impls2imp test_impls.csv
+```
+
+```text
+time,response
+0.0000000000E+00,5.4347630577E+05
+2.5000000000E-04,1.0365405603E+05
+```
+
+### `resppeak` — ARSIS の `.resp` ファイルのピーク
+
+```text
+resppeak [-n] [-f points] [-o out] file.resp
+```
+
+旧 ARSIS 測定システムの応答ファイルのピークを探す(テーブルデータの近似はしない)。
+`.resp` のサンプルがないため、*回帰テストの対象外*である。
+
+### `blow`、`sblow` — 演奏音の合成
+
+```text
+blow  [options] impulse.csv
+sblow [options] impulse.csv
+```
+
+[`imp2impls`](#インピーダンスのその他のツール)のインパルス応答を唇のモデルと畳み込み、結果を 16 bit の AIFF ファイルに書く(既定は入力名に `.aiff` を付けた名前)。
+`blow` は唇を共振する振動子としてモデル化する。
+`-Y` でそのバネが非線形になり、`-P` は呼気圧(Pa)、`-H/-D/-W` は唇の寸法、`-C` はカップ直径、`-n` は粘性を指定する。
+そのほか `-Q`、`-s/-p`(開始と終了の唇周波数)、`-a`(アタック時間)、`-t`(時間)、`-S`(振幅限界の係数)、`-A`(バネの角度)、`-N`(畳み込み点数)がある。
+`sblow` はより単純なアパチュアのモデルで、`-u`(上向き発振)、`-p -w -y -a -q -f -c -t -s -n` を持つ。
+どちらも `-o` で出力ファイル名を指定する。全オプションは `PROGRAM -h` で表示される。
+
+```console
+$ blow -t 0.05 -o out.aiff test_impls.csv
+$ aiffread tone.aiff
+```
+
+### `sfft`、`formant`、`aiffread` — AIFF ファイルの解析
+
+```text
+sfft    [-V] [-c channel] [-n frame] [-o out.csv] file.aiff
+formant [-c channel] -f freq [-m maxfreq] [-r] [-o out.csv] file.aiff
+aiffread file.aiff
+```
+
+* `sfft`: 短時間 FFT。`-n` サンプル(既定 2048)のフレームごとに 1 列で、レベル(dB)を `NAME_sfft0.csv`(`0` はチャンネル)に書く。
+* `formant`: ハニング窓つきの FFT で、基本周波数 `-f` の倍音ピークを探し、`NAME_fmnt0.csv` に書く。
+* `aiffread`: サンプルを `index,value` の形で出力する。
+
+```console
+$ aiffread tone.aiff
+$ sfft tone.aiff
+$ formant -f 440 -m 1500 tone.aiff
+```
+
+```text
+No.,frq,dB
+1,440.429688,-27.552772
+2,879.882812,-33.220648
+O.A.,,-26.510798
+```
+
+`sample/tone.aiff` は 2 つの倍音を持つ 440 Hz の音である。[サンプルデータ](samples.md)を参照すること。
+
+## メンズール関連
+
+| ツール | 目的 |
+|--------|------|
+| `menlen file.men` | 全長(mm) |
+| `menvol [-t thickness] file.men` | 殻の体積(mm³)。板厚は法線方向のオフセットで、既定 0.5 mm |
+| `men2xy [-n] [-s] [-p step] file.men` | メンズール → XY(距離、直径)。`-s` は径段差を加え、`-p` は長い要素を分割する |
+| `xy2men [-n] [file.xy]` | XY → メンズール(ファイルなしなら標準入力) |
+| `reversemen [-n] file.men` | 向きを反転する |
+| `zmen2men file` | [拡張メンズール](zmensur.md)を通常のメンズールに展開する |
+| `righthand [-n] [-L length] file.xy` / `-r` | ベルに入れた手の補正を加える(XY データはベル側からマウスピース側へ並べる。`-L` は手の挿入深さで既定 220 mm)。`-r` は代わりに手のモデル `x,section,diameter` を出力する |
+
+```console
+$ menlen dansa.men
+$ menvol dansa.men
+$ men2xy dansa.men
+$ men2xy -s dansa.men
+$ xy2men test.xy
+$ xy2men -n test.xy
+$ reversemen dansa.men
+$ zmen2men dansa.men
+$ righthand -r
+```
+
+```text
+dansa test
+0.000000,10.000000,
+5.000000,12.000000,here is a comment
+15.000000,10.000000,
+```
+
+## XY データ関連
+
+| ツール | 目的 |
+|--------|------|
+| `reslice (-p pitch \| -x xfile) [-n] file.xy` | 一定の刻み(線形補間)、または `xfile` の x 値で切り直す |
+| `intrplte [-p pitch \| -x xfile] [-d 1\|2] [-n] [file.xy]` | GSL の補間による同様の処理。`-d` は 1 階または 2 階の微分を出力する |
+| `smoothing [-n pts] file.xy` | FFT による平滑化。帯域幅は 2·pts+1(既定 pts = 10) |
+| `xysort file.xy` | 最初の点から近い順に並べ替える |
+
+```console
+$ reslice -p 5 test.xy
+$ reslice -x test.xy test.xy
+$ intrplte test.xy
+$ smoothing -n 3 test.xy
+$ smoothing test.xy
+$ xysort test.xy
+```
+
+## ビルドされるがインストールされないプログラム
+
+`make` は開発と実験に使う小さなプログラムもビルドする。
+`testcdiv`、`struve_test`、`struve_test2`、`snps`、`bessel_test`、`funcptr`、`tblow`、`bernoulli`、`vergezrodet`、`wnlr`、`radimp`、`test_imp`、`aiffread`、`notetest`、`polyfittest` である。
+これらはサポート対象のツールではない。

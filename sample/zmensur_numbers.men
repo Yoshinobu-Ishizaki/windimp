@@ -1,0 +1,6 @@
+numeric field test
+d1=12,
+  d1 , d1 , 30 , spaces around the fields and a variable
+12,14,+20,explicit plus sign
+14,14,1e1,exponent
+14,0,0

@@ -1,0 +1,52 @@
+# name <TAB> command (run in a scratch copy of sample/) <TAB> output files checked besides stdout/exit code ("-" = none) [<TAB> rel_tol <TAB> abs_tol]
+calcimp_test	calcimp test.men	test.imp
+calcimp_dansa	calcimp dansa.men	dansa.imp
+calcspd_test	calcspd -f 440 test.men	-
+calcspd_dansa	calcspd -f 440 dansa.men	-
+menlen_dansa	menlen dansa.men	-
+menvol_dansa	menvol dansa.men	-
+men2xy_dansa	men2xy dansa.men	-
+men2xy_dansa_s	men2xy -s dansa.men	-
+xy2men_test	xy2men test.xy	-
+reversemen_dansa	reversemen dansa.men	-
+zmen2men_dansa	zmen2men dansa.men	-
+imppeak_test	imppeak -o peak.res test.imp	peak.res
+imp2drsp_test	imp2drsp test.imp	-
+imp2impls_test	imp2impls test.imp	-
+imp2corr_test	imp2corr test.imp	-
+imp2adm_test	imp2adm test.imp	-
+smoothing_test	smoothing -n 3 test.xy	-
+reslice_test	reslice -p 5 test.xy	-
+righthand_test	righthand test.xy	-
+xysort_test	xysort test.xy	-
+calcimp_dansa_O	calcimp -O dansa.men	dansa.imp
+aiffread_tone	aiffread tone.aiff	-
+sfft_tone	sfft tone.aiff	tone_sfft0.csv	1e-6	1e-4
+formant_tone	formant -f 440 -m 1500 tone.aiff	tone_fmnt0.csv	1e-6	1e-4
+imp2impls_d	imp2impls -d test.imp	-
+impls2imp_test	impls2imp test_impls.csv	-	1e-9	1e-5
+imppeak_d	imppeak -d -o peak_d.res test.imp	peak_d.res
+imppeak_nofit	imppeak -n -o peak_n.res test.imp	peak_n.res
+calcspd_opts	calcspd -t 20 -p 2 -f 440 dansa.men	-
+calcspd_dansa_s	calcspd -s -f 440 dansa.men	-
+reslice_x	reslice -x test.xy test.xy	-
+intrplte_test	intrplte test.xy	-
+xy2men_n	xy2men -n test.xy	-
+smoothing_default	smoothing test.xy	-
+blow_short	blow -t 0.05 -o out.aiff test_impls.csv >/dev/null && "$SRC/aiffread" out.aiff	-	0	2
+calcimp_zmensur	calcimp zmensur_sample.men	zmensur_sample.imp
+calcspd_zmensur	calcspd -f 440 zmensur_sample.men	-
+menlen_zmensur	menlen zmensur_sample.men	-
+men2xy_zmensur	men2xy zmensur_sample.men	-
+zmen2men_zmensur	zmen2men zmensur_sample.men	-
+righthand_r	righthand -r	-
+blow_plain	blow -t 0.05 -o out.aiff test_impls.csv	-
+zmen2men_numbers	zmen2men zmensur_numbers.men	-
+menlen_empty	menlen /dev/null	-
+calcimp_dansa_closed	calcimp dansa_closed.men	dansa_closed.imp
+imppeak_dansa_closed	calcimp dansa_closed.men >/dev/null && "$SRC/imppeak" -o dansa_closed.res dansa_closed.imp	dansa_closed.res
+calcimp_samplehorn	calcimp samplehorn.men	samplehorn.imp
+calcspd_samplehorn	calcspd -f 440 samplehorn.men	-
+menlen_samplehorn	menlen samplehorn.men	-
+men2xy_samplehorn	men2xy samplehorn.men	-
+imppeak_samplehorn	calcimp samplehorn.men >/dev/null && "$SRC/imppeak" -o samplehorn.res samplehorn.imp	samplehorn.res

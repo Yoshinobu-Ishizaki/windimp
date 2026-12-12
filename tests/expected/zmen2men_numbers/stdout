@@ -1,0 +1,5 @@
+numeric field test
+12.000000,12.000000,30.000000, spaces around the fields and a variable
+12.000000,14.000000,20.000000,explicit plus sign
+14.000000,14.000000,10.000000,exponent
+14.000000,0.000000,0.000000,
