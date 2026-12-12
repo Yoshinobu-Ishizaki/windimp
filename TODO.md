@@ -1,6 +1,6 @@
 # TODO — remaining work
 
-Open items after version 1.3.0.
+Open items after version 1.3.1.
 The original author's wish list is in [src/TODO](src/TODO); its open entries are repeated below.
 
 ## Must check before release

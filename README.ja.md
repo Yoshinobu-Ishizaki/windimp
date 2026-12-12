@@ -158,6 +158,7 @@ blow -t 1 -o horn.wav horn_impls.csv
 
 ## バージョン
 
+* windimp 1.3.1(2026-12-13): 同じ位置から 2 つの分岐が出る管で、長さ 0 の区間が管を短絡していた不具合を修正した(`calcimp` のインピーダンスの誤り、`calcspd` の `-inf`/`nan`)。区間の分割が積和演算(FMA)の有無で変わらないようにした。エラー終了は Windows でも 255 を返す。Linux・macOS・Windows(MSYS2 UCRT64)で CI を行う
 * windimp 1.3.0(2026-12-12): 合成プログラムは、サンプリング周波数が 8000 Hz 未満のとき警告を表示する。サンプリング周波数は `calcimp` の最高周波数の 2 倍になること(44100 Hz には `calcimp -m 22050`)を文書に書いた
 * windimp 1.2.0(2026-12-12): 音声の出力を AIFF から WAV に変えた(`blow`、`sblow` など)。`sfft`、`formant`、`wavread`(旧 `aiffread`)は WAV と AIFF の両方を読む。Apple の著作権表示がある `aiff.c` をなくし、すべてのソースが MIT ライセンスになった。音声ファイルをバイナリモードで開くようにした(Windows で必要)
 * windimp 1.1.0(2026-12-12): cephes-lib を不要にした(`./configure && make` だけでビルドできる。1次のストルーブ関数 H1 は `specfun.c` で計算し、1次のベッセル関数 J1 は GSL を使う)。`blow` が最初のステップで未初期化の圧力を読んでいた問題と、AIFF 出力で正側に振り切れたときの値の誤りを修正した

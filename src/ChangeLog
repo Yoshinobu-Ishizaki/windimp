@@ -1,3 +1,20 @@
+2026-12-13 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
+
+	windimp 1.3.1, done at the request of Yoshinobu Ishizaki.
+
+	* configure.ac: version 1.3.1.
+	* zmensur.c (do_calc_imp): a zero-length cell passes the load
+	  impedance (or the closed end) through; zi stayed 0 and short-circuited
+	  the bore where two branches start at the same point.
+	* zmensur.c (slice_rest): remainders below 1e-9*step are 0, so that the
+	  number of slices does not depend on fused multiply-add.
+	* all programs: exit(255) instead of exit(-1) (Windows gave 0xFFFFFFFF).
+	* .github/workflows/ci.yml (new): build and make check on Linux, macOS
+	  and Windows (MSYS2 UCRT64); README uses the UCRT64 packages.
+	* tests: expected outputs of calcimp_zmensur and calcspd_zmensur;
+	  impls2imp_test relative tolerance 1e-5; compare.py shows the first
+	  extra line when the line counts differ.
+
 2026-12-12 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
 
 	windimp 1.3.0, done at the request of Yoshinobu Ishizaki.
