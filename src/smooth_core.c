@@ -5,7 +5,6 @@
 /* #include <math.h> */
 #include "kutils.h"
 #include "xydata.h"
-/*#include "mconf.h"*/
 #include "fft.h"
 
 void smooth( double *in, int n ,int width)

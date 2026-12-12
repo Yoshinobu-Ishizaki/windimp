@@ -8,11 +8,7 @@
 
 #include "config.h"
 
-#ifdef HAVE_LIBMD 
-#include "mconf.h" /* cephes */
-#else
-#include <math.h> /* standard math library */
-#endif
+#include <math.h>
 
 #include "kutils.h"
 #include "note.h"

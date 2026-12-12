@@ -8,7 +8,6 @@
 #include <string.h>
 #include <getopt.h>
 
-#include "mconf.h"
 #include <glib.h>
 
 #include <gsl/gsl_vector.h>

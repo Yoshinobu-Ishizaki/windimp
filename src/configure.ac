@@ -75,24 +75,9 @@ PKG_CHECK_MODULES([FFTW], [fftw3 >= 3.0], [], [AC_MSG_ERROR([Please install FFTW
 FFTWLIBS="$FFTW_LIBS"
 AC_SUBST(FFTWLIBS)
 
-dnl Checks for cephes math library
-if test x$CEPHES_PATH != x"" ; then
-   ac_cv_path_cephes=$CEPHES_PATH
-   echo "setting path to cephes --- $ac_cv_path_cephes"
-else
-AC_ARG_WITH([cephes],AS_HELP_STRING([--with-cephes=path],[Set path to cephes library to 'path'. Defining 'CEPHES_PATH' has same functionality.]),[ac_cv_path_cephes=$withval],[echo "please set path to cephes"; ac_cv_path_cephes=''])
-fi
+dnl math library
+AC_SEARCH_LIBS([cos],[m])
 
-CEPHES_LIBS="-L$ac_cv_path_cephes"
-CEPHES_CFLAGS="-I$ac_cv_path_cephes"
-dnl CEPHES_CFLAGS="-I$ac_cv_path_cephes -I$ac_cv_path_cephes/c9x-complex"
-AC_SUBST(CEPHES_LIBS)
-AC_SUBST(CEPHES_CFLAGS)
-
-dnl cephes check
-LIBS="$LIBS $CEPHES_LIBS"
-AC_CHECK_LIB(md,acos)
-dnl AC_CHECK_LIB(mc,csin)
 
 
 dnl make version file

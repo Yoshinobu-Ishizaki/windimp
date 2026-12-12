@@ -9,10 +9,6 @@
 #include <math.h>
 #include <complex.h>
 
-#ifndef DOMAIN
-#include "mconf.h"
-#endif
-
 #include <glib.h>
 
 #include "xydata.h"

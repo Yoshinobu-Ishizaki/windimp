@@ -12,7 +12,6 @@
 #include "matutil.h"  /* 行列操作用小道具集 */
 /* #include <math.h> */
 #include <math.h>
-#include "cephes.h" /* CEPHES */
 
 double lu(int n, matrix a, int *ip)  /* LU分解 */
 {

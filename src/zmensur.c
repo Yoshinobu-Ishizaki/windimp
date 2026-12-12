@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <cephes.h>
+#include "specfun.h"
 
 #include <sys/stat.h>
 #include <ctype.h>
@@ -1297,10 +1297,10 @@ void rad_imp( double frq,double d,double complex* zr )
   printf( "k=%f,f=%f,2ka=%f\n",k,f,x);
 #endif
     
-  /* j1は1次のベッセル関数。struveはストルーブ関数 */
+  /* J1 は1次のベッセル関数、H1 は1次のストルーブ関数(specfun.c) */
   /* 音響インピーダンスにするために断面積で割る */
-  re = rhoc0/s * ( 1 - j1(x)/(k*a) );
-  im = rhoc0/s * struve( 1,x ) / (k*a);
+  re = rhoc0/s * ( 1 - wi_bessel_j1(x)/(k*a) );
+  im = rhoc0/s * wi_struve_h1(x) / (k*a);
 #if 0    
   printf( "radiation impedance is %f,%f at freq %f\n",c->r,c->i,\
 	  PI2 / k );

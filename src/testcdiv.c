@@ -1,7 +1,6 @@
 
 #include <stdio.h>
 #include <complex.h>
-#include "mconf.h"
 
 int main(void)
 {

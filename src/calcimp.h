@@ -7,9 +7,6 @@
 #ifndef _CALCIMP_
 #define _CALCIMP_
 
-#ifndef DOMAIN
-#include "mconf.h" /* use cephes math library */
-#endif
 /*  #include "../mensur/mensur.h" */
 
 struct spd {

@@ -11,7 +11,6 @@
 #include <string.h>
 #include <getopt.h>
 #include <math.h>
-#include "cephes.h"
 #include "kutils.h"
 #include "xydata.h"
 #include "calc_peak.h"

@@ -14,7 +14,7 @@ static char vcid[] = "$Id: imp2corr.c 3 2013-08-03 07:37:16Z yoshinobu $";
 #include <string.h>
 #include <getopt.h>
 
-#include <complex.h> /* cephes math library */
+#include <complex.h>
 
 #define DSIZE 2048
 int calc_admittance = 0;

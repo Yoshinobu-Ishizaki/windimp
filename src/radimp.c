@@ -3,7 +3,7 @@
 */
 
 #include <stdio.h>
-#include "cephes.h"
+#include "specfun.h"
 #include <complex.h>
 #include <math.h>
 #include "kutils.h"
@@ -39,8 +39,8 @@ void rad_imp( double frq,double d,_Complex double * zr )
 #endif
     
     /* j1は1次のベッセル関数。struveはストルーブ関数 */
-    re = rhoc0 * ( 1 - j1(x)/(k*a) );
-    im = rhoc0 * struve( 1,x ) / (k*a);
+    re = rhoc0 * ( 1 - wi_bessel_j1(x)/(k*a) );
+    im = rhoc0 * wi_struve_h1(x) / (k*a);
 #if 0    
     printf( "radiation impedance is %f,%f at freq %f\n",c->r,c->i,\
 	    PI2 / k );

@@ -50,3 +50,4 @@ calcspd_samplehorn	calcspd -f 440 samplehorn.men	-
 menlen_samplehorn	menlen samplehorn.men	-
 men2xy_samplehorn	men2xy samplehorn.men	-
 imppeak_samplehorn	calcimp samplehorn.men >/dev/null && "$SRC/imppeak" -o samplehorn.res samplehorn.imp	samplehorn.res
+specfun_test	specfun_test	-	0	2e-9

@@ -4,7 +4,7 @@
 
 #include <stdio.h>
 #include <math.h>
-#include "cephes.h"
+#include "specfun.h"
 #include "matutil.h"
 #include "calc_peak.h"
 
@@ -48,7 +48,7 @@ void init_matrix(int num, int deg)
     /* x1 = (1,x,x^2,x^3,....) */
     for( i = 0; i < num; i++){
 	for( j = 0; j < deg; j++){
-	    x1[i][j] = powi(-w+i,j);
+	    x1[i][j] = wi_powi(-w+i,j);
 	}
     }
 
@@ -154,7 +154,7 @@ void calc_peak(vector buf, int num, double* out_x, double* out_y)
     x = 0.0;
     do{
       for( fx=a1[0],i = 1; i < deg-1; i++){
-	z = powi(x,i);
+	z = wi_powi(x,i);
 #if 0
 	printf("pow(%f,%d)=%f\n",x,i,z);
 #endif
@@ -163,7 +163,7 @@ void calc_peak(vector buf, int num, double* out_x, double* out_y)
       
 
       for( fp=a2[0],i = 1; i < deg-2; i++){
-	    z = powi(x,i);
+	    z = wi_powi(x,i);
 #if 0
 	    printf("pow(%f,%d)=%f\n",x,i,z);
 #endif
@@ -182,7 +182,7 @@ void calc_peak(vector buf, int num, double* out_x, double* out_y)
     xp = x;
     yp = 0.0;
     for( i = 0; i < deg; i++){
-	yp += a[i] * powi(xp,i);
+	yp += a[i] * wi_powi(xp,i);
     }
 
     /* finish */

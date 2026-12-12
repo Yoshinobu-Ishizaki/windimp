@@ -1,6 +1,6 @@
 #$Id: Makefile.am 3 2013-08-03 07:37:16Z yoshinobu $
 
-AM_CFLAGS = -Wall @CEPHES_CFLAGS@ @SJIS_CFLAGS@ @GLIB_CFLAGS@ @GSL_CFLAGS@ @FFTW_CFLAGS@
+AM_CFLAGS = -Wall @SJIS_CFLAGS@ @GLIB_CFLAGS@ @GSL_CFLAGS@ @FFTW_CFLAGS@
 LDADD = @GLIB_LIBS@ @GSL_LIBS@
 
 bin_PROGRAMS = calcimp xy2men men2xy reversemen \
@@ -9,31 +9,31 @@ bin_PROGRAMS = calcimp xy2men men2xy reversemen \
 	impls2imp zmen2men imp2adm sblow \
 	resppeak sfft formant xysort intrplte
 
-noinst_PROGRAMS = testcdiv struve_test struve_test2 snps \
-	bessel_test funcptr tblow  bernoulli vergezrodet wnlr \
+noinst_PROGRAMS = testcdiv specfun_test snps \
+	funcptr tblow  bernoulli vergezrodet wnlr \
 	radimp test_imp aiffread notetest polyfittest
 
-calcimp_SOURCES = calcimp.c calcimp.h zmensur.c zmensur.h kutils.c kutils.h xydata.c xydata.h
+calcimp_SOURCES = calcimp.c calcimp.h zmensur.c zmensur.h kutils.c kutils.h xydata.c xydata.h specfun.c specfun.h
 
 xy2men_SOURCES = xy2men.c xydata.c xydata.h kutils.c kutils.h  \
-	zmensur.h zmensur.c
-men2xy_SOURCES = men2xy.c kutils.c kutils.h  zmensur.c zmensur.h xydata.c xydata.h
-reversemen_SOURCES = reversemen.c zmensur.c zmensur.h kutils.c kutils.h xydata.c xydata.h
+	zmensur.h zmensur.c specfun.c specfun.h
+men2xy_SOURCES = men2xy.c kutils.c kutils.h  zmensur.c zmensur.h xydata.c xydata.h specfun.c specfun.h
+reversemen_SOURCES = reversemen.c zmensur.c zmensur.h kutils.c kutils.h xydata.c xydata.h specfun.c specfun.h
 reslice_SOURCES = reslice.c xydata.c xydata.h kutils.c kutils.h 
 
 smoothing_SOURCES = smoothing.c smooth_core.c smooth_core.h fft.c \
 	 xydata.c xydata.h kutils.c kutils.h 
-menlen_SOURCES = menlen.c zmensur.c zmensur.h kutils.c kutils.h xydata.c xydata.h
+menlen_SOURCES = menlen.c zmensur.c zmensur.h kutils.c kutils.h xydata.c xydata.h specfun.c specfun.h
 righthand_SOURCES = righthand.c xydata.c xydata.h zmensur.c zmensur.h \
-	kutils.c kutils.h  
-menvol_SOURCES = menvol.c zmensur.c zmensur.h kutils.c kutils.h kutils.h xydata.c
+	kutils.c kutils.h specfun.c specfun.h
+menvol_SOURCES = menvol.c zmensur.c zmensur.h kutils.c kutils.h kutils.h xydata.c specfun.c specfun.h
 
 calcspd_SOURCES = calcspd.c calcimp.h kutils.c kutils.h  \
-	          zmensur.c zmensur.h xydata.c xydata.h
+	          zmensur.c zmensur.h xydata.c xydata.h specfun.c specfun.h
 # zmensur_test_SOURCES = zmensur_test.c zmensur.c zmensur.h
-zmen2men_SOURCES = zmen2men.c zmensur.c zmensur.h kutils.c kutils.h xydata.c
+zmen2men_SOURCES = zmen2men.c zmensur.c zmensur.h kutils.c kutils.h xydata.c specfun.c specfun.h
 imppeak_SOURCES = imppeak.c kutils.c kutils.h xydata.c xydata.h polyfit.c \
-	polyfit.h note.c note.h  # calc_peak.c matutil.c matutil.h matinv.c  OLD ( 2010.01.08 ) 
+	polyfit.h note.c note.h  # calc_peak.c matutil.c matutil.h matinv.c  OLD ( 2010.01.08 )
 #imppeak_CFLAGS = $(AM_CFLAGS) @GSL_CFLAGS@
 #imppeak_LDADD = @GSL_LIBS@
 
@@ -62,19 +62,17 @@ vergezrodet_SOURCES = vergezrodet.c kutils.c kutils.h  aiff.c aiff.h \
 snps_SOURCES = snps.c kutils.c kutils.h  aiff.c aiff.h read_aiff.c write_aiff.c
 wnlr_SOURCES = wnlr.c kutils.c kutils.h  aiff.c aiff.h read_aiff.c write_aiff.c
 
-radimp_SOURCES = radimp.c kutils.c kutils.h zmensur.c zmensur.h xydata.c xydata.h
+radimp_SOURCES = radimp.c kutils.c kutils.h zmensur.c zmensur.h xydata.c xydata.h specfun.c specfun.h
 
 testcdiv_SOURCES = testcdiv.c
-struve_test_SOURCES = struve_test.c calcimp.h
-struve_test2_SOURCES = struve.c struve_test2.c calcimp.h calcimp_utils.h 
-bessel_test_SOURCES = bessel.c bessel_test.c
+specfun_test_SOURCES = specfun_test.c specfun.c specfun.h
 funcptr_SOURCES = funcptr.c
 test_imp_SOURCES = test_imp.c
 
 xysort_SOURCES = xysort.c xydata.c kutils.c xydata.h kutils.h
 
 resppeak_SOURCES = resppeak.c kutils.c kutils.h xydata.c xydata.h \
-	calc_peak.c matutil.c matutil.h matinv.c
+	calc_peak.c matutil.c matutil.h matinv.c specfun.c specfun.h
 
 sfft_SOURCES = sfft.c window.c kutils.c kutils.h  aiff.c aiff.h \
 	read_aiff.c write_aiff.c 
