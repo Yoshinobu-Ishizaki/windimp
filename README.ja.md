@@ -84,14 +84,24 @@ pacman -S mingw-w64-x86_64-toolchain mingw-w64-x86_64-autotools \
 
 ### macOS
 
-メンテナーが Homebrew で確認した(kanutils 1.7 の「MacOS compilation is OK」。kanutils 1.8.0 でのビルド関連ファイルの整理より前のもので、**その後は再確認していない**)。
+Xcode Command Line Tools(C コンパイラ)と、[Homebrew](https://brew.sh/) でライブラリを入れ、Linux と同じ手順でビルドする。
 
 ```sh
+xcode-select --install
 brew install automake autoconf pkg-config glib gsl fftw
+
+cd src
+aclocal && autoheader && automake --add-missing && autoconf
+./configure --prefix="$HOME/.local"   # 既定の /usr/local に入れる場合は sudo make install
+make
+make check
+make install
 ```
 
-そのあとは上の Ubuntu の手順に従う。
-`configure.ac` は Darwin を検出し(`OS_DARWIN` の条件と定義)、プラットフォーム固有の設定に使える。
+> windimp は macOS でまだビルドしていない。
+> 前身の kanutils 1.7 は 2025 年 10 月に macOS でビルドできたが、そのときは cephes-lib のためにリンカの回避策が必要だった。
+> 今は cephes-lib を使わないので、プラットフォーム固有の設定はいらない。
+> Apple Silicon では `long double` が `double` と同じ精度なので、ストルーブ関数 $H_1$ の精度は $10^{-11}$ ではなく $10^{-9}$ 程度になる(`src/specfun.c` を参照)。`make check` はこれを見込んでいる。
 
 ### Docker
 

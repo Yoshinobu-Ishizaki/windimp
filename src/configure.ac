@@ -2,19 +2,6 @@ AC_INIT([windimp],[1.1.0])
 
 AM_INIT_AUTOMAKE([foreign])
 
-# Check for OS type
-AC_CANONICAL_HOST
-case $host_os in
-  darwin*)
-    AC_DEFINE([OS_DARWIN], [1], [Define if on MacOS X])
-    os_darwin=yes
-    ;;
-  *)
-    os_darwin=no
-    ;;
-esac
-AM_CONDITIONAL([OS_DARWIN], [test "x$os_darwin" = xyes])
-
 dnl LT_INIT
 
 AC_CONFIG_HEADERS(config.h)

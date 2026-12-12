@@ -14,6 +14,9 @@
 	* blow.c, sblow.c, tblow.c, bernoulli.c, vergezrodet.c, snps.c: positive
 	  clipping wrote -SHRT_MIN (32768), which wraps to -32768 in int16; now
 	  SHRT_MAX.
+	* configure.ac: OS_DARWIN detection removed (it only served the cephes
+	  linker workaround).  README: macOS section rewritten (not yet built
+	  on macOS).
 
 2026-12-12 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
 

@@ -89,15 +89,27 @@ executables into `src/windimp_bin`, which can be moved anywhere.
 
 ### macOS
 
-Tested by the maintainer with Homebrew (kanutils 1.7, "MacOS compilation is OK", before the
-build files were cleaned up in kanutils 1.8.0; **not re-tested since**):
+Install the Xcode Command Line Tools (the C compiler) and the libraries with
+[Homebrew](https://brew.sh/), then build as on Linux:
 
 ```sh
+xcode-select --install
 brew install automake autoconf pkg-config glib gsl fftw
+
+cd src
+aclocal && autoheader && automake --add-missing && autoconf
+./configure --prefix="$HOME/.local"   # or the default /usr/local with sudo make install
+make
+make check
+make install
 ```
 
-Then follow the Ubuntu steps above.  `configure.ac` detects
-Darwin (`OS_DARWIN` conditional and define) for platform-specific settings.
+> windimp has **not** been built on macOS yet.  The predecessor kanutils 1.7
+> was built there (October 2025) with a linker workaround for cephes-lib;
+> cephes-lib is no longer used, so no platform-specific setting is needed.
+> On Apple Silicon `long double` has the precision of `double`, so the Struve
+> function $H_1$ is accurate to about $10^{-9}$ instead of $10^{-11}$ (see
+> `src/specfun.c`); `make check` allows for that.
 
 ### Docker
 
