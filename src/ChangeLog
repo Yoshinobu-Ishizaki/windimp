@@ -23,6 +23,13 @@
 	  the Struve function H1 (own implementation, checked against mpmath by
 	  the new test specfun_test) and powi.  cephes-lib.zip, CEPHES_PATH and
 	  --with-cephes removed; the build is ./configure && make.
+	* blow.c: the mouth pressure P was read uninitialised in the first time
+	  step when attack_time is 0 (the default); it is now Pb from the start,
+	  so the output starts one sample earlier (same waveform).  Found by
+	  the Docker build, where the garbage value differed.
+	* blow.c, sblow.c, tblow.c, bernoulli.c, vergezrodet.c, snps.c: positive
+	  clipping wrote -SHRT_MIN (32768), which wraps to -32768 in int16; now
+	  SHRT_MAX.
 
 2026-10-10 Claude Sonnet 5.5 (Anthropic) <noreply@anthropic.com>
 

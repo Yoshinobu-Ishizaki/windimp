@@ -275,7 +275,7 @@ int16* double_to_int16( double* data, double sf,unsigned long num )
     for( i = 0; i < num; i++ ){
 	/* chop too large data */
 	if( data[i] > sf )
-	    out[i] = -SHRT_MIN;
+	    out[i] = SHRT_MAX;
 	else if ( data[i] < -sf )
 	    out[i] = SHRT_MIN;
 	else

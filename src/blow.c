@@ -253,7 +253,7 @@ double* calc_blow(double *ires ,unsigned long nires)
 	now = (double)i * dt;
 	if( now < attack_time )
 	    P = Pb*now/attack_time;
-	else if( P != Pb && now > attack_time )
+	else
 	    P = Pb;
 
 	/* LOOP */
@@ -344,7 +344,7 @@ int16* double_to_int16( double* data, double sf,unsigned long num )
     for( i = 0; i < num; i++ ){
 	/* chop too large data */
 	if( data[i] > sf )
-	    out[i] = -SHRT_MIN;
+	    out[i] = SHRT_MAX;
 	else if ( data[i] < -sf )
 	    out[i] = SHRT_MIN;
 	else
