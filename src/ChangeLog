@@ -1,5 +1,22 @@
 2026-12-12 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
 
+	windimp 1.1.0, done at the request of Yoshinobu Ishizaki.
+
+	* configure.ac: version 1.1.0.
+	* cephes-lib is no longer needed: specfun.c provides J1 (from GSL),
+	  the Struve function H1 (own implementation, checked against mpmath by
+	  the new test specfun_test) and powi.  cephes-lib.zip, CEPHES_PATH and
+	  --with-cephes removed; the build is ./configure && make.
+	* blow.c: the mouth pressure P was read uninitialised in the first time
+	  step when attack_time is 0 (the default); it is now Pb from the start,
+	  so the output starts one sample earlier (same waveform).  Found by
+	  the Docker build, where the garbage value differed.
+	* blow.c, sblow.c, tblow.c, bernoulli.c, vergezrodet.c, snps.c: positive
+	  clipping wrote -SHRT_MIN (32768), which wraps to -32768 in int16; now
+	  SHRT_MAX.
+
+2026-12-12 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
+
 	windimp 1.0.0: first public release, based on kanutils 1.8.0, done at
 	the request of Yoshinobu Ishizaki.
 
@@ -19,17 +36,6 @@
 	* tests/: CAD/3-D cases removed, samplehorn cases added.
 	* AUTHORS, ChangeLog: old e-mail addresses replaced.
 	* README, docs/: updated for the new scope; the change summary of 1.8.0 removed.
-	* cephes-lib is no longer needed: specfun.c provides J1 (from GSL),
-	  the Struve function H1 (own implementation, checked against mpmath by
-	  the new test specfun_test) and powi.  cephes-lib.zip, CEPHES_PATH and
-	  --with-cephes removed; the build is ./configure && make.
-	* blow.c: the mouth pressure P was read uninitialised in the first time
-	  step when attack_time is 0 (the default); it is now Pb from the start,
-	  so the output starts one sample earlier (same waveform).  Found by
-	  the Docker build, where the garbage value differed.
-	* blow.c, sblow.c, tblow.c, bernoulli.c, vergezrodet.c, snps.c: positive
-	  clipping wrote -SHRT_MIN (32768), which wraps to -32768 in int16; now
-	  SHRT_MAX.
 
 2026-10-10 Claude Sonnet 5.5 (Anthropic) <noreply@anthropic.com>
 

@@ -144,6 +144,7 @@ calcspd -f 440 dansa.men     # pressure along the bore at 440 Hz
 
 ## Version
 
+* windimp 1.1.0 (2026-12-12): no cephes-lib any more (`./configure && make`; Struve function H1 implemented in `specfun.c`, Bessel J1 from GSL); `blow` read an uninitialised pressure in its first step; positive clipping of the AIFF writers fixed
 * windimp 1.0.0 (2026-12-12): first release as windimp, based on kanutils 1.8.0; the CAD and 3-D tools were removed, the sample data are made-up bores only
 
 Earlier versions were named kanutils:
