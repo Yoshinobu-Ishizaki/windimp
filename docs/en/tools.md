@@ -155,6 +155,21 @@ convolution length); `sblow` is a simpler aperture model (`-u` blowing upward,
 `-p -w -y -a -q -f -c -t -s -n`).  `-o` names the output file.  Both print
 `PROGRAM -h` in full.
 
+The sample rate of the sound is that of the impulse response, which is **twice
+the highest frequency** that `calcimp` computed.  The default `calcimp` range
+(0–2000 Hz) therefore gives 4000 Hz, too low to listen to; the programs warn
+below 8000 Hz.  For listening, compute the impedance up to 22050 Hz (44100 Hz)
+or 24000 Hz (48000 Hz):
+
+```sh
+calcimp -m 22050 samplehorn.men               # samplehorn.imp, 0-22050 Hz
+imp2impls samplehorn.imp > horn_impls.csv     # impulse response, dt = 1/44100 s
+blow -t 1 -o horn.wav horn_impls.csv          # 1 s of sound at 44100 Hz
+```
+
+Above a few kHz the plane-wave model of `calcimp` is less accurate in the wide
+part of a bell, so treat the highest harmonics as approximate.
+
 ```console
 $ blow -t 0.05 -o out.wav test_impls.csv
 $ blow -t 0.05 test_impls.csv

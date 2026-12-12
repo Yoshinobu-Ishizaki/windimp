@@ -56,3 +56,4 @@ men2xy_samplehorn	men2xy samplehorn.men	-
 imppeak_samplehorn	calcimp samplehorn.men >/dev/null && "$SRC/imppeak" -o samplehorn.res samplehorn.imp	samplehorn.res
 specfun_test	specfun_test	-	0	2e-9
 blow_default	blow -t 0.05 test_impls.csv	-
+blow_44100	calcimp -m 22050 samplehorn.men >/dev/null && "$SRC/imp2impls" samplehorn.imp > horn.csv && "$SRC/blow" -t 0.02 -o horn.wav horn.csv >/dev/null && "$SRC/wavread" horn.wav	-	0	2

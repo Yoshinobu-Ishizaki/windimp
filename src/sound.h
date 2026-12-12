@@ -11,6 +11,7 @@
 typedef short int16;
 
 #define SOUND_MAX_COMMENT 1024  /* size of the comment buffer callers pass in */
+#define SOUND_LOW_RATE 8000.0  /* write_wav() warns below this sample rate (Hz) */
 
 typedef struct {
   int numChannels;
@@ -31,8 +32,9 @@ int16* read_sound(FILE* in, SoundInfo* info, char* comment);
 
 /*
  * Write a 16-bit PCM WAV file.  The sample rate is rounded to an integer
- * (the WAV header stores it as one).  comment (may be NULL or empty) is
- * stored in a LIST/INFO ICMT chunk.  Open the file in binary mode ("wb").
+ * (the WAV header stores it as one); a rate below SOUND_LOW_RATE gives a
+ * warning on stderr (the sound is meant to be listened to).  comment (may be
+ * NULL or empty) is stored in a LIST/INFO ICMT chunk.  Open the file in binary mode ("wb").
  * Returns 0 on success, -1 on a write error.
  */
 int write_wav(FILE* out, const SoundInfo* info, const int16* data,

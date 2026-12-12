@@ -296,6 +296,12 @@ int write_wav(FILE* out, const SoundInfo* info, const int16* data,
   if (fabs(info->sampleRate - (double)rate) > 1e-6 * info->sampleRate)
     fprintf(stderr, "warning: sample rate %g Hz is written as %lu Hz in the WAV header.\n",
             info->sampleRate, rate);
+  if (info->sampleRate < SOUND_LOW_RATE)
+    fprintf(stderr,
+            "warning: the sample rate is only %g Hz, so the sound has nothing above %g Hz.\n"
+            "  The rate is twice the highest frequency of the impedance; for listening,\n"
+            "  compute it up to 22050 Hz (calcimp -m 22050, then imp2impls) to get 44100 Hz.\n",
+            info->sampleRate, info->sampleRate / 2);
 
   fputs("RIFF", out);
   put_le32(out, riff);

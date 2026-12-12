@@ -135,6 +135,11 @@ cp -r sample /tmp/work && cd /tmp/work
 calcimp dansa.men            # dansa.imp を作る(801 行、0 から 2000 Hz)
 imppeak dansa.imp            # 共振ピークの dansa.res を作る
 calcspd -f 440 dansa.men     # 440 Hz での管に沿った音圧
+
+# 演奏音: 44100 Hz の音にするため、インピーダンスを 22050 Hz まで計算する
+calcimp -m 22050 samplehorn.men
+imp2impls samplehorn.imp > horn_impls.csv
+blow -t 1 -o horn.wav horn_impls.csv
 ```
 
 ## リポジトリの構成
@@ -149,6 +154,7 @@ calcspd -f 440 dansa.men     # 440 Hz での管に沿った音圧
 
 ## バージョン
 
+* windimp 1.3.0(2026-12-12): 合成プログラムは、サンプリング周波数が 8000 Hz 未満のとき警告を表示する。サンプリング周波数は `calcimp` の最高周波数の 2 倍になること(44100 Hz には `calcimp -m 22050`)を文書に書いた
 * windimp 1.2.0(2026-12-12): 音声の出力を AIFF から WAV に変えた(`blow`、`sblow` など)。`sfft`、`formant`、`wavread`(旧 `aiffread`)は WAV と AIFF の両方を読む。Apple の著作権表示がある `aiff.c` をなくし、すべてのソースが MIT ライセンスになった。音声ファイルをバイナリモードで開くようにした(Windows で必要)
 * windimp 1.1.0(2026-12-12): cephes-lib を不要にした(`./configure && make` だけでビルドできる。1次のストルーブ関数 H1 は `specfun.c` で計算し、1次のベッセル関数 J1 は GSL を使う)。`blow` が最初のステップで未初期化の圧力を読んでいた問題と、AIFF 出力で正側に振り切れたときの値の誤りを修正した
 * windimp 1.0.0(2026-12-12): windimp としての最初の公開。kanutils 1.8.0 をもとに、CAD と 3 次元のツールを削除し、サンプルデータを架空の管だけにした

@@ -142,6 +142,11 @@ cp -r sample /tmp/work && cd /tmp/work
 calcimp dansa.men            # writes dansa.imp (801 rows, 0–2000 Hz)
 imppeak dansa.imp            # writes dansa.res with the resonance peaks
 calcspd -f 440 dansa.men     # pressure along the bore at 440 Hz
+
+# a played tone: compute the impedance up to 22050 Hz for a 44100 Hz sound
+calcimp -m 22050 samplehorn.men
+imp2impls samplehorn.imp > horn_impls.csv
+blow -t 1 -o horn.wav horn_impls.csv
 ```
 
 ## Repository layout
@@ -156,6 +161,7 @@ calcspd -f 440 dansa.men     # pressure along the bore at 440 Hz
 
 ## Version
 
+* windimp 1.3.0 (2026-12-12): the synthesis programs warn when the sample rate is below 8000 Hz; documented that the rate is twice the highest `calcimp` frequency (`calcimp -m 22050` for 44100 Hz)
 * windimp 1.2.0 (2026-12-12): sound output is WAV instead of AIFF (`blow`, `sblow`, …); `sfft`, `formant` and `wavread` (formerly `aiffread`) read WAV and AIFF; the Apple-copyrighted `aiff.c` is gone, so all sources are MIT licensed; sound files are opened in binary mode (needed on Windows)
 * windimp 1.1.0 (2026-12-12): no cephes-lib any more (`./configure && make`; Struve function H1 implemented in `specfun.c`, Bessel J1 from GSL); `blow` read an uninitialised pressure in its first step; positive clipping of the AIFF writers fixed
 * windimp 1.0.0 (2026-12-12): first release as windimp, based on kanutils 1.8.0; the CAD and 3-D tools were removed, the sample data are made-up bores only

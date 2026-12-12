@@ -1,5 +1,17 @@
 2026-12-12 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
 
+	windimp 1.3.0, done at the request of Yoshinobu Ishizaki.
+
+	* configure.ac: version 1.3.0.
+	* sound.c (write_wav): warn below 8000 Hz (SOUND_LOW_RATE): the sample
+	  rate is twice the highest calcimp frequency, and the calcimp default
+	  (2000 Hz) gives only 4000 Hz.
+	* docs/*/tools.md, README: how to make a 44100 Hz sound
+	  (calcimp -m 22050, imp2impls, blow).
+	* tests: blow_44100 runs that chain.
+
+2026-12-12 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
+
 	windimp 1.2.0, done at the request of Yoshinobu Ishizaki.
 
 	* configure.ac: version 1.2.0.

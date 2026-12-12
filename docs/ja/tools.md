@@ -147,6 +147,18 @@ sblow [options] impulse.csv
 `sblow` はより単純なアパチュアのモデルで、`-u`(上向き発振)、`-p -w -y -a -q -f -c -t -s -n` を持つ。
 どちらも `-o` で出力ファイル名を指定する。全オプションは `PROGRAM -h` で表示される。
 
+音のサンプリング周波数はインパルス応答のものと同じで、`calcimp` で計算した**最高周波数の 2 倍**になる。
+`calcimp` の既定の範囲(0 から 2000 Hz)では 4000 Hz になり、聴くには低すぎる。8000 Hz 未満のときは警告を表示する。
+試聴用には、インピーダンスを 22050 Hz(44100 Hz になる)または 24000 Hz(48000 Hz になる)まで計算する。
+
+```sh
+calcimp -m 22050 samplehorn.men               # samplehorn.imp(0 から 22050 Hz)
+imp2impls samplehorn.imp > horn_impls.csv     # インパルス応答(dt = 1/44100 s)
+blow -t 1 -o horn.wav horn_impls.csv          # 44100 Hz で 1 秒の音
+```
+
+数 kHz を超えると、ベルの太い部分では `calcimp` の平面波のモデルの精度が下がるので、高い倍音は目安と考えること。
+
 ```console
 $ blow -t 0.05 -o out.wav test_impls.csv
 $ blow -t 0.05 test_impls.csv
