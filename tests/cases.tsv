@@ -58,3 +58,4 @@ specfun_test	specfun_test	-	0	2e-9
 blow_default	blow -t 0.05 test_impls.csv	-
 blow_44100	calcimp -m 22050 samplehorn.men >/dev/null && "$SRC/imp2impls" samplehorn.imp > horn.csv && "$SRC/blow" -t 0.02 -o horn.wav horn.csv >/dev/null && "$SRC/wavread" horn.wav	-	0	2
 roundtrip_imp	imp2impls samplehorn.imp > rt.csv && "$SRC/impls2imp" rt.csv | sed -n 3,402p	-	1e-4	1e-3
+blow_target_fail	imp2impls samplehorn.imp > h.csv && "$SRC/blow" -F 242.2 -t 0.5 -o h.wav h.csv	-

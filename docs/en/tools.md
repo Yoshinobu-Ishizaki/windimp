@@ -151,7 +151,7 @@ the input name with `.wav`).  `blow` models the lip as a resonating oscillator
 (`-Y` makes its spring nonlinear; `-P` blowing pressure in Pa, `-H/-D/-W` lip dimensions, `-C` cup
 diameter, `-n` viscosity, `-Q`, `-s/-p` start/end lip frequency, `-a` attack
 time, `-t` duration, `-S` amplitude limit factor, `-A` spring angle, `-g` rest
-opening of the vertical motion in mm, `-N` convolution length in samples,
+opening of the vertical motion in mm, `-F`/`-T` target frequency and tolerance, `-N` convolution length in samples,
 default the whole impulse response); `sblow` is a simpler aperture model (`-u` blowing upward,
 `-p -w -y -a -q -f -c -t -s -n`).  `-o` names the output file.  Both print
 `PROGRAM -h` in full.
@@ -195,6 +195,16 @@ about ±20 cents with `-A 70 -g 1.5 -s 560`…`600` or `-A 75 -g 1 -s 600`.
 Some combinations (large `-g`, `-A` near 90) give a high, non-physical squeal
 around 1-1.5 kHz.  A slow sweep from `-s` to `-p` shows which lip frequencies
 lock to which resonance.
+
+`-F f` chooses the lip parameters for a target frequency: short trials over
+`-A` 45/60/70/75, `-g` 0.5/1/1.5 mm and a lip from 0.6 to 1.4 times `f`, then
+the full sound with the nearest candidates until one stays steady within `-T`
+cents (default 30).  `-A` or `-g` given on the command line are kept fixed.
+It prints the parameters and the frequency of the sound; when nothing sounds,
+it writes no file and exits with status 1 (the lip model or the parameters
+cannot make that note).  At 44100 Hz a search takes about 1-2 minutes, e.g.
+`blow -F 469.8 -t 1 horn.csv` found `-A 60 -g 1.5 -s 549.7` (−2 cents) for the
+8th resonance of a Bb horn.
 
 ```console
 $ blow -t 0.05 -o out.wav test_impls.csv

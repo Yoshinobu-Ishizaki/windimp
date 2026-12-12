@@ -43,6 +43,10 @@ double attack_time = 0.0;
 double dt = 0.0; /* jikan kizami */
 unsigned long max_count,conv_num = 0; /* 0: the whole impulse response */
 double duffing = 0.0; /* これ以下だと振動が無くなる */
+double target_freq = 0.0; /* -F: search lip parameters for this frequency */
+double target_tol = 30.0; /* -T: accepted deviation in cents */
+int angle_set = 0, gap_set = 0; /* -A / -g given: keep them in the search */
+int quiet = 0; /* no progress messages (during the search) */
 
 static char* message[] = {
     "blow : usage",
@@ -82,6 +86,11 @@ static char* message[] = {
     "g : 上下方向(シャッター)の唇の静止時の開き(mm) default=0.5mm",
     "    上下方向は アパチュア内の圧力(噴流のベルヌーイ圧 = p)と口腔の P の差",
     "    -W*D*(P-p) で閉じる向きに押される。",
+    "F : 目標の発振周波数(Hz)。-A,-g,-s の候補で短い試し吹きをして、",
+    "    この周波数に最も近く鳴る唇のパラメータを選んでから音を作る",
+    "    (-A,-g を指定するとその値に固定して探す。-s,-p は無視される)。",
+    "    -T 以内で鳴る組み合わせが無ければ、最も近い結果を表示して終了コード 1 で終わる",
+    "T : -F で許すずれ(セント) default=30",
     "",
     "<impulse resp> : imp2implsで作成されたインパルス応答データ",
     "  このデータの時間刻みが計算の時間刻みとして使われる",
@@ -93,7 +102,7 @@ void parse_opt(int argc,char* argv[])
     int c;
 
     while( ( c = getopt(argc,argv,
-			"hvo:S:P:H:D:W:C:n:Q:x:y:Y:t:s:p:a:A:N:g:")) != EOF ){
+			"hvo:S:P:H:D:W:C:n:Q:x:y:Y:t:s:p:a:A:N:g:F:T:")) != EOF ){
 	switch(c){
 	case 'h':
 	    usage(message);
@@ -141,6 +150,13 @@ void parse_opt(int argc,char* argv[])
 	    break;
 	case 'g':
 	    y0Lip = atof(optarg)*0.001;
+	    gap_set = 1;
+	    break;
+	case 'F':
+	    target_freq = atof(optarg);
+	    break;
+	case 'T':
+	    target_tol = atof(optarg);
 	    break;
 	case 't':
 	    ts = atof(optarg);
@@ -156,6 +172,7 @@ void parse_opt(int argc,char* argv[])
 	    break;
 	case 'A':
 	    sprng_angle = atof(optarg);
+	    angle_set = 1;
 	    break;
 	case 'N':
 	    conv_num = atol(optarg);
@@ -332,7 +349,7 @@ double* calc_blow(double *ires ,unsigned long nires)
 #endif
 	/* message */
 	rate = i*100/max_count; 
-	if( rate > done*5  ){/* 5% kizami */
+	if( !quiet && rate > done*5  ){/* 5% kizami */
 	    fprintf(stderr,"%lu of %lu was done(%lu%%).\n",i,max_count,done*5);
 	    done++; 
 	}
@@ -341,7 +358,188 @@ double* calc_blow(double *ires ,unsigned long nires)
 #ifdef LOGGING
     fclose(logfile);
 #endif
+    free(ul);
     return pl;
+}
+
+/*
+ * fundamental frequency of the last part of a sound by the normalised
+ * autocorrelation, looked for between target/2 and 2*target.  Returns 0
+ * when the sound is silent or not periodic.
+ */
+double window_f0( const double* x, unsigned long start, unsigned long n,
+		  double target, double* rms )
+{
+    unsigned long len, lag, lo, hi, best = 0, L;
+    double mean = 0.0, e0, r, rmax = -1.0, *rr, a, b, c, d, var = 0.0;
+
+    len = n - start;
+    for( L = start; L < n; L++ ) mean += x[L];
+    mean /= len;
+    for( L = start; L < n; L++ ) var += (x[L]-mean)*(x[L]-mean);
+    *rms = sqrt(var/len);
+    if( *rms < 0.005*Pb ) /* silent */
+	return 0.0;
+
+    lo = (unsigned long)floor(1/(2*target)/dt);
+    hi = (unsigned long)ceil(2/target/dt) + 1;
+    if( lo < 2 ) lo = 2;
+    if( hi > len/2 ) hi = len/2;
+    if( hi <= lo + 2 )
+	return 0.0;
+    rr = calloc( hi+2, sizeof(double) );
+    for( lag = lo-1; lag <= hi+1; lag++ ){
+	double s = 0.0, s1 = 0.0, s2 = 0.0;
+	for( L = start; L + lag < n; L++ ){
+	    a = x[L]-mean; b = x[L+lag]-mean;
+	    s += a*b; s1 += a*a; s2 += b*b;
+	}
+	rr[lag] = ( s1 > 0 && s2 > 0 ) ? s/sqrt(s1*s2) : 0.0;
+    }
+    for( lag = lo; lag <= hi; lag++ )
+	if( rr[lag] > rmax ) rmax = rr[lag];
+    /* the shortest lag with a local maximum close to the best one, so
+       that a multiple of the period is not taken */
+    for( lag = lo; lag <= hi; lag++ ){
+	if( rr[lag] >= rr[lag-1] && rr[lag] >= rr[lag+1] && rr[lag] >= 0.9*rmax ){
+	    best = lag;
+	    break;
+	}
+    }
+    e0 = 0.0;
+    if( best != 0 ){
+	a = rr[best-1]; b = rr[best]; c = rr[best+1];
+	d = a - 2*b + c;
+	e0 = ( d < 0 ) ? 0.5*(a-c)/d : 0.0;
+	if( e0 > 0.5 ) e0 = 0.5;
+	if( e0 < -0.5 ) e0 = -0.5;
+    }
+    r = ( best != 0 ) ? rr[best] : 0.0;
+    free(rr);
+    if( best == 0 || r < 0.9 ) /* not periodic */
+	return 0.0;
+    return 1/((best + e0)*dt);
+}
+
+/*
+ * frequency of a steady sound: the last two thirds of the second half must
+ * both be periodic, agree within 10 cents, and not decay.  Returns 0
+ * otherwise.
+ */
+double measure_f0( const double* x, unsigned long n, double target )
+{
+    double f1, f2, r1, r2;
+
+    f1 = window_f0(x, n/2, n/2 + (n/2)/2, target, &r1);
+    f2 = window_f0(x, n/2 + (n/2)/2, n, target, &r2);
+    if( f1 <= 0 || f2 <= 0 )
+	return 0.0;
+    if( fabs(1200*log2(f2/f1)) > 10 || r2 < 0.7*r1 )
+	return 0.0;
+    return f2;
+}
+
+/*
+ * -F: try lip parameters in short trials, then make the sound with the
+ * candidates nearest to target_freq until one of them stays steady and
+ * within target_tol for the whole duration.  Returns the sound (NULL when
+ * none did) and sets sprng_angle, y0Lip, fs, fp.
+ */
+typedef struct { double A, g, s, c; } lip_cand;
+
+static int cmp_cand( const void* a, const void* b )
+{
+    double x = fabs(((const lip_cand*)a)->c), y = fabs(((const lip_cand*)b)->c);
+    return (x > y) - (x < y);
+}
+
+static void try_lip( double* ires, unsigned long nires, double A, double g,
+		     double s, lip_cand** cand, int* nc, int* cap )
+{
+    double *pl, f;
+
+    sprng_angle = A; y0Lip = g; fs = fp = s;
+    pl = calc_blow(ires,nires);
+    f = measure_f0(pl,max_count,target_freq);
+    free(pl);
+    if( f <= 0 ) return;
+    if( *nc == *cap ){
+	*cap = *cap ? 2 * *cap : 64;
+	*cand = realloc(*cand, sizeof(lip_cand) * *cap);
+    }
+    (*cand)[*nc].A = A; (*cand)[*nc].g = g; (*cand)[*nc].s = s;
+    (*cand)[*nc].c = 1200*log2(f/target_freq);
+    (*nc)++;
+}
+
+double* search_lip( double* ires, unsigned long nires )
+{
+    static const double angles[] = { 45, 60, 70, 75 };
+    static const double gaps[] = { 0.5e-3, 1.0e-3, 1.5e-3 };
+    double save_ts = ts, A0 = sprng_angle, g0 = y0Lip, ratio, *pl, f, c;
+    double best_c = 1e9, best_f = 0.0;
+    lip_cand *cand = NULL, bestc = { 0, 0, 0, 0 };
+    int ia, ig, na, ng, nc = 0, cap = 0, i, n0, tried = 0;
+
+    unsigned long ntrial;
+
+    na = angle_set ? 1 : (int)(sizeof(angles)/sizeof(angles[0]));
+    ng = gap_set ? 1 : (int)(sizeof(gaps)/sizeof(gaps[0]));
+    quiet = 1;
+    ts = 0.5; /* short trials */
+    /* the trials convolve the first 0.2 s of the response only (the sound
+       that is written uses all of it) */
+    ntrial = nires;
+    if( ntrial > nires ) ntrial = nires;
+    for( ia = 0; ia < na; ia++ )
+	for( ig = 0; ig < ng; ig++ )
+	    for( ratio = 0.6; ratio <= 1.4 + 1e-9; ratio += 0.05 )
+		try_lip(ires, ntrial, angle_set ? A0 : angles[ia],
+			gap_set ? g0 : gaps[ig], ratio*target_freq,
+			&cand, &nc, &cap);
+    /* refine around the best few */
+    qsort(cand, nc, sizeof(lip_cand), cmp_cand);
+    n0 = nc < 4 ? nc : 4;
+    for( i = 0; i < n0; i++ ){
+	lip_cand b = cand[i];
+	for( ratio = -0.04; ratio <= 0.04 + 1e-9; ratio += 0.01 )
+	    if( fabs(ratio) > 1e-9 )
+		try_lip(ires, ntrial, b.A, b.g, b.s + ratio*target_freq,
+			&cand, &nc, &cap);
+    }
+    qsort(cand, nc, sizeof(lip_cand), cmp_cand);
+
+    /* make the sound with the nearest candidates */
+    ts = save_ts;
+    for( i = 0; i < nc && tried < 8 && fabs(cand[i].c) <= target_tol; i++, tried++ ){
+	sprng_angle = cand[i].A; y0Lip = cand[i].g; fs = fp = cand[i].s;
+	fprintf(stderr,"trying -A %g -g %g -s %.1f (trial %+.1f cents)\n",
+		cand[i].A, cand[i].g*1000, cand[i].s, cand[i].c);
+	pl = calc_blow(ires,nires);
+	f = measure_f0(pl,max_count,target_freq);
+	c = ( f > 0 ) ? 1200*log2(f/target_freq) : 1e9;
+	if( fabs(c) <= target_tol ){
+	    quiet = 0;
+	    fprintf(stderr,"target %.2f Hz: -A %g -g %g -s %.1f sounds %.2f Hz (%+.1f cents)\n",
+		    target_freq, cand[i].A, cand[i].g*1000, cand[i].s, f, c);
+	    free(cand);
+	    return pl;
+	}
+	if( fabs(c) < fabs(best_c) ){ best_c = c; best_f = f; bestc = cand[i]; }
+	free(pl);
+    }
+    quiet = 0;
+    if( best_f > 0 )
+	fprintf(stderr,"target %.2f Hz: nearest steady sound -A %g -g %g -s %.1f: %.2f Hz (%+.1f cents)\n",
+		target_freq, bestc.A, bestc.g*1000, bestc.s, best_f, best_c);
+    else if( nc > 0 )
+	fprintf(stderr,"target %.2f Hz: nearest in the short trials -A %g -g %g -s %.1f (%+.1f cents), not steady for %g s\n",
+		target_freq, cand[0].A, cand[0].g*1000, cand[0].s, cand[0].c, ts);
+    else
+	fprintf(stderr,"target %.2f Hz: no lip parameters made a steady sound\n",
+		target_freq);
+    free(cand);
+    return NULL;
 }
 
 int16* double_to_int16( double* data, double sf,unsigned long num )
@@ -415,7 +613,15 @@ int main( int argc, char* argv[])
     /* never read past the response (the default 2048 did at 4000 Hz) */
     if( conv_num == 0 || conv_num > ires_num )
       conv_num = ires_num;
-    blow = calc_blow(ires,conv_num);
+    if( target_freq > 0 ){
+	blow = search_lip(ires,conv_num);
+	if( blow == NULL ){
+	    fprintf(stderr,"no lip parameters sound steadily within %g cents of %g Hz\n",
+		    target_tol, target_freq);
+	    exit(1);
+	}
+    }else
+	blow = calc_blow(ires,conv_num);
 
 #if 0
     for(i = 0 ; i < max_count; i++ ){

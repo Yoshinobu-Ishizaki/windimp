@@ -1,3 +1,16 @@
+2026-12-14 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
+
+	windimp 1.6.0, done at the request of Yoshinobu Ishizaki: choose the
+	lip parameters for the frequency to be sounded.
+
+	* configure.ac: version 1.6.0.
+	* blow.c (search_lip, measure_f0): -F f tries -A, -g and -s in short
+	  trials, then makes the sound with the nearest candidates until one
+	  is steady within -T cents (default 30); exit status 1 and no file
+	  when none is.  calc_blow frees its flow buffer.
+	* docs/*/tools.md: -F and -T.
+	* tests: blow_target_fail.
+
 2026-12-13 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
 
 	windimp 1.5.0, done at the request of Yoshinobu Ishizaki: in the high
