@@ -1,5 +1,22 @@
 2026-12-13 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
 
+	windimp 1.5.0, done at the request of Yoshinobu Ishizaki: in the high
+	register the lips act as a shutter, closed by the Bernoulli pressure
+	of the jet when the pressure difference grows.
+
+	* configure.ac: version 1.5.0.
+	* blow.c (calc_blow): the vertical motion is driven by
+	  -W*D*(P-p) (jet pressure P - rho v^2/2 = p in the aperture, P on
+	  the mouth side) around the rest opening y0Lip, instead of +W*D*p
+	  around 0; it starts at its rest opening.  New option -g (rest
+	  opening in mm, default 0.5); the WAV comment records it and -A.
+	* docs/*/tools.md: the two motions of the lip and how to set -s, -A
+	  and -g for the low and the high register.
+	* tests: expected outputs of blow_short, blow_default_name and
+	  blow_44100.
+
+2026-12-13 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
+
 	windimp 1.4.0, done at the request of Yoshinobu Ishizaki, who noticed
 	that blow sounded a semitone sharp (B instead of Bb on a Bb horn).
 

@@ -38,6 +38,7 @@ double scalefactor = 1.0;
 double sprng_angle = 45.0;
 double xmax = 0.0; /* 0.8E-3; */
 double ymax = 0.0; /* 0.15E-3; */
+double y0Lip = 0.5E-3; /* rest opening of the shutter (vertical) motion */
 double attack_time = 0.0;
 double dt = 0.0; /* jikan kizami */
 unsigned long max_count,conv_num = 0; /* 0: the whole impulse response */
@@ -78,6 +79,9 @@ static char* message[] = {
     "A : 唇バネの角度を指定する。0°なら前後方向,90°なら垂直方向のバネとなる",
     "    (default 45°は等方的唇を仮定していることにもなる。)",
     "N : p=g*u畳み込み積分の点数を指定する default=0 (インパルス応答の全長)",
+    "g : 上下方向(シャッター)の唇の静止時の開き(mm) default=0.5mm",
+    "    上下方向は アパチュア内の圧力(噴流のベルヌーイ圧 = p)と口腔の P の差",
+    "    -W*D*(P-p) で閉じる向きに押される。",
     "",
     "<impulse resp> : imp2implsで作成されたインパルス応答データ",
     "  このデータの時間刻みが計算の時間刻みとして使われる",
@@ -89,7 +93,7 @@ void parse_opt(int argc,char* argv[])
     int c;
 
     while( ( c = getopt(argc,argv,
-			"hvo:S:P:H:D:W:C:n:Q:x:y:Y:t:s:p:a:A:N:")) != EOF ){
+			"hvo:S:P:H:D:W:C:n:Q:x:y:Y:t:s:p:a:A:N:g:")) != EOF ){
 	switch(c){
 	case 'h':
 	    usage(message);
@@ -134,6 +138,9 @@ void parse_opt(int argc,char* argv[])
 	    break;
 	case 'Y':
 	    duffing = atof(optarg)*0.001;
+	    break;
+	case 'g':
+	    y0Lip = atof(optarg)*0.001;
 	    break;
 	case 't':
 	    ts = atof(optarg);
@@ -240,7 +247,7 @@ double* calc_blow(double *ires ,unsigned long nires)
     for(i = 0 ; i < max_count ; i++){
 	if( i == 0 ){
 	    x1 = x2 = 0.0;
-	    y1 = y2 = 0.0;
+	    y1 = y2 = y0Lip; /* the shutter starts at its rest opening */
 	    p = 0.0;
 	}else{
 	    x2 = x1;
@@ -277,7 +284,14 @@ double* calc_blow(double *ires ,unsigned long nires)
 #if 1
 	/* 2-dimensional model */
 	x = ( WLip*HLip*dt*dt*(P-p) + (2*mL+nLip*dt)*x1 - mL*x2 )/Tx;
-	y = ( WLip*DLip*dt*dt*p + (2*mL+nLip*dt)*y1 - mL*y2 )/Ty;
+	/* vertical (shutter) motion: the jet through the aperture has the
+	   Bernoulli pressure P - rho v^2/2 = p (the jet separates at the
+	   exit), the mouth side of the lip has P, so the net force
+	   -W*D*(P-p) closes the lips when the pressure difference (and the
+	   speed of the jet) grows.  The spring pulls back to the rest
+	   opening y0Lip.  (Up to 1.4.0 the force was +W*D*p around 0.) */
+	y = ( -WLip*DLip*dt*dt*(P-p) + ky*dt*dt*y0Lip
+	      + (2*mL+nLip*dt)*y1 - mL*y2 )/Ty;
 	
 	/* if( x < 0 && y < 0 ) 
 	   x = y = 0.0; */
@@ -424,7 +438,7 @@ int main( int argc, char* argv[])
 	exit(255);
     }
     
-    sprintf(header,"Pb:%f,HLip:%f,DLip:%f,WLip:%f,nLip:%f,QLip:%f,CDia:%f,ts:%f,fs:%f,fp:%f,ires:%s",Pb,HLip,DLip,WLip,nLip,QLip,CDia,ts,fs,fp,fname);
+    sprintf(header,"Pb:%f,HLip:%f,DLip:%f,WLip:%f,nLip:%f,QLip:%f,CDia:%f,y0Lip:%f,angle:%f,ts:%f,fs:%f,fp:%f,ires:%s",Pb,HLip,DLip,WLip,nLip,QLip,CDia,y0Lip,sprng_angle,ts,fs,fp,fname);
 
     write_wav(fout,&common,blow16,header);
     fclose(fout);

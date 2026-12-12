@@ -150,8 +150,9 @@ lip-reed model and write the resulting sound as a 16-bit WAV file (default:
 the input name with `.wav`).  `blow` models the lip as a resonating oscillator
 (`-Y` makes its spring nonlinear; `-P` blowing pressure in Pa, `-H/-D/-W` lip dimensions, `-C` cup
 diameter, `-n` viscosity, `-Q`, `-s/-p` start/end lip frequency, `-a` attack
-time, `-t` duration, `-S` amplitude limit factor, `-A` spring angle, `-N`
-convolution length in samples, default the whole impulse response); `sblow` is a simpler aperture model (`-u` blowing upward,
+time, `-t` duration, `-S` amplitude limit factor, `-A` spring angle, `-g` rest
+opening of the vertical motion in mm, `-N` convolution length in samples,
+default the whole impulse response); `sblow` is a simpler aperture model (`-u` blowing upward,
 `-p -w -y -a -q -f -c -t -s -n`).  `-o` names the output file.  Both print
 `PROGRAM -h` in full.
 
@@ -171,12 +172,29 @@ Above a few kHz the plane-wave model of `calcimp` is less accurate in the wide
 part of a bell, so treat the highest harmonics as approximate.
 
 `-s` (and `-p`) set the **resonance frequency of the lip**, not the note.  The
-lip of `blow` opens outwards under the blowing pressure, and such a valve
-sounds above its own resonance: with the lip at the frequency of an impedance
-peak the sound is clearly sharp (up to about a semitone).  To sound a given
-resonance, set the lip about 20-25 % lower; for example a horn resonance at
-235 Hz sounds within about ±50 cents for a lip of 176-188 Hz.  A slow sweep
-from `-s` to `-p` shows which lip frequencies lock to which resonance.
+lip of `blow` moves in two directions, whose springs share the stiffness of
+`-s` according to `-A` (front-back $k\cos A$, vertical $k\sin A$, the mass is
+common, so their resonances are $f_s\sqrt{\cos A}$ and $f_s\sqrt{\sin A}$):
+
+* front-back (outward): the blowing pressure $P$ against the mouthpiece
+  pressure $p$ pushes the lip open ($W H (P-p)$).  Such a valve sounds
+  **above** its own resonance;
+* vertical (shutter): the jet through the aperture has the Bernoulli pressure
+  $P - \rho v^2/2 = p$, the mouth side of the lip has $P$, so the force
+  $-W D (P-p)$ closes the lips more when the pressure difference, and the
+  speed of the jet, grows.  The spring pulls back to the rest opening `-g`
+  (default 0.5 mm).  This motion sounds **below** its own resonance.
+
+With the defaults (`-A 45 -g 0.5`) the low register is dominated by the
+outward motion, because the closing force exceeds the rest opening: set the
+lip about 20-25 % below the resonance to be sounded (a horn resonance at
+235 Hz sounds within about ±50 cents for a lip of 176-188 Hz).  In the high
+register the lips act as a shutter: use a larger angle and set the lip above
+the note; for example the 8th resonance of a Bb horn at 469.8 Hz sounds within
+about ±20 cents with `-A 70 -g 1.5 -s 560`…`600` or `-A 75 -g 1 -s 600`.
+Some combinations (large `-g`, `-A` near 90) give a high, non-physical squeal
+around 1-1.5 kHz.  A slow sweep from `-s` to `-p` shows which lip frequencies
+lock to which resonance.
 
 ```console
 $ blow -t 0.05 -o out.wav test_impls.csv

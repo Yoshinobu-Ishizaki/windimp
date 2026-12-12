@@ -165,6 +165,7 @@ blow -t 1 -o horn.wav horn_impls.csv
 
 ## Version
 
+* windimp 1.5.0 (2026-12-13): the vertical (shutter) motion of the lip in `blow` is driven by the Bernoulli pressure of the jet, $-WD(P-p)$, around a rest opening (new option `-g`, default 0.5 mm); the high register can now sound at the resonances (the 8th resonance of a Bb horn within about ±20 cents)
 * windimp 1.4.0 (2026-12-13): `imp2impls` writes the impulse response with its correct size (it was smaller by the `calcimp` frequency step, which weakened the bore in `blow` and the other synthesis programs) and `impls2imp` returns the original impedance (it gave twice the value); the synthesis programs convolve with the whole impulse response by default (`-N`/`-n` 2048 covered only 46 ms at 44100 Hz and read past a shorter response); documented that `-s` is the lip frequency, about 20-25 % below the note
 * windimp 1.3.1 (2026-12-13): fixed a zero-length cell that short-circuited the bore where two branches start at the same point (wrong `calcimp` impedance, `-inf`/`nan` in `calcspd`); segment slicing no longer depends on fused multiply-add; error exits return 255 also on Windows; CI on Linux, macOS and Windows (MSYS2 UCRT64)
 * windimp 1.3.0 (2026-12-12): the synthesis programs warn when the sample rate is below 8000 Hz; documented that the rate is twice the highest `calcimp` frequency (`calcimp -m 22050` for 44100 Hz)
