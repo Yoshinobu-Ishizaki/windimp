@@ -156,6 +156,7 @@ calcspd -f 440 dansa.men     # pressure along the bore at 440 Hz
 
 ## Version
 
+* windimp 1.2.0 (2026-12-12): sound output is WAV instead of AIFF (`blow`, `sblow`, …); `sfft`, `formant` and `wavread` (formerly `aiffread`) read WAV and AIFF; the Apple-copyrighted `aiff.c` is gone, so all sources are MIT licensed; sound files are opened in binary mode (needed on Windows)
 * windimp 1.1.0 (2026-12-12): no cephes-lib any more (`./configure && make`; Struve function H1 implemented in `specfun.c`, Bessel J1 from GSL); `blow` read an uninitialised pressure in its first step; positive clipping of the AIFF writers fixed
 * windimp 1.0.0 (2026-12-12): first release as windimp, based on kanutils 1.8.0; the CAD and 3-D tools were removed, the sample data are made-up bores only
 
@@ -171,6 +172,5 @@ See [src/ChangeLog](src/ChangeLog) for the details.
 
 MIT License (see [LICENSE](LICENSE)), Copyright (c) 1998-2026 Yoshinobu Ishizaki.
 
-`src/aiff.c` (Apple code) keeps its own terms, and
-binaries that link the GPL libraries GSL and FFTW3 must be distributed under the
+Binaries that link the GPL libraries GSL and FFTW3 must be distributed under the
 GPL: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

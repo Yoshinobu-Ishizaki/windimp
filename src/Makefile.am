@@ -11,7 +11,7 @@ bin_PROGRAMS = calcimp xy2men men2xy reversemen \
 
 noinst_PROGRAMS = testcdiv specfun_test snps \
 	funcptr tblow  bernoulli vergezrodet wnlr \
-	radimp test_imp aiffread notetest polyfittest
+	radimp test_imp wavread notetest polyfittest
 
 calcimp_SOURCES = calcimp.c calcimp.h zmensur.c zmensur.h kutils.c kutils.h xydata.c xydata.h specfun.c specfun.h
 
@@ -49,18 +49,13 @@ impls2imp_SOURCES = impls2imp.c kutils.c kutils.h
 #impls2imp_LDFLAGS = -lrfftw -lfftw # -lm 
 impls2imp_LDADD = @FFTWLIBS@
 
-blow_SOURCES = blow.c kutils.c kutils.h  aiff.c aiff.h \
-	read_aiff.c write_aiff.c
-sblow_SOURCES = sblow.c kutils.c kutils.h aiff.c aiff.h \
-	read_aiff.c write_aiff.c
-tblow_SOURCES = tblow.c kutils.c kutils.h  aiff.c aiff.h read_aiff.c \
-	write_aiff.c
-bernoulli_SOURCES = bernoulli.c kutils.c kutils.h  aiff.c aiff.h \
-	read_aiff.c write_aiff.c
-vergezrodet_SOURCES = vergezrodet.c kutils.c kutils.h  aiff.c aiff.h \
-	read_aiff.c write_aiff.c
-snps_SOURCES = snps.c kutils.c kutils.h  aiff.c aiff.h read_aiff.c write_aiff.c
-wnlr_SOURCES = wnlr.c kutils.c kutils.h  aiff.c aiff.h read_aiff.c write_aiff.c
+blow_SOURCES = blow.c kutils.c kutils.h  sound.c sound.h
+sblow_SOURCES = sblow.c kutils.c kutils.h sound.c sound.h
+tblow_SOURCES = tblow.c kutils.c kutils.h  sound.c sound.h
+bernoulli_SOURCES = bernoulli.c kutils.c kutils.h  sound.c sound.h
+vergezrodet_SOURCES = vergezrodet.c kutils.c kutils.h  sound.c sound.h
+snps_SOURCES = snps.c kutils.c kutils.h  sound.c sound.h
+wnlr_SOURCES = wnlr.c kutils.c kutils.h
 
 radimp_SOURCES = radimp.c kutils.c kutils.h zmensur.c zmensur.h xydata.c xydata.h specfun.c specfun.h
 
@@ -74,18 +69,15 @@ xysort_SOURCES = xysort.c xydata.c kutils.c xydata.h kutils.h
 resppeak_SOURCES = resppeak.c kutils.c kutils.h xydata.c xydata.h \
 	calc_peak.c matutil.c matutil.h matinv.c specfun.c specfun.h
 
-sfft_SOURCES = sfft.c window.c kutils.c kutils.h  aiff.c aiff.h \
-	read_aiff.c write_aiff.c 
+sfft_SOURCES = sfft.c window.c kutils.c kutils.h  sound.c sound.h 
 #sfft_LDFLAGS = -lrfftw -lfftw
 sfft_LDADD = @FFTWLIBS@
 
-formant_SOURCES = formant.c window.c kutils.c kutils.h  aiff.c aiff.h \
-	read_aiff.c write_aiff.c
+formant_SOURCES = formant.c window.c kutils.c kutils.h  sound.c sound.h
 #formant_LDFLAGS = -lrfftw -lfftw
 formant_LDADD = @FFTWLIBS@
 
-aiffread_SOURCES = aiffread.c kutils.c kutils.h  aiff.c aiff.h \
-	read_aiff.c write_aiff.c 
+wavread_SOURCES = wavread.c kutils.c kutils.h  sound.c sound.h 
 
 intrplte_SOURCES = intrplte.c xydata.c kutils.c
 #intrplte_CFLAGS = $(AM_CFLAGS) @GSL_CFLAGS@

@@ -1,6 +1,6 @@
 # TODO — remaining work
 
-Open items after version 1.1.0.
+Open items after version 1.2.0.
 The original author's wish list is in [src/TODO](src/TODO); its open entries are repeated below.
 
 ## Must check before release
@@ -27,7 +27,7 @@ The original author's wish list is in [src/TODO](src/TODO); its open entries are
 
 - [ ] `-Wunused-but-set-variable` (10 places): remove the variable together with its assignments.
 - [ ] `-Wmaybe-uninitialized` (about 60): mostly `sscanf`-style `x,y` in the blow family and `bernoulli`; initialise at declaration.
-- [ ] `-Wunused-result` for `fread` (`zmensur.c`, `read_aiff.c`), `-Wstringop-truncation` (`sfft.c`, `formant.c`), `-Wformat-security` leftovers.
+- [ ] `-Wunused-result` for `fread` (`zmensur.c`), `-Wstringop-truncation` (`sfft.c`, `formant.c`), `-Wformat-security` leftovers.
 - [ ] Orphan comments left behind where a variable declaration was removed (`/* ... */` alone on a line in a declaration block).
 - [ ] Try `-Wextra`.
 

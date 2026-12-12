@@ -1,12 +1,14 @@
-"""Generate sample/tone.aiff: 16-bit mono AIFF, 8000 Hz, 4096 frames of a
-440 Hz sine plus its 2nd and 3rd harmonics (amplitudes 1, 0.5, 0.25).
+"""Generate sample/tone.aiff and sample/tone.wav: 16-bit mono, 8000 Hz,
+4096 frames of a 440 Hz sine plus its 2nd and 3rd harmonics (amplitudes 1,
+0.5, 0.25).  Both files hold the same samples.
 
-usage: uv run python -I tests/gen_tone_aiff.py sample/tone.aiff
+usage: uv run python -I tests/gen_tone.py sample/tone.aiff sample/tone.wav
 Only the standard library is used; the output is fully deterministic.
 """
 import math
 import struct
 import sys
+import wave
 
 RATE = 8000
 FRAMES = 4096
@@ -22,7 +24,7 @@ def ieee_extended(x):
     return struct.pack(">HQ", exp + 16383, mant)
 
 
-def main(path):
+def main(path, wav_path):
     samples = []
     for i in range(FRAMES):
         t = i / RATE
@@ -38,7 +40,12 @@ def main(path):
             + b"SSND" + struct.pack(">I", len(ssnd)) + ssnd)
     with open(path, "wb") as f:
         f.write(b"FORM" + struct.pack(">I", len(body)) + body)
+    with wave.open(wav_path, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(RATE)
+        w.writeframes(struct.pack("<%dh" % FRAMES, *samples))
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2])

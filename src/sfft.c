@@ -1,6 +1,6 @@
 /*
  * $Id: sfft.c 3 2013-08-03 07:37:16Z yoshinobu $
- * AIFFファイルを読込みショートフーリエ変換を行い、
+ * WAV または AIFF ファイルを読込みショートフーリエ変換を行い、
  * 結果をCSV形式で出力する
  *
  * Mathematicaによる計算とFFT後のスケーリングを除き一致することを確認済み
@@ -14,7 +14,7 @@ static char vcid[] = "$Id: sfft.c 3 2013-08-03 07:37:16Z yoshinobu $";
 #endif /* lint */
 
 #include "kutils.h"
-#include "aiff.h"
+#include "sound.h"
 #include <stdio.h>
 #include <string.h>
 #include <limits.h>
@@ -34,15 +34,15 @@ char out_name[256];
 char *in_name;
 char snd_header[1024];
 int16 *snd_data;
-CommonChunk chunk;
+SoundInfo chunk;
 
 static char *message[] = {
     "sfft : usage",
-    " sfft [options] <file.aiff>",
+    " sfft [options] <file.wav>",
     "",
-    " AIFFファイルを読込みショートタイムフーリエ変換し,",
+    " WAV または AIFF ファイルを読込みショートタイムフーリエ変換し,",
     " そのパワースペクトルのLog値をCSV形式で出力する。",
-    " <file.aiff>は読込むファイルの名称",
+    " <file.wav>は読込むファイルの名称",
     "",
     "[options]",
     " -v : バージョン表示",
@@ -55,7 +55,7 @@ static char *message[] = {
     "    -1を指定すると区間分割をしない。",
     "",
     " -o name : 出力ファイル名を\"name\"に指定する",
-    "    何も指示しなければ入力ファイルの.aiffを",
+    "    何も指示しなければ入力ファイルの拡張子(.wav など)を",
     "    _sfftx.csvに変更した名称を使う(xはchに応じて0or1)",
     "Window関数はHanning固定。",
     NULL
@@ -118,12 +118,12 @@ int main( int argc, char* argv[])
     parse_opt(argc,argv);
     
     /* データ読込み */
-    infile = fopen(in_name,"r");
+    infile = fopen(in_name,"rb");
     if( infile == NULL ){
 	fprintf(stderr,"cannot open %s\n",in_name);
 	exit(-1);
     }
-    snd_buff = readaiff(infile,&chunk,snd_header);
+    snd_buff = read_sound(infile,&chunk,snd_header);
     fclose(infile);
     
     /* 指定チャンネルのデータのみ取り出す */
@@ -195,12 +195,11 @@ int main( int argc, char* argv[])
     
     if( strlen(out_name) == 0 ){
 	strcpy(out_name,in_name);
-	s = strstr(out_name,".aiff");
-	if( s != NULL ){
-	    sprintf(s,"_sfft%d.csv",channel);
-	}else{
-	    strcat(out_name,".aiff");
-	}
+	/* replace the extension (if any) of the input name */
+	s = strrchr(out_name,'.');
+	if( s != NULL && strchr(s,'/') == NULL && strchr(s,'\\') == NULL )
+	    *s = '\0';
+	sprintf(out_name+strlen(out_name),"_sfft%d.csv",channel);
     }
     outfile = fopen(out_name,"w");
     if( outfile == NULL ){

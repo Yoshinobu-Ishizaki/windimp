@@ -1,5 +1,29 @@
 2026-12-12 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
 
+	windimp 1.2.0, done at the request of Yoshinobu Ishizaki.
+
+	* configure.ac: version 1.2.0.
+	* sound.c, sound.h (new): read WAV (PCM, extensible PCM) and AIFF/AIFC
+	  (NONE, sowt), 16-bit, detected from the contents; write 16-bit PCM WAV
+	  with the run parameters in a LIST/INFO/ICMT comment.  The AIFF sample
+	  rate (80-bit extended) is decoded by own code.
+	* aiff.c, aiff.h, read_aiff.c, write_aiff.c removed: aiff.c contained
+	  routines copyrighted by Apple Computer, Inc.; all sources are now under
+	  the MIT license (LICENSE, THIRD_PARTY_NOTICES.md updated).
+	* blow, sblow, tblow, bernoulli, vergezrodet, snps: write WAV (default
+	  name: input name with .wav).  The old AIFF writer put wrong sizes into
+	  the FORM and SSND headers (bits instead of bytes).
+	* aiffread renamed wavread; sfft, formant and wavread read WAV and AIFF.
+	* Sound files are opened in binary mode ("rb"/"wb"); text mode would
+	  corrupt them on Windows.
+	* sfft, formant: the default output name is the input name without its
+	  extension plus _sfftN.csv / _fmntN.csv (an input without ".aiff" in
+	  its name used to give "NAME.aiff" as the CSV name).
+	* tests/gen_tone.py (was gen_tone_aiff.py) also writes sample/tone.wav;
+	  WAV and AIFF variants of the wavread, sfft and formant tests.
+
+2026-12-12 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
+
 	windimp 1.1.0, done at the request of Yoshinobu Ishizaki.
 
 	* configure.ac: version 1.1.0.

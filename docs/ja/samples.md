@@ -51,11 +51,11 @@ calcimp dansa.men
 
 | ファイル | 内容 |
 |----------|------|
-| `tone.aiff` | 16 bit、モノラル、8000 Hz、4096 フレームの AIFF。440 Hz の正弦波と、その 2 倍音、3 倍音(振幅は 1、1/2、1/4)。[`tests/gen_tone_aiff.py`](../../tests/gen_tone_aiff.py)(標準ライブラリのみの Python、結果は決定的)で生成した |
+| `tone.wav`、`tone.aiff` | 同じ音を WAV と AIFF で保存したもの。16 bit、モノラル、8000 Hz、4096 フレーム。440 Hz の正弦波と、その 2 倍音、3 倍音(振幅は 1、1/2、1/4)。[`tests/gen_tone.py`](../../tests/gen_tone.py)(標準ライブラリのみの Python、結果は決定的)で生成した |
 
 ```sh
-uv run python -I tests/gen_tone_aiff.py sample/tone.aiff
+uv run python -I tests/gen_tone.py sample/tone.aiff sample/tone.wav
 uv run python -I tests/gen_sample_horn.py sample/samplehorn.men
 ```
 
-`formant -f 440 -m 1500 tone.aiff` は 440.4 Hz と 879.9 Hz の倍音を検出する(FFT のビン幅は 3.9 Hz)。
+`formant -f 440 -m 1500 tone.wav` は 440.4 Hz と 879.9 Hz の倍音を検出する(FFT のビン幅は 3.9 Hz)。

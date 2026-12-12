@@ -108,6 +108,16 @@ time,response
 Time in seconds and the real response.  `blow` and `sblow` read this file;
 `impls2imp` transforms it back to an impedance.
 
+## Sound files
+
+`blow`, `sblow` and the other synthesis programs write **WAV** (RIFF, 16-bit
+PCM, little endian); the sample rate is $1/\Delta t$ of the impulse response,
+rounded to an integer Hz, and the parameters of the run are stored as a
+comment (`LIST`/`INFO`/`ICMT` chunk).  `sfft`, `formant` and `wavread` read
+**WAV** (PCM or extensible PCM) and **AIFF** (also AIFC with compression
+`NONE` or `sowt`), always 16-bit; the format is detected from the first bytes,
+not from the file name.
+
 ## Other outputs
 
 * `imp2drsp`: `freq,drsp,dummy` (driver's response in dB).

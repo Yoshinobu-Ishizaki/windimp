@@ -1,16 +1,6 @@
 # Third-party notices
 
-The windimp source code is released under the [MIT License](LICENSE), with the
-exception below, which keeps its own terms.
-
-## File that is not under the MIT License
-
-| file | origin | terms |
-|------|--------|-------|
-| `src/aiff.c` | Contains the IEEE 80-bit extended-float conversion routines "Copyright (C) 1988-1991 Apple Computer, Inc. All rights reserved" (the file header also says it was written with reference to the `aiff.c` of SoX and Apple's AIFF reference). | The terms of the original sources apply to this file (no license text is included in it). It was deliberately left out of the MIT relicensing. |
-
-All tools that read or write AIFF files are built from this file, so check
-these terms before redistributing binaries.
+The windimp source code is released under the [MIT License](LICENSE).
 
 ## Libraries linked by the programs
 

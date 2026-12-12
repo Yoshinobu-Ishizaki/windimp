@@ -1,7 +1,7 @@
 /*
  * $Id: formant.c 3 2013-08-03 07:37:16Z yoshinobu $
  * FORMANT
- * 指定されたAIFFファイルを読込みFourier変換後、
+ * 指定されたWAV または AIFF ファイルを読込みFourier変換後、
  * 特定周波数の倍音のピークのみを取り出しそのLog値を出力する
  */
 
@@ -17,18 +17,18 @@ static char vcid[] = "$Id: formant.c 3 2013-08-03 07:37:16Z yoshinobu $";
 #include <math.h>
 
 #include "kutils.h"
-#include "aiff.h"
+#include "sound.h"
 
 extern int optind;
 extern char *optarg;
 
 static char* message[] = {
     "formant : usage",
-    " formant [options] <file.aiff>",
+    " formant [options] <file.wav>",
     "",
-    "AIFFファイルを読込みFFTした後,倍音ピークを取り出し出力する",
+    "WAV または AIFF ファイルを読込みFFTした後,倍音ピークを取り出し出力する",
     "(Formantという名称は不適切?)",
-    "<file.aiff>は読込むファイルの名称",
+    "<file.wav>は読込むファイルの名称",
     "Window関数はHanning固定。",
     "",
     "[options]",
@@ -40,7 +40,7 @@ static char* message[] = {
     " -m max : ピーク探査の上限周波数を指定する。(default 24kHz)",
     " -r : 全ピークの和で相対化した値を出力する。",
     " -o name : 出力ファイル名を\"name\"に指定する",
-    "    何も指示しなければ入力ファイルの.aiffを",
+    "    何も指示しなければ入力ファイルの拡張子(.wav など)を",
     "    _fmntx.csvに変更した名称を使う(xはchによって0or1)",
     NULL
 };
@@ -112,19 +112,19 @@ int main( int argc, char* argv[])
     fftw_plan plan;
     double p,*psp,*peakp,*peakf,re,im,f_step,sf,oa,oa2;
     char *s,snd_header[1024];
-    CommonChunk chunk;
+    SoundInfo chunk;
 
     out_name[0]='\0'; /* initialize */
 
     parse_opt(argc,argv);
     
     /* データ読込み */
-    infile = fopen(in_name,"r");
+    infile = fopen(in_name,"rb");
     if( infile == NULL ){
 	fprintf(stderr,"cannot open %s\n",in_name);
 	exit(-1);
     }
-    snd_buff = readaiff(infile,&chunk,snd_header);
+    snd_buff = read_sound(infile,&chunk,snd_header);
     fclose(infile);
     
     /* データ点数を2の冪に切り上げる */
@@ -223,12 +223,11 @@ int main( int argc, char* argv[])
     /* データ書き出し */
     if( strlen(out_name) == 0 ){
 	strcpy(out_name,in_name);
-	s = strstr(out_name,".aiff");
-	if( s != NULL ){
-	    sprintf(s,"_fmnt%d.csv",channel);
-	}else{
-	    strcat(out_name,".aiff");
-	}
+	/* replace the extension (if any) of the input name */
+	s = strrchr(out_name,'.');
+	if( s != NULL && strchr(s,'/') == NULL && strchr(s,'\\') == NULL )
+	    *s = '\0';
+	sprintf(out_name+strlen(out_name),"_fmnt%d.csv",channel);
     }
     outfile = fopen(out_name,"w");
     if( outfile == NULL ){

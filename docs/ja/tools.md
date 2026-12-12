@@ -140,7 +140,7 @@ blow  [options] impulse.csv
 sblow [options] impulse.csv
 ```
 
-[`imp2impls`](#インピーダンスのその他のツール)のインパルス応答を唇のモデルと畳み込み、結果を 16 bit の AIFF ファイルに書く(既定は入力名に `.aiff` を付けた名前)。
+[`imp2impls`](#インピーダンスのその他のツール)のインパルス応答を唇のモデルと畳み込み、結果を 16 bit の WAV ファイルに書く(既定は入力名に `.wav` を付けた名前)。
 `blow` は唇を共振する振動子としてモデル化する。
 `-Y` でそのバネが非線形になり、`-P` は呼気圧(Pa)、`-H/-D/-W` は唇の寸法、`-C` はカップ直径、`-n` は粘性を指定する。
 そのほか `-Q`、`-s/-p`(開始と終了の唇周波数)、`-a`(アタック時間)、`-t`(時間)、`-S`(振幅限界の係数)、`-A`(バネの角度)、`-N`(畳み込み点数)がある。
@@ -148,26 +148,30 @@ sblow [options] impulse.csv
 どちらも `-o` で出力ファイル名を指定する。全オプションは `PROGRAM -h` で表示される。
 
 ```console
-$ blow -t 0.05 -o out.aiff test_impls.csv
-$ aiffread tone.aiff
+$ blow -t 0.05 -o out.wav test_impls.csv
+$ blow -t 0.05 test_impls.csv
 ```
 
-### `sfft`、`formant`、`aiffread` — AIFF ファイルの解析
+### `sfft`、`formant`、`wavread` — 音声ファイルの解析
 
 ```text
-sfft    [-V] [-c channel] [-n frame] [-o out.csv] file.aiff
-formant [-c channel] -f freq [-m maxfreq] [-r] [-o out.csv] file.aiff
-aiffread file.aiff
+sfft    [-V] [-c channel] [-n frame] [-o out.csv] file.wav
+formant [-c channel] -f freq [-m maxfreq] [-r] [-o out.csv] file.wav
+wavread file.wav
 ```
 
 * `sfft`: 短時間 FFT。`-n` サンプル(既定 2048)のフレームごとに 1 列で、レベル(dB)を `NAME_sfft0.csv`(`0` はチャンネル)に書く。
 * `formant`: ハニング窓つきの FFT で、基本周波数 `-f` の倍音ピークを探し、`NAME_fmnt0.csv` に書く。
-* `aiffread`: サンプルを `index,value` の形で出力する。
+* `wavread`: サンプルを `index,value` の形で出力する。
+
+入力は WAV でも AIFF でもよい(16 bit PCM。[ファイル形式](file-formats.md#音声ファイル)を参照)。形式は中身から判別する。
+`NAME` は入力名から拡張子を除いたものである。
 
 ```console
-$ aiffread tone.aiff
-$ sfft tone.aiff
-$ formant -f 440 -m 1500 tone.aiff
+$ wavread tone.wav
+$ sfft tone.wav
+$ formant -f 440 -m 1500 tone.wav
+$ wavread tone.aiff
 ```
 
 ```text
@@ -177,7 +181,7 @@ No.,frq,dB
 O.A.,,-26.510798
 ```
 
-`sample/tone.aiff` は 2 つの倍音を持つ 440 Hz の音である。[サンプルデータ](samples.md)を参照すること。
+`sample/tone.wav`(同じサンプルの `tone.aiff` もある)は 2 つの倍音を持つ 440 Hz の音である。[サンプルデータ](samples.md)を参照すること。
 
 ## メンズール関連
 
@@ -231,5 +235,5 @@ $ xysort test.xy
 ## ビルドされるがインストールされないプログラム
 
 `make` は開発と実験に使う小さなプログラムもビルドする。
-`testcdiv`、`specfun_test`、`snps`、`funcptr`、`tblow`、`bernoulli`、`vergezrodet`、`wnlr`、`radimp`、`test_imp`、`aiffread`、`notetest`、`polyfittest` である。
+`testcdiv`、`specfun_test`、`snps`、`funcptr`、`tblow`、`bernoulli`、`vergezrodet`、`wnlr`、`radimp`、`test_imp`、`wavread`、`notetest`、`polyfittest` である。
 これらはサポート対象のツールではない。

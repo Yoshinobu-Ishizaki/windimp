@@ -1,7 +1,7 @@
 /*
  * $Id: tblow.c 3 2013-08-03 07:37:16Z yoshinobu $
  * 与えられたインパルスレスポンスファイルを使って、計算で吹鳴データを
- * 作成し、AIFFファイルに書き出すプログラム
+ * 作成し、WAV ファイルに書き出すプログラム
  * blow.cを元に書き換えた。
  * アパチュアでのモデルを横振動として、なるべく少ないパラメータの与え方で済むようにしてある。
  * 2004.05.11の石崎メモに基づく。
@@ -9,7 +9,7 @@
  */
 
 #include "kutils.h"
-#include "aiff.h"
+#include "sound.h"
 #include <limits.h>
 #include <getopt.h>
 #include <string.h>
@@ -36,7 +36,7 @@ double fLip = 440.0; /* 唇共振周波数 */
 double nLip = 0.01;
 double ts = 0.2; /* 計算する時間 */
 double CDia = 20e-3; /* カップ直径 */
-double scalefactor = 1.0; /* AIFFを書き出すときの最大振幅係数 */
+double scalefactor = 1.0; /* WAV を書き出すときの最大振幅係数 */
 unsigned long max_count,conv_num = 2048;
 
 /* これらは後に計算される */
@@ -47,10 +47,10 @@ static char* message[] = {
     "usage",
     " tblow [options] <impulse resp>",
     "与えられたインパルスレスポンスファイルを使って、",
-    "計算で吹鳴データを作成し、AIFFファイルに書き出すプログラム。",
+    "計算で吹鳴データを作成し、WAV ファイルに書き出すプログラム。",
     "唇モデルは縦振動として、計算する。",
     "",
-    "基本的には入力ファイルの拡張子を.aiffに置き換えたファイルが作成される。",
+    "基本的には入力ファイルの拡張子を.wavに置き換えたファイルが作成される。",
     "音データ振幅の限界は呼気圧に等しくなるように取ってあるが",
     "低い音では限界を越える場合がある。",
     "その場合は-Sを指定することでS倍の限界値を設定することが出来る。",
@@ -292,7 +292,7 @@ int main( int argc, char* argv[])
     double *ires,*blow;
     int16 *blow16;
     unsigned long ires_num;
-    CommonChunk common;
+    SoundInfo common;
 
     /* nen no tame */
     strcpy(outname,"");
@@ -311,9 +311,9 @@ int main( int argc, char* argv[])
 	strcpy(outname,fname);
 	s = strrchr(outname,'.');
 	if( s == NULL ){
-	    strcat(outname,".aiff");
+	    strcat(outname,".wav");
 	}else{
-	    strcpy(s,".aiff");
+	    strcpy(s,".wav");
 	}
     }
     /* printf("%s\n",outname); */
@@ -337,13 +337,13 @@ int main( int argc, char* argv[])
     /* make int16 data */
     blow16 = double_to_int16( blow, Pb*scalefactor, max_count );
 
-    /* make CommonChunk */
+    /* make SoundInfo */
     common.numChannels = 1;
     common.numSampleFrames = max_count;
     common.sampleSize = 16;
     common.sampleRate = 1/dt;
     
-    fout = fopen(outname,"w");
+    fout = fopen(outname,"wb");
     if( fout == NULL ){
 	fprintf(stderr,"cant open %s to write\n",outname);
 	exit(-1);
@@ -352,7 +352,7 @@ int main( int argc, char* argv[])
     sprintf(header,"Pb:%f,WLip:%f,DLip:%f,HLip:%f,QLip:%f,nLip:%f,CDia:%f,fLip:%f,ts:%f,name:%s",
 	    Pb,WLip,DLip,HLip,QLip,nLip,CDia,fLip,ts,fname);
 
-    writeaiff( fout,&common,blow16,header);
+    write_wav(fout,&common,blow16,header);
     fclose(fout);
 
     return 0;

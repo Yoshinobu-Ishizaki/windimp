@@ -1,12 +1,12 @@
 /*
  * $Id: bernoulli.c 3 2013-08-03 07:37:16Z yoshinobu $
  * 与えられたインパルスレスポンスファイルを使って、計算で吹鳴データを
- * 作成し、AIFFファイルに書き出すプログラム
+ * 作成し、WAV ファイルに書き出すプログラム
  * blowと異なりアパチュア部でのbernoulliの法則のみを使う
  */
 
 #include "kutils.h"
-#include "aiff.h"
+#include "sound.h"
 #include <limits.h>
 #include <getopt.h>
 #include <string.h>
@@ -42,10 +42,10 @@ static char* message[] = {
     "usage",
     " bernoulli -[options] <impulse resp>",
     "与えられたインパルスレスポンスファイルを使って、",
-    "計算で吹鳴データを作成し、AIFFファイルに書き出すプログラム。",
+    "計算で吹鳴データを作成し、WAV ファイルに書き出すプログラム。",
     "blowと異なり唇のモデルは使わずアパチュア部でのbernoulliの法則だけを使う",
     "但し駆動音波としてPbexp(-t/T)cos(2pi f t)の存在を仮定している。",
-    "基本的には入力ファイルの拡張子を.aiffに置き換えたファイルが作成される。",
+    "基本的には入力ファイルの拡張子を.wavに置き換えたファイルが作成される。",
     "音データ振幅の限界は呼気圧に等しくなるように取ってあるが",
     "低い音では限界を越える場合がある。",
     "その場合は-Sを指定することでS倍の限界値を設定することが出来る。",
@@ -269,7 +269,7 @@ int main( int argc, char* argv[])
     double *ires;
     int16 *blow16;
     unsigned long ires_num;
-    CommonChunk common;
+    SoundInfo common;
 
     /* nen no tame */
     strcpy(outname,"");
@@ -287,9 +287,9 @@ int main( int argc, char* argv[])
 	strcpy(outname,fname);
 	s = strrchr(outname,'.');
 	if( s == NULL ){
-	    strcat(outname,".aiff");
+	    strcat(outname,".wav");
 	}else{
-	    strcpy(s,".aiff");
+	    strcpy(s,".wav");
 	}
     }
     /* printf("%s\n",outname); */
@@ -323,13 +323,13 @@ int main( int argc, char* argv[])
     /* make int16 data */
     blow16 = double_to_int16( pl, Pb*scalefactor, max_count );
 
-    /* make CommonChunk */
+    /* make SoundInfo */
     common.numChannels = 1;
     common.numSampleFrames = max_count;
     common.sampleSize = 16;
     common.sampleRate = 1/dt;
     
-    fout = fopen(outname,"w");
+    fout = fopen(outname,"wb");
     if( fout == NULL ){
 	fprintf(stderr,"cant open %s to write\n",outname);
 	exit(-1);
@@ -337,7 +337,7 @@ int main( int argc, char* argv[])
     
     sprintf(header,"Pb:%f,ts:%f,frq:%f,ires:%s",Pb,ts,fp,fname);
 
-    writeaiff( fout,&common,blow16,header);
+    write_wav(fout,&common,blow16,header);
     fclose(fout);
 
     return 0;

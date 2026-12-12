@@ -93,6 +93,13 @@ time,response
 
 時間(秒)と実数の応答である。`blow` と `sblow` がこのファイルを読み、`impls2imp` がインピーダンスに戻す。
 
+## 音声ファイル
+
+`blow`、`sblow` などの合成プログラムは **WAV**(RIFF、16 bit PCM、リトルエンディアン)を書く。
+サンプリング周波数はインパルス応答の $1/\Delta t$ を整数 Hz に丸めた値で、計算条件はコメント(`LIST`/`INFO`/`ICMT` チャンク)として保存する。
+`sfft`、`formant`、`wavread` は **WAV**(PCM または拡張形式の PCM)と **AIFF**(圧縮形式 `NONE` または `sowt` の AIFC を含む)を読む。どちらも 16 bit に限る。
+形式はファイル名ではなく先頭のバイト列から判別する。
+
 ## その他の出力
 
 * `imp2drsp`: `freq,drsp,dummy`(ドライバーズレスポンス、dB)

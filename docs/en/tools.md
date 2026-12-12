@@ -146,8 +146,8 @@ sblow [options] impulse.csv
 ```
 
 Convolve the impulse response of [`imp2impls`](#other-impedance-tools) with a
-lip-reed model and write the resulting sound as a 16-bit AIFF file (default:
-the input name with `.aiff`).  `blow` models the lip as a resonating oscillator
+lip-reed model and write the resulting sound as a 16-bit WAV file (default:
+the input name with `.wav`).  `blow` models the lip as a resonating oscillator
 (`-Y` makes its spring nonlinear; `-P` blowing pressure in Pa, `-H/-D/-W` lip dimensions, `-C` cup
 diameter, `-n` viscosity, `-Q`, `-s/-p` start/end lip frequency, `-a` attack
 time, `-t` duration, `-S` amplitude limit factor, `-A` spring angle, `-N`
@@ -156,28 +156,33 @@ convolution length); `sblow` is a simpler aperture model (`-u` blowing upward,
 `PROGRAM -h` in full.
 
 ```console
-$ blow -t 0.05 -o out.aiff test_impls.csv
-$ aiffread tone.aiff
+$ blow -t 0.05 -o out.wav test_impls.csv
+$ blow -t 0.05 test_impls.csv
 ```
 
-### `sfft`, `formant`, `aiffread` — analysis of AIFF files
+### `sfft`, `formant`, `wavread` — analysis of sound files
 
 ```text
-sfft    [-V] [-c channel] [-n frame] [-o out.csv] file.aiff
-formant [-c channel] -f freq [-m maxfreq] [-r] [-o out.csv] file.aiff
-aiffread file.aiff
+sfft    [-V] [-c channel] [-n frame] [-o out.csv] file.wav
+formant [-c channel] -f freq [-m maxfreq] [-r] [-o out.csv] file.wav
+wavread file.wav
 ```
 
 * `sfft` — short-time FFT; writes the level in dB (one column per frame of
   `-n` samples, default 2048) to `NAME_sfft0.csv` (`0` = channel).
 * `formant` — FFT with a Hann window and a search for the harmonic peaks of
   the fundamental `-f`; writes `NAME_fmnt0.csv`.
-* `aiffread` — dumps the samples as `index,value`.
+* `wavread` — dumps the samples as `index,value`.
+
+The input may be a WAV or an AIFF file (16-bit PCM, see
+[file formats](file-formats.md#sound-files)); the format is detected from the
+contents.  `NAME` is the input name without its extension.
 
 ```console
-$ aiffread tone.aiff
-$ sfft tone.aiff
-$ formant -f 440 -m 1500 tone.aiff
+$ wavread tone.wav
+$ sfft tone.wav
+$ formant -f 440 -m 1500 tone.wav
+$ wavread tone.aiff
 ```
 
 ```text
@@ -187,7 +192,8 @@ No.,frq,dB
 O.A.,,-26.510798
 ```
 
-`sample/tone.aiff` is a 440 Hz tone with two harmonics, see [samples](samples.md).
+`sample/tone.wav` (and the same samples as `tone.aiff`) is a 440 Hz tone with
+two harmonics, see [samples](samples.md).
 
 ## Mensur utilities
 
@@ -242,5 +248,5 @@ $ xysort test.xy
 
 `make` also builds small programs used for development and experiments:
 `testcdiv`, `specfun_test`, `snps`, `funcptr`,
-`tblow`, `bernoulli`, `vergezrodet`, `wnlr`, `radimp`, `test_imp`, `aiffread`,
+`tblow`, `bernoulli`, `vergezrodet`, `wnlr`, `radimp`, `test_imp`, `wavread`,
 `notetest` and `polyfittest`.  They are not part of the supported tool set.
