@@ -41,7 +41,7 @@ double yLip = 0.0e-3; /* アパチュア開き */
 
 double ts = 0.2; /* 計算する時間 */
 double scalefactor = 1.0; /* WAV を書き出すときの最大振幅係数 */
-unsigned long max_count,conv_num = 2048;
+unsigned long max_count,conv_num = 0; /* 0: the whole impulse response */
 
 /* これらは後に計算される */
 double dt = 0.0; /* jikan kizami */
@@ -78,7 +78,7 @@ static char* message[] = {
     "c : Mpcカップ直径 default = 20(mm)",
     "t : 計算する時間間隔(s) default=0.2sec",
     "s : 出力振幅の限界値の係数(限界=PxS Pa)",
-    "n : レスポンスの畳み込みをする点数 default=2048",
+    "n : レスポンスの畳み込みをする点数 default=0 (インパルス応答の全長)",
     "",
     "<impulse resp> : imp2implsで作成されたインパルス応答データ",
     "  このデータの時間刻みが計算の時間刻みとして使われる",
@@ -383,6 +383,9 @@ int main( int argc, char* argv[])
     max_count = ts/dt;
     
     /* do calc */
+    /* never read past the response (the default 2048 did at 4000 Hz) */
+    if( conv_num == 0 || conv_num > ires_num )
+      conv_num = ires_num;
     blow = calc_blow(ires,conv_num);
 
     /* make int16 data */

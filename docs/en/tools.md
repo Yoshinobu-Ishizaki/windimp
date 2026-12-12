@@ -151,7 +151,7 @@ the input name with `.wav`).  `blow` models the lip as a resonating oscillator
 (`-Y` makes its spring nonlinear; `-P` blowing pressure in Pa, `-H/-D/-W` lip dimensions, `-C` cup
 diameter, `-n` viscosity, `-Q`, `-s/-p` start/end lip frequency, `-a` attack
 time, `-t` duration, `-S` amplitude limit factor, `-A` spring angle, `-N`
-convolution length); `sblow` is a simpler aperture model (`-u` blowing upward,
+convolution length in samples, default the whole impulse response); `sblow` is a simpler aperture model (`-u` blowing upward,
 `-p -w -y -a -q -f -c -t -s -n`).  `-o` names the output file.  Both print
 `PROGRAM -h` in full.
 
@@ -169,6 +169,14 @@ blow -t 1 -o horn.wav horn_impls.csv          # 1 s of sound at 44100 Hz
 
 Above a few kHz the plane-wave model of `calcimp` is less accurate in the wide
 part of a bell, so treat the highest harmonics as approximate.
+
+`-s` (and `-p`) set the **resonance frequency of the lip**, not the note.  The
+lip of `blow` opens outwards under the blowing pressure, and such a valve
+sounds above its own resonance: with the lip at the frequency of an impedance
+peak the sound is clearly sharp (up to about a semitone).  To sound a given
+resonance, set the lip about 20-25 % lower; for example a horn resonance at
+235 Hz sounds within about ±50 cents for a lip of 176-188 Hz.  A slow sweep
+from `-s` to `-p` shows which lip frequencies lock to which resonance.
 
 ```console
 $ blow -t 0.05 -o out.wav test_impls.csv

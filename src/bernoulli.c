@@ -34,7 +34,7 @@ double decay_time = 0.02;
 double scalefactor = 10.0;
 
 double *pl,*ul; /* calculated data */
-unsigned int conv_num = 2048;
+unsigned int conv_num = 0; /* 0: the whole impulse response */
 double dt = 0.0; /* jikan kizami */
 unsigned long max_count;
 
@@ -59,7 +59,7 @@ static char* message[] = {
     "P : 駆動音圧の振幅値(dBPa) default=80dBPa)",
     "f : 駆動周波数(Hz) default=440Hz",
     "T : 強制振動の緩和時間 default=0.02s",
-    "N : 畳み込み積分対象のポイント数 default=2048",
+    "N : 畳み込み積分対象のポイント数 default=0 (インパルス応答の全長)",
     "S : 出力振幅の限界値の係数(限界=PxS Pa) default=10",
     "",
     "<impulse resp> : imp2implsで作成されたインパルス応答データ",
@@ -311,7 +311,9 @@ int main( int argc, char* argv[])
     max_count = ts/dt;
     pl = m_malloc( sizeof(double) * max_count );
     ul = m_malloc( sizeof(double) * max_count );
-
+    /* never read past the response (the default 2048 did at 4000 Hz) */
+    if( conv_num == 0 || conv_num > ires_num )
+      conv_num = ires_num;
     calc_bernoulli(ires,conv_num);
 
 #if 0

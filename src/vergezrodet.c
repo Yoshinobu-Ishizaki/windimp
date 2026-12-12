@@ -36,7 +36,7 @@ double CDia = 0.02;
 double scalefactor = 1.0;
 
 double dt = 0.0; /* jikan kizami */
-unsigned long max_count,conv_num = 2048;
+unsigned long max_count,conv_num = 0; /* 0: the whole impulse response */
 
 static char* message[] = {
     "usage",
@@ -64,7 +64,7 @@ static char* message[] = {
     "t : 計算する時間間隔(s) default=0.2sec",
     "f : 唇共振周波数(Hz) default=440Hz",
     "S : 出力振幅の限界値の係数(限界=PxS Pa)",
-    "N : レスポンスの畳み込みをする点数 default=2048",
+    "N : レスポンスの畳み込みをする点数 default=0 (インパルス応答の全長)",
     "",
     "<impulse resp> : imp2implsで作成されたインパルス応答データ",
     "  このデータの時間刻みが計算の時間刻みとして使われる",
@@ -305,6 +305,9 @@ int main( int argc, char* argv[])
 #endif
     
     /* do calc */
+    /* never read past the response (the default 2048 did at 4000 Hz) */
+    if( conv_num == 0 || conv_num > ires_num )
+      conv_num = ires_num;
     blow = calc_blow(ires,conv_num);
 
 #if 0

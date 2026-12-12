@@ -175,12 +175,15 @@ int main( int argc,char* argv[])
 	plan = fftw_plan_dft_c2r_1d((int)(count*2), cbuf, tm, FFTW_ESTIMATE);
 	fftw_execute(plan);
 
-	/* 簡単なcosのインピーダンスを計算してみれば確認できるが、
-	   こちら側はスケーリングしない(2002.12.12) */
+	/* h(t) = integral of Z(f) exp(i 2 pi f t) df: the unnormalised
+	   inverse FFT is a sum over the bins, so multiply by the frequency
+	   step df = xl[1].  Up to 1.3.1 this factor was missing, so the
+	   response (and the coupling of the bore in blow etc.) was too small
+	   by df and depended on the step of calcimp -s. */
 
 	printf("time,response\n");
 	for( i = 0; i < count * 2 ; i++ ){
-	    printf("%.10E,%.10E\n",i*dt,tm[i]);
+	    printf("%.10E,%.10E\n",i*dt,tm[i]*xl[1]);
 	}
     }
 

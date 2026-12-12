@@ -101,12 +101,15 @@ reads $-33.98$ dB.
 
 ```text
 time,response
-0.0000000000E+00,5.4347630577E+05
-2.5000000000E-04,1.0365405603E+05
+0.0000000000E+00,1.3586907644E+06
+2.5000000000E-04,2.5913514007E+05
 ```
 
-Time in seconds and the real response.  `blow` and `sblow` read this file;
-`impls2imp` transforms it back to an impedance.
+Time in seconds and the real response $h(t)$ (Pa·s/m per second, so that
+$p(t) = \int h(\tau)\,v(t-\tau)\,d\tau$ for the particle velocity $v$ at the
+input).  `blow` and `sblow` read this file; `impls2imp` transforms it back to
+the same impedance.  Files made before 1.4.0 are smaller by the frequency step
+of `calcimp` (2.5 with the default `-s`).
 
 ## Sound files
 

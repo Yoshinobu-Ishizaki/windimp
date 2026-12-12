@@ -149,7 +149,10 @@ int main( int argc,char* argv[])
 #endif 
 	}
 	
-	sf = 1/((double)count2);
+	/* Z(f) = integral of h(t) exp(-i 2 pi f t) dt: multiply the sum by the
+	   time step (up to 1.3.1 it was divided by count/2+1, which gave twice
+	   the impedance after imp2impls) */
+	sf = xl[1];
 	printf("freq,real,imag,mag\n");
 	for( i = 0; i < count2 ; i++ ){
 	    /* scaling is done by here ? -> YES! */

@@ -1,4 +1,4 @@
-AC_INIT([windimp],[1.3.1])
+AC_INIT([windimp],[1.4.0])
 
 AM_INIT_AUTOMAKE([foreign])
 

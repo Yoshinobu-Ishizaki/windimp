@@ -201,9 +201,15 @@ input end) always reads $20\log_{10} 0.02 = -33.98$ dB (see
 * **Impulse response** (`imp2impls`): the one-sided spectrum is multiplied by a
   smooth band-edge taper $g(\xi) = 1 - e^{-(5.12\,\xi)^2}$ with
   $\xi = (i - N)/N$ ($i$ the bin number, $N$ the number of bins) and
-  inverse-transformed to a real signal $h(t)$; `-d` first multiplies by
+  inverse-transformed to a real signal
+  $h(t_n) = \Delta f \sum_k Z_k e^{i 2\pi f_k t_n}$ (the sum over both
+  sides of the spectrum, $\Delta f$ the frequency step), a discrete form of
+  $h(t) = \int Z(f) e^{i 2\pi f t} df$; `-d` first multiplies by
   $i\omega$ to obtain the derivative.  `impls2imp` performs the forward
-  transform and divides by the same taper.
+  transform, multiplies by the time step $\Delta t$ and divides by the same
+  taper, so that the round trip gives back the impedance.  (Up to 1.3.1 the
+  factor $\Delta f$ was missing in `imp2impls`, and `impls2imp` returned twice
+  the impedance.)
 * **Driver's response** (`imp2drsp`): for each frequency $f_i$ the mean of the
   impedance level over its harmonics,
   $$

@@ -165,6 +165,7 @@ blow -t 1 -o horn.wav horn_impls.csv
 
 ## Version
 
+* windimp 1.4.0 (2026-12-13): `imp2impls` writes the impulse response with its correct size (it was smaller by the `calcimp` frequency step, which weakened the bore in `blow` and the other synthesis programs) and `impls2imp` returns the original impedance (it gave twice the value); the synthesis programs convolve with the whole impulse response by default (`-N`/`-n` 2048 covered only 46 ms at 44100 Hz and read past a shorter response); documented that `-s` is the lip frequency, about 20-25 % below the note
 * windimp 1.3.1 (2026-12-13): fixed a zero-length cell that short-circuited the bore where two branches start at the same point (wrong `calcimp` impedance, `-inf`/`nan` in `calcspd`); segment slicing no longer depends on fused multiply-add; error exits return 255 also on Windows; CI on Linux, macOS and Windows (MSYS2 UCRT64)
 * windimp 1.3.0 (2026-12-12): the synthesis programs warn when the sample rate is below 8000 Hz; documented that the rate is twice the highest `calcimp` frequency (`calcimp -m 22050` for 44100 Hz)
 * windimp 1.2.0 (2026-12-12): sound output is WAV instead of AIFF (`blow`, `sblow`, …); `sfft`, `formant` and `wavread` (formerly `aiffread`) read WAV and AIFF; the Apple-copyrighted `aiff.c` is gone, so all sources are MIT licensed; sound files are opened in binary mode (needed on Windows)

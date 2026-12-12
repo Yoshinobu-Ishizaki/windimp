@@ -40,7 +40,7 @@ double xmax = 0.0; /* 0.8E-3; */
 double ymax = 0.0; /* 0.15E-3; */
 double attack_time = 0.0;
 double dt = 0.0; /* jikan kizami */
-unsigned long max_count,conv_num = 2048;;
+unsigned long max_count,conv_num = 0; /* 0: the whole impulse response */
 double duffing = 0.0; /* これ以下だと振動が無くなる */
 
 static char* message[] = {
@@ -77,7 +77,7 @@ static char* message[] = {
     "S : 出力振幅の限界値の係数(限界=PxS Pa)",
     "A : 唇バネの角度を指定する。0°なら前後方向,90°なら垂直方向のバネとなる",
     "    (default 45°は等方的唇を仮定していることにもなる。)",
-    "N : p=g*u畳み込み積分の点数を指定する default=2048",
+    "N : p=g*u畳み込み積分の点数を指定する default=0 (インパルス応答の全長)",
     "",
     "<impulse resp> : imp2implsで作成されたインパルス応答データ",
     "  このデータの時間刻みが計算の時間刻みとして使われる",
@@ -398,6 +398,9 @@ int main( int argc, char* argv[])
 #endif
     
     /* do calc */
+    /* never read past the response (the default 2048 did at 4000 Hz) */
+    if( conv_num == 0 || conv_num > ires_num )
+      conv_num = ires_num;
     blow = calc_blow(ires,conv_num);
 
 #if 0

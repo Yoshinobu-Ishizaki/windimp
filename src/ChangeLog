@@ -1,5 +1,27 @@
 2026-12-13 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
 
+	windimp 1.4.0, done at the request of Yoshinobu Ishizaki, who noticed
+	that blow sounded a semitone sharp (B instead of Bb on a Bb horn).
+
+	* configure.ac: version 1.4.0.
+	* imp2impls.c: multiply the inverse FFT by the frequency step, so that
+	  the convolution with the response gives the impedance of calcimp
+	  (it was smaller by df, 2.5 with the default calcimp -s).
+	* impls2imp.c: multiply the forward FFT by the time step; the round
+	  trip imp2impls -> impls2imp now gives back the impedance (it gave
+	  twice the value).
+	* blow.c, sblow.c, tblow.c, bernoulli.c, vergezrodet.c, snps.c: the
+	  convolution length (-N/-n) defaults to the whole impulse response and
+	  is limited to it (the default 2048 covered only 46 ms at 44100 Hz and
+	  read past the end of a shorter response, e.g. 1600 points at 4000 Hz).
+	* docs: the size of the impulse response; -s is the lip frequency, not
+	  the note: the outward-striking lip sounds above it, so set it about
+	  20-25 % below the resonance to be sounded.
+	* tests: expected outputs of imp2impls_test, imp2impls_d,
+	  impls2imp_test and blow_44100; new roundtrip_imp.
+
+2026-12-13 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
+
 	windimp 1.3.1, done at the request of Yoshinobu Ishizaki.
 
 	* configure.ac: version 1.3.1.
