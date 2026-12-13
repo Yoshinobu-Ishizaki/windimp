@@ -17,7 +17,7 @@ has the same content with more discussion.
 - Only the bulge $s$ of the log-type mouthpipe ($D(x) = d_0 + (d_1 - d_0)\ln(1 + (e^s - 1)x/L)/s$,
   ⌀7.5 → ⌀12 over 450 mm from the mouthpiece exit) is changed by
   `mouthpipe_variants.py`: $s$ = −1, 0 (straight taper), 1.75 (the model) and 3.
-- Lip `-A 60 -g 1`, other lip options at their defaults; impulse responses at
+- Lip `-A 60 -g 1` (except in 3.0.2), other lip options at their defaults; impulse responses at
   44100 Hz (`calcimp -m 22050`).
 
 ## 2. Measures
@@ -26,7 +26,7 @@ has the same content with more discussion.
 |---|---|---|
 | `Pth_min` | lowest mouth pressure at which the resonance starts to sound | `lipstab -r 44100` (seconds) |
 | `width`, `lip_width` | pitch range and lip range where the resonance wins | `lipstab` |
-| gain = prms/P | how much sound pressure the mouth pressure gives | `blow -M` (0.06 s per point) |
+| gain = prms/P | how much sound pressure the mouth pressure gives | `blow -M` (a 1.5 s sound per point, about 0.06 s of computing) |
 | `P_on`, `P_up_leave` | crescendo: where the resonance starts and where the sound leaves it; the difference is the dynamic range on that note | `blow -R` (100 → 4000 → 100 Pa in 8 s) |
 | `P_off`, `hyst` | decrescendo: the lowest pressure where it still sounds, and `P_on − P_off`; both depend strongly on the sweep rate (3.0: with slow sweeps both ends approach the threshold and `hyst` vanishes) | `blow -R` |
 
@@ -51,7 +51,7 @@ The lip of each `blow -R` sweep is the same for all instruments (the lowest
   in a decrescendo of the 8 s sweep it holds down to 35-60 % of it, but
   this is a delay of the sweep (3.0).
 - A bulging mouthpipe raises the gain above the 6th resonance (10th: +15 %),
-  lowers the thresholds and onsets there by 2-7 %, widens the pressure range
+  lowers the thresholds and onsets there by 2-7 % (with this lip; see 3.0.2), widens the pressure range
   of the 5th resonance (1345 to 2418 Pa) but narrows those of the 6th to 9th
   (6th: 1560 to 1053 Pa), and makes the apparent loops of the 8 s sweeps
   smaller (a faster growth and decay, not hysteresis).
@@ -60,7 +60,8 @@ The lip of each `blow -R` sweep is the same for all instruments (the lowest
 
 With slower sweeps the pressure where a decrescendo stops and where a
 crescendo starts both approach the `lipstab` threshold (6th, s = 0: 8 s round
-trip 607 / 1172 Pa, 96 s 734 / 922 Pa, threshold 777 Pa): this lip model has
+trip 607 / 1172 Pa, 96 s 734 / 922 Pa, threshold 794 Pa; onsets 1000 / 915 / 864 Pa and offsets
+700 / 737 / 760 Pa for 18 / 60 / 180 s round trips both approach about 790 Pa): this lip model has
 no hysteresis within a partial, the `hyst` of an 8 s sweep is the time the
 oscillation takes to grow or decay, and the pitch follows the same curve up
 and down.  The hysteresis is between partials.
@@ -74,91 +75,97 @@ leaves the partial (`playable.py`, 2-3 minutes; the upper end changes by only
 
 | range [dB] | 4th Bb3 | 5th D4 | 6th F4 | 7th Ab4 | 8th Bb4 | 9th C5 | 10th D5 | 11th E5 |
 |---|---|---|---|---|---|---|---|---|
-| s = −1 | 16.3 | 11.2 | 10.3 | 9.2 | 7.6 | 6.4 | 5.7 | 5.9 |
-| s = 0 | 16.1 | 12.1 | 9.9 | 8.7 | 7.5 | 6.4 | 5.6 | 5.9 |
-| s = 1.75 | 17.1 | 13.4 | 9.3 | 8.8 | 7.4 | 6.2 | 5.4 | 5.4 |
-| s = 3 | 18.2 | 14.0 | 8.9 | 8.6 | 7.4 | 6.1 | 5.1 | 5.1 |
+| s = −1 | 16.3 | 11.2 | 10.3 | 9.2 | 7.6 | 6.4 | 5.7 | 4.1 |
+| s = 0 | 16.1 | 12.1 | 9.9 | 8.7 | 7.5 | 6.4 | 5.6 | 4.2 |
+| s = 1.75 | 17.1 | 13.4 | 9.3 | 8.8 | 7.4 | 6.2 | 5.4 | 3.6 |
+| s = 3 | 18.2 | 14.0 | 8.9 | 8.6 | 7.4 | 6.1 | 5.1 | 3.2 |
 
-A bulging mouthpipe widens the range of the 4th and 5th and narrows it from
-the 6th up.  The pitch of f' (cents from the equal-tempered F4 = 350.82 Hz,
+A 60 s instead of 64 s sweep changes the ranges by up to about 0.2 dB (the
+noise of the calculation).  The lip of the 11th is 825 Hz (the `lipstab`
+search now goes up to 1000 Hz instead of 800 Hz).  The 3rd is unreliable at
+s = 1.75 and 3 (it changes by 7.6 dB with the sweep time).
+
+A bulging mouthpipe widens the range of the 4th and 5th and narrows the
+6th, 7th and 9th-11th; the 8th changes within the noise.  See 3.0.2 for what
+holds with other lips.  The pitch of f' (cents from the equal-tempered F4 = 350.82 Hz,
 a' = 442 Hz) rises from about −50 cents at the onset to +125 cents at 2500 Pa
 with the lip fixed.
 
-### 3.0.1 Pitch centre and the range that keeps it
+### 3.0.1 Range that keeps the equal-tempered pitch (no definite centre)
 
-As the tuning slide can correct the pitch, the reference is the instrument's
-own centre (the "tsubo") rather than the equal-tempered note.
+Result first: in this model the lip has no "tsubo", a point where the pitch
+depends little on the lip, on most partials.  The centre is therefore the
+equal-tempered note (a' = 442 Hz), and the measure is how far the pressure can
+move while one parameter alone keeps that pitch.
 
-1. Centre: at a fixed pressure the lip frequency is swept slowly over 45 s
-   (the sound runs on).  Within ±50 cents of the resonance, the centre is
-   where the pitch depends least on the lip: the smallest local slope
-   d(cents played)/d(cents of the lip).  If that slope is above 0.2 the
-   partial has no definite centre, and, as a player would, the
-   equal-tempered note (a' = 442 Hz) is taken.  The middle pressure gives
-   150 dB in the mouthpiece at the centre.  (A first try took the largest
-   level as the centre; the level grows steadily as the lip falls, so its
-   maximum was the edge just before the drop to the partial below.)
-2. Range: from the middle state the pressure is moved in 40 s up to 4000 Pa
-   and down to 200 Pa while `blow -L` corrects one parameter only to hold the
-   centre; the range ends where the pitch leaves ±5 cents for more than
-   0.3 s.  `pitch_center.py N [s|g|Q|H]`.
+The search for a tsubo: the lip frequency was swept slowly from high to low
+over 45 s at a fixed pressure, and within ±50 cents of the resonance the
+smallest slope d(cents played)/d(cents of the lip) was looked for.  It is
+0.25-0.5 for the 4th to 10th, hardly ever below 0.2.  The 4th has a flat part
+at +49 to +56 cents for every s, found or not depending on whether the search
+window reaches it; it is not taken as a centre.  The lip alone moves the pitch
+up to the boundaries between partials (the midpoints to the neighbouring
+resonances), so the reachable span measures the spacing of the partials, and
+sweeping from high to low adds the region where two partials are both stable
+(wider than the `lipstab` `width`).  Measured the same way, lowering the lip Q
+from 10 to 5 lowers the slope near the 10th resonance from 0.48 to 0.24.  (A
+first try took the largest level as the centre; the level grows steadily as
+the lip falls, so its maximum was the edge just before the drop to the
+partial below.)  Players can bend the 6th by about a semitone too, so the
+tsubo is not a measure.
 
-Lip `-A 60 -g 1`, held by the lip frequency.  Smallest slope, and the span of
-pitch the lip frequency alone can reach (cents from equal temperament):
+Range: the middle pressure gives 150 dB in the mouthpiece on the centre; from
+there the pressure is moved in 40 s up to 4000 Pa and down to 200 Pa while
+`blow -L` corrects one parameter only; the range ends where the pitch leaves
+±5 cents for more than 0.3 s (`CENTER=et pitch_center.py N [s|g|Q|H]`).
 
-| s | 4th Bb3 | 6th F4 | 8th Bb4 | 10th D5 |
-|---|---|---|---|---|
-| −1 | 0.25, +159..−252 | 0.48, +129..−121 | 0.50, +107..−73 | 0.31, +90..−89 |
-| 0 | 0.26, +149..−255 | 0.50, +89..−121 | 0.51, +103..−81 | 0.29, +74..−89 |
-| 1.75 | **0.01** (centre +56), +203..−248 | 0.51, +115..−136 | 0.51, +98..−83 | 0.32, +92..−81 |
-| 3 | **0.02** (centre +39), +210..−247 | 0.47, +131..−129 | 0.52, +104..−86 | 0.34, +85..−72 |
-
-Ranges held: 4th 10 dB (489-1601 Pa for s = 0), 6th 12 dB (794-3183 Pa),
-8th 11 dB and 10th 8.3 dB (both up to 4000 Pa and more), nearly the same
-for all s.
+Held by the lip frequency (`-j s`): 4th 10.3 dB (about 490-1600 Pa), 6th
+12.1 dB (about 790-3200 Pa), 8th 11.1 dB and 10th 8.3-8.5 dB (both up to
+4000 Pa and more), the same within 0.2 dB for all s.  The upper end is where
+the oscillation stops being periodic, not a jump to another partial.
 
 ![holding f' with the lip frequency](../images/evaluation_center6.png)
 
-In this model most partials have no definite centre: the pitch follows the
-lip nearly in proportion (slope 0.3-0.9), and the lip alone bends the 4th by
-about 400 cents, the 6th by 250, the 8th by 185 and the 10th by 160.  The
-bending narrows toward the higher partials, but far less than on a real Bb
-horn, where the 8th hardly moves; the coupling of lip and air column (lip Q,
-mass) may be too weak (with `-Q 5` the slope of the 10th drops to 0.24).  A
-bulging mouthpipe (s = 1.75, 3) gives the 4th a flat part, where the pitch
-stays at +40 to +56 cents while the lip moves from 278 to 268 Hz; its cause is
-not yet known.
-
 Held by the rest opening `-g` (`-j g`; with `-A 60` only, as at `-A 0` the
-shutter has no spring and `-g` does nothing) the 6th and 8th stay within ±1
-cent over nearly all of 200-4000 Pa (26 dB), with `g` growing about in
-proportion to the pressure (0.2 → 3.3 mm).  For the 4th the range is 5-9 dB.
-`-j Q` needs unrealistic Q (3-57), `-j H` gives narrow ranges.
+shutter has no spring and `-g` does nothing) the 6th and 8th stay on the
+centre over all of 200-4000 Pa (26 dB and more), `g` growing about in
+proportion to the pressure (6th: 0.16 → 3.2 mm); the 4th keeps about 10 dB
+(9.7-10.3 dB).  `-j Q` needs unrealistic Q (3-57) and `-j H` gives narrow
+ranges (both found with the earlier centre).
 
 ![holding f' with -g](../images/evaluation_center6_g.png)
 
 ### 3.0.2 The same trends with another lip?
 
-The playable ranges of 3.0 were recalculated once with two other lips
-(`LIP="-A 45 -g 0.5"` or `"-A 60 -g 1 -Q 5"` for `playable.py`, the lip
-frequencies from `lipstab` with that lip in `lip_ref_<lip>.csv`).  Ranges in
-dB for s = −1 / 0 / 1.75 / 3:
+The playable ranges of 3.0 were recalculated once with two other lips (see 6
+for the commands).  Ranges in dB for s = −1 / 0 / 1.75 / 3; "−" means the
+target partial did not sound in the slow crescendo; the noise is about 0.2 dB:
 
 | | `-A 60 -g 1` | `-A 45 -g 0.5` | `-A 60 -g 1 -Q 5` |
 |---|---|---|---|
+| 3rd | 9.6 / 9.8 / 2.3 / 2.3 | 6.0 / − / 6.9 / 6.5 | 6.1 / 6.1 / 5.8 / 5.8 |
 | 4th | 16.3 / 16.1 / 17.1 / 18.2 | 3.7 / 3.1 / 4.8 / 5.4 | 7.0 / 7.1 / 7.4 / 7.6 |
 | 5th | 11.2 / 12.1 / 13.4 / 14.0 | 2.6 / 2.5 / 3.1 / 4.2 | 8.0 / 8.9 / 10.1 / 9.7 |
 | 6th | 10.3 / 9.9 / 9.3 / 8.9 | 2.3 / 3.6 / 5.0 / − | 10.1 / 7.9 / 7.3 / 7.0 |
 | 7th | 9.2 / 8.7 / 8.8 / 8.6 | 3.6 / 3.5 / 3.0 / 2.7 | 8.8 / 6.9 / 7.3 / 7.0 |
 | 8th | 7.6 / 7.5 / 7.4 / 7.4 | 2.6 / 2.6 / 2.4 / 2.4 | 5.9 / 5.8 / 5.9 / 5.9 |
+| 9th | 6.4 / 6.4 / 6.2 / 6.1 | 1.9 / 1.8 / 1.7 / 1.7 | 4.8 / 4.8 / 4.7 / 4.6 |
 | 10th | 5.7 / 5.6 / 5.4 / 5.1 | 2.0 / 2.0 / 1.8 / 1.7 | 4.1 / 4.1 / 4.0 / 3.7 |
-| 11th | 5.9 / 5.9 / 5.4 / 5.1 | 2.3 / 2.2 / 2.0 / 1.9 | 4.4 / 4.4 / 4.0 / 3.8 |
+| 11th | 4.1 / 4.2 / 3.6 / 3.2 | 2.3 / 2.2 / 2.0 / 1.9 | 3.8 / 3.8 / 3.3 / 3.1 |
 
-The absolute ranges depend strongly on the lip (4th: 3-18 dB).  That a
-bulging mouthpipe widens the 4th and 5th and narrows the 7th and above holds
-for all three lips; for the 6th the direction depends on the lip.
+The absolute ranges depend strongly on the lip (4th: 3-18 dB).  Comparing
+the ends (s = −1 and 3), all three lips agree that a bulging mouthpipe widens
+the 4th and 5th and narrows the 7th, 9th, 10th and 11th, though some rows are
+not monotonic in between and the 9th changes by only 2-3 times the noise.
+The 8th does not change; the 3rd and 6th depend on the lip.  The thresholds
+(the lower ends) fall with a bulging mouthpipe for `-A 60 -g 1` and `-Q 5`
+but rise for the 4th-7th with `-A 45 -g 0.5` (6th: 1162 → 1237 Pa): their
+direction depends on the lip too.
 
 ### 3.1 How the lip parameters act (2nd to 12th resonance)
+
+One parameter is varied at a time, so a lip that changes several at once
+(such as `-A 45 -g 0.5` of 3.0.2) can sound outside these ranges.
 
 From a base setting per partial (`-A 60 -g 1`, the other lip options at the
 `blow` defaults, the lip frequency of the lowest `lipstab` threshold, 1.5
@@ -178,13 +185,16 @@ cup diameter `-C`.  Only one parameter is varied at a time.
 
 ## 4. Which measures look useful
 
-The `lipstab` threshold (fast, no noise, orders even small differences) and the
-`blow -M` gain (large differences) per resonance, then a `blow -R` crescendo
-for the notes of interest.  The lip range of `blow -M`, the level range and the
-pitch range of `blow -R` are noisy as calculated now.  The playable range
-(3.0) is promising: its trend with s holds for the 4th, 5th and the 7th and
-above with other lips (3.0.2), though its absolute value depends on the lip.
-The pitch centre is not used: it is not definite in this model.
+The playable range per partial (3.0, `playable.py`) is the main measure: its
+trend with s holds for the 4th, 5th, 7th and 9th-11th with other lips (3.0.2),
+though its absolute value depends on the lip.  The `lipstab` threshold (fast,
+no noise) and the `blow -M` gain go with it, but the direction of the
+threshold changes with the lip.  The range that keeps the equal-tempered
+pitch (3.0.1) hardly differs between the mouthpipes.  The pitch centre is not
+used: it is not definite in this model.  The onset, offset and `hyst` of the
+8 s `blow -R` sweeps depend on the sweep rate (`P_on` about 45 % high) and are
+replaced by the playable range; the lip range of `blow -M`, the level range
+and the pitch range of `blow -R` are noisy.
 
 ## 5. Caveats
 
@@ -205,5 +215,12 @@ The pitch centre is not used: it is not definite in this model.
 ```sh
 cd sample/model202611
 BIN=../../src sh evaluate.sh                 # about 10 min, results in out/
+BIN=../../src uv run --with numpy --with matplotlib python playable.py   # 3.0
+for n in 4 6 8 10; do CENTER=et BIN=../../src uv run --with numpy --with matplotlib python pitch_center.py $n; done      # 3.0.1
+for n in 4 6 8; do CENTER=et BIN=../../src uv run --with numpy --with matplotlib python pitch_center.py $n g; done       # 3.0.1 (-g)
+BIN=../../src uv run --with numpy --with matplotlib python param_ranges.py   # 3.1
+# 3.0.2: lip_ref of another lip (<lip> = the options without spaces and -), then playable.py
+(cd out && ../../../src/lipstab -A 45 -g 0.5 -s 80 -p 1000 -c 5 -r 44100 model202611_Bb_s+1.75.imp > lip_ref_A45g0.5.csv)
+LIP="-A 45 -g 0.5" BIN=../../src uv run --with numpy --with matplotlib python playable.py
 uv run --with marimo --with numpy --with matplotlib marimo edit explore.py
 ```

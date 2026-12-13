@@ -40,8 +40,9 @@ A4 = 442.0
 BB1 = A4 * 2 ** (-35 / 12)  # Bb1, the fundamental of the Bb horn
 NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
 LIP = os.environ.get("LIP", "-A 60 -g 1").split()
-TAG = "" if LIP == ["-A", "60", "-g", "1"] else "_" + "".join(LIP).replace("-", "")
-RAMP_T = 64.0  # whole -R sweep; the rise takes half
+RAMP_T = float(os.environ.get("RAMP_T", "64"))  # whole -R sweep; the rise takes half
+LTAG = "" if LIP == ["-A", "60", "-g", "1"] else "_" + "".join(LIP).replace("-", "")
+TAG = LTAG + ("" if RAMP_T == 64.0 else f"_t{RAMP_T:g}")
 P_TOP = 4000.0
 
 
@@ -55,7 +56,7 @@ def note(n):
 
 def lip_ref():
     lips = {}
-    for line in open(os.path.join(OUT, f"lip_ref{TAG}.csv")):
+    for line in open(os.path.join(OUT, f"lip_ref{LTAG}.csv")):
         if line.startswith("# ") and line[2].isdigit():
             c = line[2:].split(",")
             lips[int(c[0])] = float(c[3])

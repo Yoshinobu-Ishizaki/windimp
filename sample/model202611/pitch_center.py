@@ -18,6 +18,7 @@ Lip: -A 60 -g 1, other lip options at the defaults of blow.  Writes
 out/pitch_center_n<N>.csv and .png; the -L logs are out/pc_*.csv.
 
 usage: python3 pitch_center.py [N [PAR [LEVEL]]]   PAR: s (lip frequency, default), g, Q, H
+       CENTER=et (environment): always centre on the equal-tempered note
        (the middle state is always found with the lip frequency)
        run evaluate.sh first; needs numpy and matplotlib; BIN as in evaluate.sh
 """
@@ -45,6 +46,7 @@ SMOOTH = 51    # log rows (20 ms each) to smooth the level of a lip sweep
 RAMP = 40.0
 NP = 6         # the partial (set in main)
 NEAR = 50.0    # cents around the resonance where the centre is looked for
+ET_ONLY = os.environ.get("CENTER", "") == "et"  # CENTER=et: always the ET note
 SLOPE_MAX = 0.2  # above this the partial has no definite centre: use the ET note
 RES = {}
 KIND = {}
@@ -104,7 +106,7 @@ def lip_sweep(ires, inst, fnote, flip0, P):
     kind = "flat"
     smin = abs(float(slope[k]))
     span = (float(c[0]), float(c[-1]))
-    if abs(slope[k]) > SLOPE_MAX:
+    if abs(slope[k]) > SLOPE_MAX or ET_ONLY:
         kind = "ET"
         k = int(np.argmin(np.abs(c)))
     f = float(np.median([r["f"] for r in on[max(0, k - h // 2):k + h // 2 + 1]]))

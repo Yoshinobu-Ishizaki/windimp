@@ -25,14 +25,14 @@ REF_S=${REF_S:-1.75}
 ref=$(cd "$HERE" && python3 mouthpipe_variants.py "$REF_S")
 mv "$HERE/$ref" .
 "${BIN}calcimp" -m 22050 "$ref" > /dev/null
-"${BIN}lipstab" $LIP -s 80 -p 800 -c 5 -r 44100 "${ref%.men}.imp" > lip_ref.csv
+"${BIN}lipstab" $LIP -s 80 -p 1000 -c 5 -r 44100 "${ref%.men}.imp" > lip_ref.csv
 for s in "$@"; do
     name=$(cd "$HERE" && python3 mouthpipe_variants.py "$s")
     mv "$HERE/$name" .
     b=${name%.men}
     "${BIN}calcimp" -m 22050 "$name" > /dev/null
     "${BIN}imp2impls" "$b.imp" > "$b.csv"
-    "${BIN}lipstab" $LIP -s 80 -p 800 -c 5 -r 44100 "$b.imp" > "ls_$b.csv"
+    "${BIN}lipstab" $LIP -s 80 -p 1000 -c 5 -r 44100 "$b.imp" > "ls_$b.csv"
     "${BIN}blow" -M 500,1000,1500,2000,3000 $LIP -s 150 -p 750 -c 10 -t 1.5 "$b.csv" > "map_$b.csv"
     # crescendo 100 -> 4000 Pa -> decrescendo over 8 s, lip of lip_ref.csv
     echo "n,P_on,P_up_leave,up_to,P_down_back,P_off,hyst,dB_lo,dB_hi,range_dB,cents_lo,cents_hi" > "sweep_$b.csv"
