@@ -52,6 +52,24 @@ The lip of each `blow -R` sweep is the same for all instruments (the lowest
   of the 5th resonance (1345 to 2418 Pa) but narrows those of the 6th to 9th
   (6th: 1560 to 1053 Pa), and makes the hysteresis loops smaller.
 
+### 3.1 How the lip parameters act (2nd to 12th resonance)
+
+From a base setting per partial (`-A 60 -g 1`, the other lip options at the
+`blow` defaults, the lip frequency of the lowest `lipstab` threshold, 1.5
+times that threshold as mouth pressure) one parameter at a time is varied and
+it is recorded where the sound stays on the target partial (`param_ranges.py`,
+about 1500 sounds of 1.5 s, 3-4 minutes).
+
+![range of each parameter that sounds the target partial](../images/evaluation_param_ranges.png)
+
+Narrow and strong: the spring angle `-A` (52.5-67.5° from the 3rd up), the
+lip viscosity `-n` (0.9-1.4 times the base; with `-Q` fixed it also scales the
+lip mass and stiffness), the width `-W` (8-10 mm) and the lip frequency (0.9-1.05
+times the base at the 10th-12th).  Medium: `-g` (up to 1.5 mm), `-Q` (6-16), the
+mouth pressure (1-2 times the threshold, 4-5 times for low partials) and `-H`
+(wide for low partials, 4-5 mm from the 10th).  Hardly any effect: `-D` and the
+cup diameter `-C`.  Only one parameter is varied at a time.
+
 ## 4. Which measures look useful
 
 The `lipstab` threshold (fast, no noise, orders even small differences) and the
