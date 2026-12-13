@@ -1,5 +1,23 @@
 2026-12-14 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
 
+	windimp 1.7.0, done at the request of Yoshinobu Ishizaki: evaluate how
+	easily each resonance sounds.
+
+	* configure.ac: version 1.7.0.
+	* lipstab.c: new.  Linearizes the blow lip model around its static
+	  state and finds, per resonance, the threshold mouth pressure and
+	  the frequency there (Hopf condition Z*Y/Cs = 1); summary of the
+	  lowest threshold, the bend range where the resonance wins, the
+	  pitch sensitivity and the lip range.  -r uses blow's time stepping.
+	* blow.c (blow_map, find_resonances): -M writes a blowing map.
+	  -p defaults to -s.  LOGGING off, also in sblow.c, tblow.c, snps.c,
+	  bernoulli.c and vergezrodet.c.
+	* README*.md: the version history moves to CHANGELOG*.md.
+	* docs/*/tools.md: lipstab, blow -M.
+	* tests: lipstab_samplehorn, blow_map.
+
+2026-12-14 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
+
 	windimp 1.6.0, done at the request of Yoshinobu Ishizaki: choose the
 	lip parameters for the frequency to be sounded.
 

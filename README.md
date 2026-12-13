@@ -165,7 +165,7 @@ blow -t 1 -o horn.wav horn_impls.csv
 
 ## Version
 
-The current version is windimp 1.6.0. See [CHANGELOG.md](CHANGELOG.md) for the release history and [src/ChangeLog](src/ChangeLog) for the details.
+The current version is windimp 1.7.0. See [CHANGELOG.md](CHANGELOG.md) for the release history and [src/ChangeLog](src/ChangeLog) for the details.
 
 ## License
 
