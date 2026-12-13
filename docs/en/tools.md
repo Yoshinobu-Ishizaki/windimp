@@ -208,7 +208,8 @@ cannot make that note).  At 44100 Hz a search takes a few seconds, e.g.
 `-R P2` sweeps the mouth pressure linearly from `-P` up to `P2` in the first
 half of `-t` and back down in the second half (a crescendo and decrescendo;
 `-a` is then ignored).  See [evaluation](evaluation.md) for how such sweeps
-measure the dynamic range and the hysteresis of a note.
+measure the dynamic range of a note and the switching between partials
+(the pressure going up to the next one and coming back).
 
 `-K file` takes the mouth pressure from a file of `t,P` rows (linear between
 rows, constant after the last; it overrides `-P`, `-R` and `-a`).  `-L f`

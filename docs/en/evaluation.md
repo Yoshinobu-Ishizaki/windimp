@@ -28,7 +28,7 @@ has the same content with more discussion.
 | `width`, `lip_width` | pitch range and lip range where the resonance wins | `lipstab` |
 | gain = prms/P | how much sound pressure the mouth pressure gives | `blow -M` (0.06 s per point) |
 | `P_on`, `P_up_leave` | crescendo: where the resonance starts and where the sound leaves it; the difference is the dynamic range on that note | `blow -R` (100 → 4000 → 100 Pa in 8 s) |
-| `P_off`, `hyst` | decrescendo: the lowest pressure where it still sounds, and `P_on − P_off` | `blow -R` |
+| `P_off`, `hyst` | decrescendo: the lowest pressure where it still sounds, and `P_on − P_off`; both depend strongly on the sweep rate (3.0: with slow sweeps both ends approach the threshold and `hyst` vanishes) | `blow -R` |
 
 ## 3. Results
 
@@ -39,18 +39,22 @@ has the same content with more discussion.
 | 1.75 | 443 / 777 / 1122 / 1546 | 1.21 / 0.83 / 0.68 / 0.38 | 2087 / 1130 / 1208 / 936 | 429 / 507 / 585 / 604 |
 | 3 | 442 / 770 / 1111 / 1529 | 1.22 / 0.84 / 0.69 / 0.39 | 2418 / 1053 / 1189 / 897 | 448 / 507 / 546 / 585 |
 
-![hysteresis loop of the 6th resonance](../images/evaluation_loop6.png)
+![apparent loop of the 6th resonance in an 8 s sweep](../images/evaluation_loop6.png)
+
+This loop is **not hysteresis**: with slow sweeps the up and down curves coincide (3.0); its width is the time the oscillation takes to grow and decay.
 
 The lip of each `blow -R` sweep is the same for all instruments (the lowest
 `lipstab` threshold of the original s = 1.75, `out/lip_ref.csv`).
 
 - Higher resonances need more pressure and have a narrower pitch range.
   In a crescendo each note moves up at about 1.5-2.5 times its onset pressure;
-  in a decrescendo it holds down to 35-60 % of it.
+  in a decrescendo of the 8 s sweep it holds down to 35-60 % of it, but
+  this is a delay of the sweep (3.0).
 - A bulging mouthpipe raises the gain above the 6th resonance (10th: +15 %),
   lowers the thresholds and onsets there by 2-7 %, widens the pressure range
   of the 5th resonance (1345 to 2418 Pa) but narrows those of the 6th to 9th
-  (6th: 1560 to 1053 Pa), and makes the hysteresis loops smaller.
+  (6th: 1560 to 1053 Pa), and makes the apparent loops of the 8 s sweeps
+  smaller (a faster growth and decay, not hysteresis).
 
 ### 3.0 Playable range (mouth pressure with a fixed lip)
 

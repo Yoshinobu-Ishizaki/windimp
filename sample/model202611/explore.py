@@ -75,7 +75,7 @@ def _(mo, names, num, path, plt, read_csv):
         _ax[1, 0].plot([int(r["n"]) for r in _sw], [num(r["P_up_leave"]) - num(r["P_on"]) for r in _sw], "o-", label=_lab)
         _ax[1, 1].plot([int(r["n"]) for r in _sw], [num(r["hyst"]) for r in _sw], "o-", label=_lab)
     for _a, _t in zip(_ax.flat, ["lipstab: 最小しきい圧 Pth_min [Pa]", "lipstab: 音程可動幅 width [cent]",
-                                 "クレッシェンドで保てる圧力幅 P_up_leave − P_on [Pa]", "ヒステリシス P_on − P_off [Pa]"]):
+                                 "クレッシェンドで保てる圧力幅 P_up_leave − P_on [Pa]", "P_on − P_off(8 秒の往復での遅れ)[Pa]"]):
         _a.set_title(_t)
         _a.set_xlabel("倍音 n")
         _a.grid(alpha=0.3)
@@ -137,7 +137,7 @@ def _(mo, os, part, path, pick, plt, ss):
 
 @app.cell
 def _(mo, names, os, part, path, plt, ss):
-    # hysteresis loop of the chosen partial: pitch against mouth pressure,
+    # apparent loop of the chosen partial in the 8 s sweep (not hysteresis): pitch against mouth pressure,
     # rising (solid) until the sound leaves the partial, falling (dashed)
     # until it stops, for every mouthpipe shape
     import math as _m
@@ -174,7 +174,7 @@ def _(mo, names, os, part, path, plt, ss):
         _a.grid(alpha=0.3)
     _ax[0].legend(fontsize=7, ncol=2)
     plt.tight_layout()
-    mo.vstack([mo.md(f"## 第{part.value}倍音のヒステリシスループ(実線: 圧を上げる、破線: 下げる)\n"
+    mo.vstack([mo.md(f"## 第{part.value}倍音の 8 秒の往復での見かけのループ(ヒステリシスではない。実線: 圧を上げる、破線: 下げる)\n"
                      "上げるときは別の倍音に移る直前まで、下げるときは鳴らなくなるまで。唇の周波数は一定で、どの楽器でも同じ(`out/lip_ref.csv`)。"), _fig])
     return
 
