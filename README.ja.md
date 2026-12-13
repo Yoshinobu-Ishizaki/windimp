@@ -167,3 +167,5 @@ MIT ライセンス([LICENSE](LICENSE))、Copyright (c) 1998-2026 Yoshinobu Ishi
 
 GPL のライブラリ GSL と FFTW3 をリンクしたバイナリは、GPL で配布する必要がある。
 詳細は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) を参照すること。
+
+開発には [Claude Code](https://claude.com/claude-code)(Anthropic)の支援を受けている。
