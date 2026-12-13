@@ -111,6 +111,15 @@ Bb3, F4, Bb4 (a' = 442 Hz):
 
 ![holding the centre of f' with the lip frequency](../images/evaluation_center6.png)
 
+The absolute centre is set by the lip model, not by the instrument: the
+resonances are within ±20 cents of equal temperament (the 6th at 350-355 Hz),
+while the centre moves with the lip angle and opening (6th of s = 1.75 at
+1200 Pa: −50 cents from the resonance with `-A 60`, +44 to +90 cents with
+`-A 0`, +74 cents with `-A 75 -g 0.5`).  `-A 60` is mostly the shutter, an
+inward-striking valve, which sounds below the resonance; real lips sound
+slightly above.  Only differences between instruments with the same lip, and
+intervals between partials, are meaningful.
+
 A bulging mouthpipe raises the centre of the 4th and lowers that of the 6th
 (their interval changes by about 27 cents, which the slide cannot correct);
 the ranges hardly change.  The upper end is where the oscillation stops being
