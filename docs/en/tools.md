@@ -194,7 +194,8 @@ the note; for example the 8th resonance of a Bb horn at 469.8 Hz sounds within
 about ±20 cents with `-A 70 -g 1.5 -s 560`…`600` or `-A 75 -g 1 -s 600`.
 Some combinations (large `-g`, `-A` near 90) give a high, non-physical squeal
 around 1-1.5 kHz.  A slow sweep from `-s` to `-p` shows which lip frequencies
-lock to which resonance.
+lock to which resonance.  Note that `-p` defaults to 440 Hz: give `-p` equal
+to `-s` for a fixed lip.
 
 `-F f` chooses the lip parameters for a target frequency: short trials over
 `-A` 45/60/70/75, `-g` 0.5/1/1.5 mm and a lip from 0.6 to 1.4 times `f`, then
@@ -209,6 +210,42 @@ cannot make that note).  At 44100 Hz a search takes about 1-2 minutes, e.g.
 ```console
 $ blow -t 0.05 -o out.wav test_impls.csv
 $ blow -t 0.05 test_impls.csv
+```
+
+### `lipstab` — how easily each resonance sounds (linear stability)
+
+`lipstab` linearizes the lip model of `blow` around its static state at the
+mouth pressure P and finds, for each resonance of the input impedance, where a
+small oscillation starts to grow: the loop gain Z·Y/Cs (Y: the small-signal
+flow admittance of the lips) reaches 1 with zero phase.  Each resonance is
+searched only between the midpoints to its neighbours, so every resonance has
+its own threshold, whichever wins.  It takes seconds instead of the minutes
+of a `blow` search.
+
+The lip frequency is swept from `-s` to `-p` in `-c` cent steps.  One line per
+lip frequency and resonance, `flip,n,fres,Pth,fosc,cents,win`: the threshold
+mouth pressure (Pa), the frequency at the threshold, its distance from the
+resonance in cents and 1 when this resonance has the lowest threshold.  Then
+one summary line per resonance, starting with `#`:
+
+| column | meaning |
+|---|---|
+| `Pth_min`, `flip_at_min` | lowest threshold and the lip frequency there: the lower, the easier the note speaks |
+| `cents_lo`, `cents_hi`, `width` | the pitch range (cents from the resonance) over which the lips can bend the note: threshold below `-P` (default 3000 Pa) and no jump larger than `-j` cents (default 50) between steps |
+| `sensitivity` | d(log fosc)/d(log flip) in that range: how much the pitch follows the lips |
+| `win_lo`, `win_hi` | the part of the range where this resonance has the lowest threshold of all |
+
+The lip options `-H -D -W -C -n -Q -A -g` and their defaults are those of
+`blow`.  `-r rate` uses the time stepping of `blow` at that sample rate
+(backward-difference lip equation and one-sample delay), which raises the
+threshold by about 10 % at 44100 Hz; with `-r 44100` the threshold and the
+frequency agree with `blow` to a few percent (Bb horn, 5th resonance:
+623.6 Pa and 284 Hz, `blow -p` with a fixed lip starts between 610 and 640 Pa
+at 291 Hz).  `fosc` is the frequency at the threshold; above it the sound
+can move, also to another resonance.
+
+```console
+$ lipstab -A 60 -g 1 -s 150 -p 600 -c 20 samplehorn.imp
 ```
 
 ### `sfft`, `formant`, `wavread` — analysis of sound files

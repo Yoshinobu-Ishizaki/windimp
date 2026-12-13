@@ -7,7 +7,7 @@ bin_PROGRAMS = calcimp xy2men men2xy reversemen \
 	reslice smoothing menlen righthand menvol \
 	imp2drsp imppeak calcspd imp2impls blow imp2corr \
 	impls2imp zmen2men imp2adm sblow \
-	resppeak sfft formant xysort intrplte
+	resppeak sfft formant xysort intrplte lipstab
 
 noinst_PROGRAMS = testcdiv specfun_test snps \
 	funcptr tblow  bernoulli vergezrodet wnlr \
@@ -56,6 +56,7 @@ bernoulli_SOURCES = bernoulli.c kutils.c kutils.h  sound.c sound.h
 vergezrodet_SOURCES = vergezrodet.c kutils.c kutils.h  sound.c sound.h
 snps_SOURCES = snps.c kutils.c kutils.h  sound.c sound.h
 wnlr_SOURCES = wnlr.c kutils.c kutils.h
+lipstab_SOURCES = lipstab.c
 
 radimp_SOURCES = radimp.c kutils.c kutils.h zmensur.c zmensur.h xydata.c xydata.h specfun.c specfun.h
 
