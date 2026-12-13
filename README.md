@@ -90,7 +90,7 @@ then follow the Ubuntu steps above.  `make bin` copies the
 executables into `src/windimp_bin`, which can be moved anywhere.
 
 > GitHub Actions builds windimp and runs `make check` on Windows (MSYS2
-> UCRT64) at every push, as on Linux and macOS (`.github/workflows/ci.yml`).
+> UCRT64) for every pull request, as on Linux and macOS (`.github/workflows/ci.yml`).
 
 ### macOS
 
@@ -110,7 +110,7 @@ make install
 ```
 
 > GitHub Actions builds windimp and runs `make check` on macOS (Apple
-> Silicon, `macos-latest`) at every push; no platform-specific setting is needed.
+> Silicon, `macos-latest`) for every pull request; no platform-specific setting is needed.
 > On Apple Silicon `long double` has the precision of `double`, so the Struve
 > function $H_1$ is accurate to about $10^{-9}$ instead of $10^{-11}$ (see
 > `src/specfun.c`); `make check` allows for that.

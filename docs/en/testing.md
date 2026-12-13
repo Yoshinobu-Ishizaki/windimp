@@ -75,7 +75,7 @@ Several real bugs were found this way; see the [ChangeLog](../../src/ChangeLog).
 
 GitHub Actions ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)) builds windimp and runs
 `make check` on Linux, macOS (Apple Silicon) and Windows (MSYS2 UCRT64) at
-every push and pull request.
+every pull request (and on demand).
 
 ## What is not tested
 

@@ -84,7 +84,7 @@ pacman -S mingw-w64-ucrt-x86_64-toolchain mingw-w64-ucrt-x86_64-autotools \
 そのあとは上の Ubuntu の手順に従う。
 最後に `make bin` を実行すると、実行ファイルが `src/windimp_bin` にコピーされる。これを適当な場所に移動して使う。
 
-> GitHub Actions で push ごとに、Linux・macOS と同じく Windows(MSYS2 UCRT64)でもビルドと `make check` を行っている(`.github/workflows/ci.yml`)。
+> GitHub Actions で PR ごとに、Linux・macOS と同じく Windows(MSYS2 UCRT64)でもビルドと `make check` を行っている(`.github/workflows/ci.yml`)。
 
 ### macOS
 
@@ -102,7 +102,7 @@ make check
 make install
 ```
 
-> GitHub Actions で push ごとに、macOS(Apple Silicon、`macos-latest`)でもビルドと `make check` を行っている。プラットフォーム固有の設定はいらない。
+> GitHub Actions で PR ごとに、macOS(Apple Silicon、`macos-latest`)でもビルドと `make check` を行っている。プラットフォーム固有の設定はいらない。
 > Apple Silicon では `long double` が `double` と同じ精度なので、ストルーブ関数 $H_1$ の精度は $10^{-11}$ ではなく $10^{-9}$ 程度になる(`src/specfun.c` を参照)。`make check` はこれを見込んでいる。
 
 ### Docker
