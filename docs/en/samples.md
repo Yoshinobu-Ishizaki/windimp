@@ -36,7 +36,7 @@ calcimp dansa.men
 | `test.spd` | pressure distribution at the peaks of `test.res` (`calcspd -m -r`); legacy output, the header and the level normalisation differ from the current program |
 | `dansa.imp`, `dansa.res` | results for the **closed-end** variant `dansa_closed.men` (not for `dansa.men`, whose far end is open).  `calcimp dansa_closed.men` reproduces `dansa.imp` to within $3\times10^{-6}$ dB, and `imppeak` gives the same `dansa.res` peaks |
 | `samplehorn.imp`, `.res`, `.spd` | `calcimp`, `imppeak`, and `calcspd -m -r samplehorn.res samplehorn.men > samplehorn.spd` for the sample horn |
-| `test_impls.csv` | `imp2impls test.imp`; input for `impls2imp`, `blow` and `sblow` |
+| `test_impls.csv` | `imp2impls test.imp`; input for `impls2imp` and `blow` |
 | `fittest.csv` | $y = -(x-0.5)^2$ at $x = -3 \ldots 3$: data for the polynomial peak fit (maximum at $x = 0.5$) |
 
 The regression tests use the **inputs** (`*.men`, `*.xy`, `test.imp`, …) and

@@ -36,7 +36,7 @@ calcimp dansa.men
 | `test.spd` | `test.res` のピークでの音圧分布(`calcspd -m -r`)。旧版の出力で、ヘッダとレベルの正規化が現在のプログラムと異なる |
 | `dansa.imp`、`dansa.res` | **閉端**の `dansa_closed.men` に対する結果(奥の端が開口の `dansa.men` ではない)。`calcimp dansa_closed.men` は `dansa.imp` を $3\times10^{-6}$ dB 以内で再現し、`imppeak` は `dansa.res` と同じピークを与える |
 | `samplehorn.imp`、`.res`、`.spd` | 架空の管に対する `calcimp`、`imppeak`、`calcspd -m -r samplehorn.res samplehorn.men > samplehorn.spd` の出力 |
-| `test_impls.csv` | `imp2impls test.imp` の結果。`impls2imp`、`blow`、`sblow` の入力 |
+| `test_impls.csv` | `imp2impls test.imp` の結果。`impls2imp`、`blow` の入力 |
 | `fittest.csv` | $x = -3 \ldots 3$ での $y = -(x-0.5)^2$。多項式によるピーク近似のデータで、最大は $x = 0.5$ |
 
 回帰テストは**入力**(`*.men`、`*.xy`、`test.imp` など)を使い、比較する結果はすべて再生成する。

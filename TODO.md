@@ -41,7 +41,7 @@ The original author's wish list is in [src/TODO](src/TODO); its open entries are
 
 - [ ] `sample/test.spd` is in an older format (see [samples](docs/en/samples.md)); regenerate or drop it.
 - [ ] `imp2adm -h` advertises `-a`, which does not exist.
-- [ ] `docs/`: add worked examples for `blow`/`sblow` (needs a listening check) and `righthand` with a real bell profile.
+- [ ] `docs/`: add worked examples for `blow` (needs a listening check) and `righthand` with a real bell profile.
 - [ ] Review the Japanese pages with a native reader (written in the style of the `techdoc` conventions).
 
 ## Carried over from the original `src/TODO`

@@ -6,7 +6,7 @@ LDADD = @GLIB_LIBS@ @GSL_LIBS@
 bin_PROGRAMS = calcimp xy2men men2xy reversemen \
 	reslice smoothing menlen righthand menvol \
 	imp2drsp imppeak calcspd imp2impls blow imp2corr \
-	impls2imp zmen2men imp2adm sblow \
+	impls2imp zmen2men imp2adm \
 	resppeak sfft formant xysort intrplte lipstab
 
 noinst_PROGRAMS = testcdiv specfun_test snps \
@@ -50,7 +50,6 @@ impls2imp_SOURCES = impls2imp.c kutils.c kutils.h
 impls2imp_LDADD = @FFTWLIBS@
 
 blow_SOURCES = blow.c kutils.c kutils.h  sound.c sound.h
-sblow_SOURCES = sblow.c kutils.c kutils.h sound.c sound.h
 tblow_SOURCES = tblow.c kutils.c kutils.h  sound.c sound.h
 bernoulli_SOURCES = bernoulli.c kutils.c kutils.h  sound.c sound.h
 vergezrodet_SOURCES = vergezrodet.c kutils.c kutils.h  sound.c sound.h

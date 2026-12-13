@@ -10,7 +10,7 @@
 
 | 分類 | ツール |
 |------|--------|
-| [音響計算](#音響計算) | `calcimp` `calcspd` `imppeak` `imp2drsp` `imp2adm` `imp2corr` `imp2impls` `impls2imp` `resppeak` `blow` `sblow` `sfft` `formant` |
+| [音響計算](#音響計算) | `calcimp` `calcspd` `imppeak` `imp2drsp` `imp2adm` `imp2corr` `imp2impls` `impls2imp` `resppeak` `blow` `lipstab` `sfft` `formant` |
 | [メンズール関連](#メンズール関連) | `menlen` `menvol` `men2xy` `xy2men` `reversemen` `zmen2men` `righthand` |
 | [XY データ関連](#xy-データ関連) | `reslice` `intrplte` `smoothing` `xysort` |
 
@@ -133,19 +133,17 @@ resppeak [-n] [-f points] [-o out] file.resp
 旧 ARSIS 測定システムの応答ファイルのピークを探す(テーブルデータの近似はしない)。
 `.resp` のサンプルがないため、*回帰テストの対象外*である。
 
-### `blow`、`sblow` — 演奏音の合成
+### `blow` — 演奏音の合成
 
 ```text
-blow  [options] impulse.csv
-sblow [options] impulse.csv
+blow [options] impulse.csv
 ```
 
 [`imp2impls`](#インピーダンスのその他のツール)のインパルス応答を唇のモデルと畳み込み、結果を 16 bit の WAV ファイルに書く(既定は入力名に `.wav` を付けた名前)。
 `blow` は唇を共振する振動子としてモデル化する。
 `-Y` でそのバネが非線形になり、`-P` は呼気圧(Pa)、`-H/-D/-W` は唇の寸法、`-C` はカップ直径、`-n` は粘性を指定する。
 そのほか `-Q`、`-s/-p`(開始と終了の唇周波数)、`-a`(アタック時間)、`-t`(時間)、`-S`(振幅限界の係数)、`-A`(バネの角度)、`-g`(上下方向の静止時の開き、mm)、`-F`/`-T`(目標周波数と許容セント)、`-N`(畳み込み点数。既定はインパルス応答の全長)がある。
-`sblow` はより単純なアパチュアのモデルで、`-u`(上向き発振)、`-p -w -y -a -q -f -c -t -s -n` を持つ。
-どちらも `-o` で出力ファイル名を指定する。全オプションは `PROGRAM -h` で表示される。
+`-o` で出力ファイル名を指定する。全オプションは `blow -h` で表示される。
 
 音のサンプリング周波数はインパルス応答のものと同じで、`calcimp` で計算した**最高周波数の 2 倍**になる。
 `calcimp` の既定の範囲(0 から 2000 Hz)では 4000 Hz になり、聴くには低すぎる。8000 Hz 未満のときは警告を表示する。

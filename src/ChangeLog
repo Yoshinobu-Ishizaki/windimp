@@ -1,5 +1,12 @@
 2026-12-13 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
 
+	Done at the request of Yoshinobu Ishizaki.
+
+	* sblow.c: removed (an older, simpler lip model; blow has all the
+	  later work).  Makefile.am, docs, TODO.md.
+
+2026-12-13 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
+
 	windimp 1.7.1, done at the request of Yoshinobu Ishizaki: faster
 	blow.
 

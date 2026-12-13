@@ -10,7 +10,7 @@ inside a copy of [`sample/`](../../sample/), and their output is compared with
 
 | group | tools |
 |-------|-------|
-| [Acoustics](#acoustics) | `calcimp` `calcspd` `imppeak` `imp2drsp` `imp2adm` `imp2corr` `imp2impls` `impls2imp` `resppeak` `blow` `sblow` `sfft` `formant` |
+| [Acoustics](#acoustics) | `calcimp` `calcspd` `imppeak` `imp2drsp` `imp2adm` `imp2corr` `imp2impls` `impls2imp` `resppeak` `blow` `lipstab` `sfft` `formant` |
 | [Mensur utilities](#mensur-utilities) | `menlen` `menvol` `men2xy` `xy2men` `reversemen` `zmen2men` `righthand` |
 | [XY utilities](#xy-utilities) | `reslice` `intrplte` `smoothing` `xysort` |
 
@@ -138,11 +138,10 @@ Peak search for the response files of the old ARSIS measurement system (no
 fit of the table data).  *Not covered by the regression tests* (no `.resp`
 sample is available).
 
-### `blow`, `sblow` — synthesis of a played tone
+### `blow` — synthesis of a played tone
 
 ```text
-blow  [options] impulse.csv
-sblow [options] impulse.csv
+blow [options] impulse.csv
 ```
 
 Convolve the impulse response of [`imp2impls`](#other-impedance-tools) with a
@@ -152,9 +151,8 @@ the input name with `.wav`).  `blow` models the lip as a resonating oscillator
 diameter, `-n` viscosity, `-Q`, `-s/-p` start/end lip frequency, `-a` attack
 time, `-t` duration, `-S` amplitude limit factor, `-A` spring angle, `-g` rest
 opening of the vertical motion in mm, `-F`/`-T` target frequency and tolerance, `-N` convolution length in samples,
-default the whole impulse response); `sblow` is a simpler aperture model (`-u` blowing upward,
-`-p -w -y -a -q -f -c -t -s -n`).  `-o` names the output file.  Both print
-`PROGRAM -h` in full.
+default the whole impulse response).  `-o` names the output file.  `blow -h`
+prints all options.
 
 The sample rate of the sound is that of the impulse response, which is **twice
 the highest frequency** that `calcimp` computed.  The default `calcimp` range
