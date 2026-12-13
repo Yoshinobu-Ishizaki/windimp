@@ -207,6 +207,25 @@ cannot make that note).  At 44100 Hz a search takes about 1-2 minutes, e.g.
 `blow -F 469.8 -t 1 horn.csv` found `-A 60 -g 1.5 -s 549.7` (−2 cents) for the
 8th resonance of a Bb horn.
 
+`-M P1,P2,...` writes a blowing map instead of a sound: for each mouth
+pressure and each lip frequency from `-s` to `-p` in `-c` cent steps (default
+10) the sound is calculated for `-t` seconds (1-1.5 s is needed to settle).
+One line `P,flip,f,n,cents,prms,gain` per point: the frequency when the
+second half is steady (empty otherwise), the nearest resonance of the
+impulse response, the distance from it in cents, the rms pressure of the
+second half and `gain = prms/P`, how well the bore turns the mouth pressure
+into sound.  Then a summary per pressure and resonance, starting with `#`:
+`count` lip frequencies sounded this resonance (`lip_width` = count × step in
+cents, the playable range of the lip), `cents_lo`..`cents_hi` (`width`) the
+pitch range over the longest unbroken run of lip frequencies (how far the
+note can be bent at this pressure) and the largest and mean gain.  It takes
+about 1-2 s per point at 44100 Hz; `lipstab` shows where to look.
+
+```sh
+calcimp -m 22050 samplehorn.men && imp2impls samplehorn.imp > horn.csv
+blow -M 1500 -A 60 -g 1 -s 231 -p 320 -c 300 -t 1 horn.csv
+```
+
 ```console
 $ blow -t 0.05 -o out.wav test_impls.csv
 $ blow -t 0.05 test_impls.csv

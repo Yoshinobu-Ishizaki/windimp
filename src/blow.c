@@ -46,6 +46,8 @@ double duffing = 0.0; /* これ以下だと振動が無くなる */
 double target_freq = 0.0; /* -F: search lip parameters for this frequency */
 double target_tol = 30.0; /* -T: accepted deviation in cents */
 int angle_set = 0, gap_set = 0; /* -A / -g given: keep them in the search */
+char* map_pressures = NULL; /* -M: list of mouth pressures for the map */
+double map_step = 10.0; /* -c: lip frequency step of the map (cents) */
 int quiet = 0; /* no progress messages (during the search) */
 
 static char* message[] = {
@@ -91,6 +93,16 @@ static char* message[] = {
     "    (-A,-g を指定するとその値に固定して探す。-s,-p は無視される)。",
     "    -T 以内で鳴る組み合わせが無ければ、最も近い結果を表示して終了コード 1 で終わる",
     "T : -F で許すずれ(セント) default=30",
+    "M : 吹奏マップ。カンマ区切りの口腔内圧(Pa)ごとに、唇共振周波数を -s から -p まで",
+    "    -c セント刻みで変えて -t 秒ずつ計算し、音声ファイルの代わりに表を標準出力に書く:",
+    "      P,flip,f,n,cents,prms,gain",
+    "    f は定常に鳴った音の周波数(鳴らない・定常でなければ空)、n はインパルス応答から",
+    "    求めた何番目の共鳴に近いか、cents はその共鳴からのずれ、prms は後半の音圧の",
+    "    実効値(Pa)、gain = prms/P(鳴りやすさ)。最後に # で始まる行で、圧力と共鳴ごとの",
+    "    要約 P,n,fres,count,lip_width,cents_lo,cents_hi,width,gain_max,gain_mean を書く",
+    "    (count: 鳴った唇周波数の数、lip_width: その幅(セント、発音可能範囲)、",
+    "    cents_lo/hi, width: 唇周波数が連続する最も長い区間で鳴った音の高さの範囲)",
+    "c : -M での唇共振周波数の刻み(セント) default=10",
     "",
     "<impulse resp> : imp2implsで作成されたインパルス応答データ",
     "  このデータの時間刻みが計算の時間刻みとして使われる",
@@ -102,7 +114,7 @@ void parse_opt(int argc,char* argv[])
     int c;
 
     while( ( c = getopt(argc,argv,
-			"hvo:S:P:H:D:W:C:n:Q:x:y:Y:t:s:p:a:A:N:g:F:T:")) != EOF ){
+			"hvo:S:P:H:D:W:C:n:Q:x:y:Y:t:s:p:a:A:N:g:F:T:M:c:")) != EOF ){
 	switch(c){
 	case 'h':
 	    usage(message);
@@ -176,6 +188,12 @@ void parse_opt(int argc,char* argv[])
 	    break;
 	case 'N':
 	    conv_num = atol(optarg);
+	    break;
+	case 'M':
+	    map_pressures = optarg;
+	    break;
+	case 'c':
+	    map_step = atof(optarg);
 	    break;
 	}
     }
@@ -566,6 +584,122 @@ int16* double_to_int16( double* data, double sf,unsigned long num )
     return out;
 }
 
+/*
+ * -M: blowing map.  For each mouth pressure and lip frequency the sound is
+ * calculated; its frequency (when steady), the nearest resonance of the
+ * bore, and the gain prms/P are written as a table, then a summary per
+ * pressure and resonance.
+ */
+typedef struct { double P, flip, f, cents, prms; int n; } map_row;
+
+static int find_resonances( double* ires, unsigned long nires, double** res )
+{
+    double fmax = 0.4/dt, f, *mag;
+    int nf, i, np = 0;
+    unsigned long k;
+
+    if( fmax > 2000.0 ) fmax = 2000.0;
+    nf = (int)fmax;
+    mag = malloc(sizeof(double)*(nf+1));
+    *res = malloc(sizeof(double)*(nf+1));
+    for( i = 0; i <= nf; i++ ){
+	double re = 0, im = 0, c = 1, sn = 0, c1, s1, t;
+	f = i;
+	c1 = cos(PI2*f*dt); s1 = -sin(PI2*f*dt);
+	for( k = 0; k < nires; k++ ){
+	    re += ires[k]*c; im += ires[k]*sn;
+	    t = c*c1 - sn*s1; sn = c*s1 + sn*c1; c = t;
+	}
+	mag[i] = hypot(re,im);
+    }
+    /* a resonance is the largest |Z| within +-20 Hz (the truncated
+       response has small ripples) */
+    for( i = 21; i < nf; i++ ){
+	int j, top = 1;
+	for( j = i-20; j <= i+20 && top; j++ )
+	    if( j >= 0 && j <= nf && j != i && mag[j] > mag[i] ) top = 0;
+	if( top ) (*res)[np++] = i;
+    }
+    free(mag);
+    return np;
+}
+
+static void blow_map( double* ires, unsigned long nires )
+{
+    double *res, *pl, flip, f0 = fs, f1 = fp, P;
+    char *list = strdup(map_pressures), *tok;
+    int np, nrow = 0, cap = 256, i, j, k;
+    map_row *row = malloc(sizeof(map_row)*cap);
+
+    if( f1 < f0 ) f1 = f0;
+    np = find_resonances(ires,nires,&res);
+    quiet = 1;
+    printf("P,flip,f,n,cents,prms,gain\n");
+    for( tok = strtok(list,","); tok; tok = strtok(NULL,",") ){
+	P = atof(tok);
+	if( P <= 0 ) continue;
+	Pb = P;
+	for( i = 0; ; i++ ){
+	    map_row r;
+	    flip = f0*pow(2.0,i*map_step/1200.0);
+	    if( flip > f1*1.000001 ) break;
+	    fs = fp = flip;
+	    pl = calc_blow(ires,nires);
+	    r.P = P; r.flip = flip; r.n = 0; r.cents = 0; r.prms = 0;
+	    r.f = measure_f0(pl,max_count,flip);
+	    if( r.f > 0 ){
+		unsigned long a = max_count/2, m;
+		double mean = 0, var = 0, best = 1e30;
+		for( m = a; m < max_count; m++ ) mean += pl[m];
+		mean /= (max_count - a);
+		for( m = a; m < max_count; m++ ) var += (pl[m]-mean)*(pl[m]-mean);
+		r.prms = sqrt(var/(max_count - a));
+		for( k = 0; k < np; k++ ){
+		    double c = 1200*log2(r.f/res[k]);
+		    if( fabs(c) < best ){ best = fabs(c); r.n = k+1; r.cents = c; }
+		}
+		printf("%g,%.3f,%.3f,%d,%.1f,%.2f,%.5f\n",P,flip,r.f,r.n,r.cents,
+		       r.prms,r.prms/P);
+	    }else
+		printf("%g,%.3f,,,,,\n",P,flip);
+	    fflush(stdout);
+	    free(pl);
+	    if( nrow == cap ){ cap *= 2; row = realloc(row,sizeof(map_row)*cap); }
+	    row[nrow++] = r;
+	}
+    }
+
+    printf("# P,n,fres,count,lip_width,cents_lo,cents_hi,width,gain_max,gain_mean\n");
+    for( i = 0; i < nrow; ){
+	int e = i;
+	while( e < nrow && row[e].P == row[i].P ) e++;
+	for( k = 1; k <= np; k++ ){
+	    int cnt = 0, best_a = -1, best_len = 0, a;
+	    double gmax = 0, gsum = 0, lo = 1e30, hi = -1e30;
+	    for( j = i; j < e; j++ ){
+		if( row[j].n != k ) continue;
+		cnt++;
+		gsum += row[j].prms/row[j].P;
+		if( row[j].prms/row[j].P > gmax ) gmax = row[j].prms/row[j].P;
+	    }
+	    if( cnt == 0 ) continue;
+	    for( j = i; j < e; ){ /* longest contiguous run of flips on k */
+		if( row[j].n != k ){ j++; continue; }
+		for( a = j; j < e && row[j].n == k; j++ );
+		if( j - a > best_len ){ best_len = j - a; best_a = a; }
+	    }
+	    for( j = best_a; j < best_a + best_len; j++ ){
+		if( row[j].cents < lo ) lo = row[j].cents;
+		if( row[j].cents > hi ) hi = row[j].cents;
+	    }
+	    printf("# %g,%d,%.1f,%d,%.0f,%.1f,%.1f,%.1f,%.5f,%.5f\n",row[i].P,k,
+		   res[k-1],cnt,cnt*map_step,lo,hi,hi-lo,gmax,gsum/cnt);
+	}
+	i = e;
+    }
+    free(row); free(res); free(list);
+}
+
 int main( int argc, char* argv[])
 {
     char* fname,*s,header[1024];
@@ -614,6 +748,10 @@ int main( int argc, char* argv[])
     /* never read past the response (the default 2048 did at 4000 Hz) */
     if( conv_num == 0 || conv_num > ires_num )
       conv_num = ires_num;
+    if( map_pressures != NULL ){
+	blow_map(ires,conv_num);
+	return 0;
+    }
     if( target_freq > 0 ){
 	blow = search_lip(ires,conv_num);
 	if( blow == NULL ){

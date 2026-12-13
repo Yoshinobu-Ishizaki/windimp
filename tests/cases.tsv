@@ -60,3 +60,4 @@ blow_44100	calcimp -m 22050 samplehorn.men >/dev/null && "$SRC/imp2impls" sample
 roundtrip_imp	imp2impls samplehorn.imp > rt.csv && "$SRC/impls2imp" rt.csv | sed -n 3,402p	-	1e-4	1e-3
 blow_target_fail	imp2impls samplehorn.imp > h.csv && "$SRC/blow" -F 242.2 -t 0.5 -o h.wav h.csv	-
 lipstab_samplehorn	lipstab -A 60 -g 1 -s 150 -p 600 -c 20 samplehorn.imp	-	1e-3	0.5
+blow_map	calcimp -m 22050 samplehorn.men >/dev/null && "$SRC/imp2impls" samplehorn.imp > horn.csv && "$SRC/blow" -M 1500 -A 60 -g 1 -s 231 -p 320 -c 300 -t 1 horn.csv	-	1e-3	0.5
