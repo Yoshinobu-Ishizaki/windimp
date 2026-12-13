@@ -55,6 +55,10 @@ The lip of each `blow -R` sweep is the same for all instruments (the lowest
   of the 5th resonance (1345 to 2418 Pa) but narrows those of the 6th to 9th
   (6th: 1560 to 1053 Pa), and makes the apparent loops of the 8 s sweeps
   smaller (a faster growth and decay, not hysteresis).
+- These are for this lip. What holds for all three lips tried (3.0.2) is
+  only that a bulge widens the playable range of the 4th and 5th
+  resonances and narrows that of the 7th and 9th to 11th; the direction of
+  the thresholds and of the 3rd and 6th depends on the lip.
 
 ### 3.0 Playable range (mouth pressure with a fixed lip)
 
