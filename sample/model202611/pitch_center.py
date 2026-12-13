@@ -44,6 +44,10 @@ SETTLE = 3.0   # s at the middle pressure before the ramp
 SMOOTH = 51    # log rows (20 ms each) to smooth the level of a lip sweep
 RAMP = 40.0
 NP = 6         # the partial (set in main)
+NEAR = 50.0    # cents around the resonance where the centre is looked for
+SLOPE_MAX = 0.2  # above this the partial has no definite centre: use the ET note
+RES = {}
+KIND = {}
 PAR = "s"      # the parameter that holds the pitch (blow -j)    # s from the middle pressure to the end of the ramp
 
 
@@ -60,18 +64,52 @@ def run(args, tag):
 
 
 def lip_sweep(ires, inst, fnote, flip0, P):
-    """largest level on the partial in a slow lip sweep: (level dB, flip, f)"""
-    rows = run(["-P", f"{P:.1f}", "-s", f"{1.1 * flip0:.3f}", "-p", f"{0.8 * flip0:.3f}",
-                "-L", f"{-fnote:.4f}", "-t", "30", ires], f"sweep_{inst}_{P:.0f}")
-    on = [r for r in rows if r["f"] > 0 and abs(1200 * math.log2(r["f"] / fnote)) < 150 and r["t"] > 0.5]
-    if len(on) < SMOOTH:
+    """the centre in a slow lip sweep: (level dB, flip, f, kind, slope)
+
+    The pitch-centre ("tsubo") is where the pitch depends least on the lip:
+    the smallest local slope d(cents played)/d(cents of the lip) within NEAR
+    cents of the resonance.  If even that slope is above SLOPE_MAX, the partial
+    has no definite centre and the equal-tempered note is taken instead (as a
+    player tunes such notes to a' = 442 Hz)."""
+    rows = run(["-P", f"{P:.1f}", "-s", f"{1.25 * flip0:.3f}", "-p", f"{0.8 * flip0:.3f}",
+                "-L", f"{-fnote:.4f}", "-t", "45", ires], f"sweep_{inst}_{P:.0f}")
+    res = RES[inst]
+    lo, hi = math.sqrt(res[NP - 2] * res[NP - 1]), math.sqrt(res[NP - 1] * res[NP])
+    on = [r for r in rows if lo < r["f"] < hi and r["t"] > 0.5]
+    runs, cur = [], on[:1]
+    for p, q in zip(on, on[1:]):
+        if q["t"] - p["t"] > 0.05:
+            runs.append(cur)
+            cur = []
+        cur.append(q)
+    runs.append(cur)
+    on = max(runs, key=len)
+    if len(on) < 3 * SMOOTH:
         return None
-    # the level is a flat plateau with ripple: smooth it before taking the top
-    sm = np.convolve([r["prms"] for r in on], np.ones(SMOOTH) / SMOOTH, mode="valid")
-    k = int(np.argmax(sm)) + SMOOTH // 2
-    b = on[k]
-    f = float(np.median([r["f"] for r in on[k - SMOOTH // 4:k + SMOOTH // 4 + 1]]))
-    return 20 * math.log10(sm.max() / 2e-5), b["flip"], f
+    lf = 1200 * np.log2([r["flip"] for r in on])
+    c = 1200 * np.log2([r["f"] / fnote for r in on])
+    sm = np.convolve([r["prms"] for r in on], np.ones(SMOOTH) / SMOOTH, mode="same")
+    h = SMOOTH // 2
+    slope = np.full(len(on), np.nan)
+    for i in range(h, len(on) - h):
+        slope[i] = np.polyfit(lf[i - h:i + h + 1], c[i - h:i + h + 1], 1)[0]
+    # search near the resonance (within NEAR cents), away from the jumps at both ends
+    cres = 1200 * math.log2(res[NP - 1] / fnote)
+    ok = np.zeros(len(on), bool)
+    ok[SMOOTH:len(on) - SMOOTH] = True
+    ok &= np.abs(c - cres) < NEAR
+    if not ok.any():
+        return None
+    k = int(np.nanargmin(np.where(ok, np.abs(slope), np.inf)))
+    kind = "flat"
+    smin = abs(float(slope[k]))
+    span = (float(c[0]), float(c[-1]))
+    if abs(slope[k]) > SLOPE_MAX:
+        kind = "ET"
+        k = int(np.argmin(np.abs(c)))
+    f = float(np.median([r["f"] for r in on[max(0, k - h // 2):k + h // 2 + 1]]))
+    return (20 * math.log10(sm[k] / 2e-5), on[k]["flip"], f, kind,
+            float(slope[k]) if not np.isnan(slope[k]) else float("nan"), smin, span)
 
 
 def middle(ires, inst, fnote, flip0, level):
@@ -84,7 +122,8 @@ def middle(ires, inst, fnote, flip0, level):
             P *= 1.15
             continue
         pts.append((P, *r))
-        print(f"{inst}: P {P:.0f} -> {r[0]:.1f} dB lip {r[1]:.1f} f {r[2]:.2f}", file=sys.stderr)
+        print(f"{inst}: P {P:.0f} -> {r[0]:.1f} dB lip {r[1]:.1f} f {r[2]:.2f} {r[3]} slope {r[4]:.2f}",
+              file=sys.stderr)
         if abs(r[0] - level) < 0.3:
             break
         if len(pts) >= 2:
@@ -95,6 +134,7 @@ def middle(ires, inst, fnote, flip0, level):
                 continue
         P *= 10 ** ((level - r[0]) / 40)  # about 2 dB of level per dB of pressure
     best = min(pts, key=lambda x: abs(x[1] - level))
+    KIND[inst] = best[4:]
     return best[0], best[2], best[3], best[1]
 
 
@@ -131,6 +171,9 @@ def main():
             flip0 = float(line.split(",")[3])
     insts = sorted(os.path.basename(p)[3:-4] for p in glob.glob(os.path.join(OUT, "ls_*.csv")))
     ires = {i: os.path.join(OUT, i + ".csv") for i in insts}
+    import sweep_summary as ss
+    for i in insts:
+        RES[i] = ss.resonances(os.path.join(OUT, i + ".imp"))
 
     def one(i):
         m = middle(ires[i], i, fnote, flip0, level)
@@ -141,13 +184,14 @@ def main():
     with open(stem + ".csv", "w", newline="") as fo:
         w = csv.writer(fo)
         w.writerow(["instrument", "P_mid", "flip_mid", "f_center", "cents_vs_ET", "level_dB",
-                    "P_low", "P_high", "range_dB", f"{PAR}_at_low", f"{PAR}_at_high"])
+                    "P_low", "P_high", "range_dB", f"{PAR}_at_low", f"{PAR}_at_high", "centre", "slope", "slope_min", "span_hi_c", "span_lo_c"])
         for i, (P0, fl, fc, lv), (hi, rup), (lo, rdn) in res:
             fl_hi = [r["par"] for r in rup if r["t"] >= SETTLE and r["P"] <= hi][-1]
             fl_lo = [r["par"] for r in rdn if r["t"] >= SETTLE and r["P"] >= lo][-1]
             w.writerow([i, f"{P0:.0f}", f"{fl:.2f}", f"{fc:.3f}", f"{1200 * math.log2(fc / fnote):.1f}",
                         f"{lv:.1f}", f"{lo:.0f}", f"{hi:.0f}", f"{20 * math.log10(hi / lo):.2f}",
-                        f"{fl_lo:.3g}", f"{fl_hi:.3g}"])
+                        f"{fl_lo:.3g}", f"{fl_hi:.3g}", KIND[i][0], f"{KIND[i][1]:.2f}", f"{KIND[i][2]:.2f}",
+                        f"{KIND[i][3][0]:.0f}", f"{KIND[i][3][1]:.0f}"])
     plot(res, n, fnote, level, stem)
 
 

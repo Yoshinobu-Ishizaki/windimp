@@ -87,54 +87,55 @@ with the lip fixed.
 ### 3.0.1 Pitch centre and the range that keeps it
 
 As the tuning slide can correct the pitch, the reference is the instrument's
-own centre rather than the equal-tempered note.
+own centre (the "tsubo") rather than the equal-tempered note.
 
-1. Middle state: at a fixed pressure the lip frequency is swept slowly over
-   30 s (the sound runs on), and the lip of the largest level on the partial
-   is taken (smoothed over 1 s; the top is a flat plateau).  The pressure
-   where that level is 150 dB in the mouthpiece is the middle pressure; the
-   frequency sounded there is the pitch centre.
+1. Centre: at a fixed pressure the lip frequency is swept slowly over 45 s
+   (the sound runs on).  Within ±50 cents of the resonance, the centre is
+   where the pitch depends least on the lip: the smallest local slope
+   d(cents played)/d(cents of the lip).  If that slope is above 0.2 the
+   partial has no definite centre, and, as a player would, the
+   equal-tempered note (a' = 442 Hz) is taken.  The middle pressure gives
+   150 dB in the mouthpiece at the centre.  (A first try took the largest
+   level as the centre; the level grows steadily as the lip falls, so its
+   maximum was the edge just before the drop to the partial below.)
 2. Range: from the middle state the pressure is moved in 40 s up to 4000 Pa
    and down to 200 Pa while `blow -L` corrects one parameter only to hold the
-   centre.  The range ends where the pitch leaves ±5 cents for more than
-   0.3 s.  `pitch_center.py N [s|g|Q|H]`, about a minute per partial.
+   centre; the range ends where the pitch leaves ±5 cents for more than
+   0.3 s.  `pitch_center.py N [s|g|Q|H]`.
 
-Held by the lip frequency (`-j s`); centres in cents from the equal-tempered
-Bb3, F4, Bb4 (a' = 442 Hz):
+Lip `-A 60 -g 1`, held by the lip frequency.  Smallest slope, and the span of
+pitch the lip frequency alone can reach (cents from equal temperament):
 
-| s | 4th centre | 4th range | 6th centre | 6th range | 8th centre | 8th range |
-|---|---|---|---|---|---|---|
-| −1 | +17.9 | 502-1553 Pa (9.8 dB) | −39.5 | 775-3060 Pa (11.9 dB) | −28.3 | 1111-3645 Pa (10.3 dB) |
-| 0 | +24.9 | 505-1540 Pa (9.7 dB) | −46.5 | 765-3061 Pa (12.0 dB) | −28.4 | 1109-3694 Pa (10.5 dB) |
-| 1.75 | +26.7 | 507-1545 Pa (9.7 dB) | −56.1 | 750-2994 Pa (12.0 dB) | −28.6 | 1095-4000+ Pa (11.3 dB) |
-| 3 | +29.0 | 511-1562 Pa (9.7 dB) | −56.2 | 744-2970 Pa (12.0 dB) | −28.5 | 1086-4000+ Pa (11.3 dB) |
+| s | 4th Bb3 | 6th F4 | 8th Bb4 | 10th D5 |
+|---|---|---|---|---|
+| −1 | 0.25, +159..−252 | 0.48, +129..−121 | 0.50, +107..−73 | 0.31, +90..−89 |
+| 0 | 0.26, +149..−255 | 0.50, +89..−121 | 0.51, +103..−81 | 0.29, +74..−89 |
+| 1.75 | **0.01** (centre +56), +203..−248 | 0.51, +115..−136 | 0.51, +98..−83 | 0.32, +92..−81 |
+| 3 | **0.02** (centre +39), +210..−247 | 0.47, +131..−129 | 0.52, +104..−86 | 0.34, +85..−72 |
 
-![holding the centre of f' with the lip frequency](../images/evaluation_center6.png)
+Ranges held: 4th 10 dB (489-1601 Pa for s = 0), 6th 12 dB (794-3183 Pa),
+8th 11 dB and 10th 8.3 dB (both up to 4000 Pa and more), nearly the same
+for all s.
 
-The absolute centre is set by the lip model, not by the instrument: the
-resonances are within ±20 cents of equal temperament (the 6th at 350-355 Hz),
-while the centre moves with the lip angle and opening (6th of s = 1.75 at
-1200 Pa: −50 cents from the resonance with `-A 60`, +44 to +90 cents with
-`-A 0`, +74 cents with `-A 75 -g 0.5`).  `-A 60` is mostly the shutter, an
-inward-striking valve, which sounds below the resonance; real lips sound
-slightly above.  Only differences between instruments with the same lip, and
-intervals between partials, are meaningful.
+![holding f' with the lip frequency](../images/evaluation_center6.png)
 
-A bulging mouthpipe raises the centre of the 4th and lowers that of the 6th
-(their interval changes by about 27 cents, which the slide cannot correct);
-the ranges hardly change.  The upper end is where the oscillation stops being
-periodic, not a jump to another partial.
+In this model most partials have no definite centre: the pitch follows the
+lip nearly in proportion (slope 0.3-0.9), and the lip alone bends the 4th by
+about 400 cents, the 6th by 250, the 8th by 185 and the 10th by 160.  The
+bending narrows toward the higher partials, but far less than on a real Bb
+horn, where the 8th hardly moves; the coupling of lip and air column (lip Q,
+mass) may be too weak (with `-Q 5` the slope of the 10th drops to 0.24).  A
+bulging mouthpipe (s = 1.75, 3) gives the 4th a flat part, where the pitch
+stays at +40 to +56 cents while the lip moves from 278 to 268 Hz; its cause is
+not yet known.
 
-Held by the rest opening `-g` (`-j g`) the centre of the 6th and 8th is kept
-within ±1 cent over nearly all of 200-4000 Pa (26 dB), with `g` growing about
-in proportion to the pressure (0.2 → 3.3 mm): the force closing the shutter
-grows with the pressure, and an opening growing with it keeps the mean state
-of the lip.  For the 4th the range with `-g` is narrower (5-9 dB).  `-j Q`
-needs unrealistic Q (3-57), `-j H` gives narrow ranges.  In this model the
-lip frequency selects the partial and its pitch, and the opening holds the
-pitch through the dynamics.
+Held by the rest opening `-g` (`-j g`; with `-A 60` only, as at `-A 0` the
+shutter has no spring and `-g` does nothing) the 6th and 8th stay within ±1
+cent over nearly all of 200-4000 Pa (26 dB), with `g` growing about in
+proportion to the pressure (0.2 → 3.3 mm).  For the 4th the range is 5-9 dB.
+`-j Q` needs unrealistic Q (3-57), `-j H` gives narrow ranges.
 
-![holding the centre of f' with -g](../images/evaluation_center6_g.png)
+![holding f' with -g](../images/evaluation_center6_g.png)
 
 ### 3.1 How the lip parameters act (2nd to 12th resonance)
 
