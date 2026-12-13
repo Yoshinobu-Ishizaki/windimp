@@ -137,6 +137,27 @@ proportion to the pressure (0.2 → 3.3 mm).  For the 4th the range is 5-9 dB.
 
 ![holding f' with -g](../images/evaluation_center6_g.png)
 
+### 3.0.2 The same trends with another lip?
+
+The playable ranges of 3.0 were recalculated once with two other lips
+(`LIP="-A 45 -g 0.5"` or `"-A 60 -g 1 -Q 5"` for `playable.py`, the lip
+frequencies from `lipstab` with that lip in `lip_ref_<lip>.csv`).  Ranges in
+dB for s = −1 / 0 / 1.75 / 3:
+
+| | `-A 60 -g 1` | `-A 45 -g 0.5` | `-A 60 -g 1 -Q 5` |
+|---|---|---|---|
+| 4th | 16.3 / 16.1 / 17.1 / 18.2 | 3.7 / 3.1 / 4.8 / 5.4 | 7.0 / 7.1 / 7.4 / 7.6 |
+| 5th | 11.2 / 12.1 / 13.4 / 14.0 | 2.6 / 2.5 / 3.1 / 4.2 | 8.0 / 8.9 / 10.1 / 9.7 |
+| 6th | 10.3 / 9.9 / 9.3 / 8.9 | 2.3 / 3.6 / 5.0 / − | 10.1 / 7.9 / 7.3 / 7.0 |
+| 7th | 9.2 / 8.7 / 8.8 / 8.6 | 3.6 / 3.5 / 3.0 / 2.7 | 8.8 / 6.9 / 7.3 / 7.0 |
+| 8th | 7.6 / 7.5 / 7.4 / 7.4 | 2.6 / 2.6 / 2.4 / 2.4 | 5.9 / 5.8 / 5.9 / 5.9 |
+| 10th | 5.7 / 5.6 / 5.4 / 5.1 | 2.0 / 2.0 / 1.8 / 1.7 | 4.1 / 4.1 / 4.0 / 3.7 |
+| 11th | 5.9 / 5.9 / 5.4 / 5.1 | 2.3 / 2.2 / 2.0 / 1.9 | 4.4 / 4.4 / 4.0 / 3.8 |
+
+The absolute ranges depend strongly on the lip (4th: 3-18 dB).  That a
+bulging mouthpipe widens the 4th and 5th and narrows the 7th and above holds
+for all three lips; for the 6th the direction depends on the lip.
+
 ### 3.1 How the lip parameters act (2nd to 12th resonance)
 
 From a base setting per partial (`-A 60 -g 1`, the other lip options at the
@@ -160,12 +181,23 @@ cup diameter `-C`.  Only one parameter is varied at a time.
 The `lipstab` threshold (fast, no noise, orders even small differences) and the
 `blow -M` gain (large differences) per resonance, then a `blow -R` crescendo
 for the notes of interest.  The lip range of `blow -M`, the level range and the
-pitch range of `blow -R` are noisy as calculated now.
+pitch range of `blow -R` are noisy as calculated now.  The playable range
+(3.0) is promising: its trend with s holds for the 4th, 5th and the 7th and
+above with other lips (3.0.2), though its absolute value depends on the lip.
+The pitch centre is not used: it is not definite in this model.
 
 ## 5. Caveats
 
-- One lip setting only; the sound is the pressure in the mouthpiece, not the
-  radiated sound.
+- The lip model is kept simple on purpose (two springs set by one angle
+  `-A`; frequencies, Q and mass of the two directions are not independent).
+  A richer model would add parameters with no measurements to fix them, and
+  players differ anyway.  So: absolute values (pitch centre, lip frequency,
+  threshold, ranges in dB) are not used to judge an instrument, only
+  differences between instruments and between partials; all instruments use
+  the same lip; a conclusion is checked once with another lip (3.0.2) and
+  marked as lip-dependent when it changes; the pitch centre ("tsubo") is not
+  a measure, the centre is the equal-tempered note.
+- The sound is the pressure in the mouthpiece, not the radiated sound.
 - The next step is to compare with instruments whose playing qualities are known.
 
 ## 6. Reproduce

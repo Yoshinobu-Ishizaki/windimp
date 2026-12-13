@@ -15,6 +15,9 @@ harmonic of Bb (a' = 442 Hz; the 6th is f', 350.81 Hz).  Writes
 out/playable.csv and out/playable.png (ranges and the pitch of the chosen
 partial against pressure).
 
+LIP (environment) sets other lip options (default "-A 60 -g 1"); then
+out/lip_ref<TAG>.csv must be made with lipstab and those options.
+
 usage: python3 playable.py [N_FOR_PITCH_PLOT]   (default 6)
        run evaluate.sh first; needs numpy and matplotlib; BIN as in evaluate.sh
 """
@@ -36,6 +39,8 @@ BIN = os.path.abspath(BIN) + "/" if BIN else ""
 A4 = 442.0
 BB1 = A4 * 2 ** (-35 / 12)  # Bb1, the fundamental of the Bb horn
 NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
+LIP = os.environ.get("LIP", "-A 60 -g 1").split()
+TAG = "" if LIP == ["-A", "60", "-g", "1"] else "_" + "".join(LIP).replace("-", "")
 RAMP_T = 64.0  # whole -R sweep; the rise takes half
 P_TOP = 4000.0
 
@@ -50,7 +55,7 @@ def note(n):
 
 def lip_ref():
     lips = {}
-    for line in open(os.path.join(OUT, "lip_ref.csv")):
+    for line in open(os.path.join(OUT, f"lip_ref{TAG}.csv")):
         if line.startswith("# ") and line[2].isdigit():
             c = line[2:].split(",")
             lips[int(c[0])] = float(c[3])
@@ -59,7 +64,7 @@ def lip_ref():
 
 def pth_at(inst, n, flip):
     """lipstab threshold of partial n at the lip frequency flip"""
-    r = subprocess.run([f"{BIN}lipstab", "-A", "60", "-g", "1", "-s", f"{flip}", "-p", f"{flip}",
+    r = subprocess.run([f"{BIN}lipstab", *LIP, "-s", f"{flip}", "-p", f"{flip}",
                         "-r", "44100", "-P", "20000", os.path.join(OUT, inst + ".imp")],
                        capture_output=True, text=True, check=True)
     for line in r.stdout.splitlines()[1:]:
@@ -70,8 +75,8 @@ def pth_at(inst, n, flip):
 
 
 def crescendo(inst, n, flip):
-    wav = os.path.join(OUT, f"cresc_{inst}_{n}.wav")
-    subprocess.run([f"{BIN}blow", "-P", "100", "-R", f"{P_TOP}", "-S", "2", "-A", "60", "-g", "1",
+    wav = os.path.join(OUT, f"cresc{TAG}_{inst}_{n}.wav")
+    subprocess.run([f"{BIN}blow", "-P", "100", "-R", f"{P_TOP}", "-S", "2", *LIP,
                     "-s", f"{flip}", "-t", f"{RAMP_T}", "-o", wav, os.path.join(OUT, inst + ".csv")],
                    capture_output=True, check=True)
     rows, T = ss.windows(os.path.join(OUT, inst + ".imp"), wav, 100, P_TOP, 2 * P_TOP)
@@ -102,7 +107,7 @@ def main():
     jobs = [(i, n, lips[n]) for i in insts for n in range(3, 12)]
     with cf.ThreadPoolExecutor(os.cpu_count()) as ex:
         res = list(ex.map(lambda j: job(*j), jobs))
-    with open(os.path.join(OUT, "playable.csv"), "w", newline="") as fo:
+    with open(os.path.join(OUT, f"playable{TAG}.csv"), "w", newline="") as fo:
         w = csv.writer(fo)
         w.writerow(["instrument", "n", "note", "flip", "P_low", "P_high", "range_dB"])
         for inst, n, flip, lo, hi, up in res:
@@ -145,7 +150,7 @@ def plot(res, insts, pn):
     for a in ax:
         a.grid(alpha=0.3)
     plt.tight_layout()
-    fig.savefig(os.path.join(OUT, "playable.png"), dpi=90)
+    fig.savefig(os.path.join(OUT, f"playable{TAG}.png"), dpi=90)
 
 
 if __name__ == "__main__":
