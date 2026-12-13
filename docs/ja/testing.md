@@ -59,7 +59,7 @@ calcimp_dansa	calcimp dansa.men	dansa.imp
 
 ## 継続的インテグレーション
 
-GitHub Actions([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml))が、push と PR のたびに Linux、macOS(Apple Silicon)、Windows(MSYS2 UCRT64)でビルドし、`make check` を実行する。
+GitHub Actions([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml))が、PR のたび(と手動実行のとき)に Linux、macOS(Apple Silicon)、Windows(MSYS2 UCRT64)でビルドし、`make check` を実行する。
 
 ## テストされないもの
 

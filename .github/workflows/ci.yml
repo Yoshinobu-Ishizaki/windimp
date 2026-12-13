@@ -2,8 +2,9 @@
 # and Windows (MSYS2 / MinGW-w64), following the steps of README.md.
 name: CI
 
+# Runs once per pull request (it tests the merge result, so main is not
+# rebuilt after the merge); run it by hand with workflow_dispatch otherwise.
 on:
-  push:
   pull_request:
   workflow_dispatch:
 
