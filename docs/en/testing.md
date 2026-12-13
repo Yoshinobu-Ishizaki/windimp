@@ -71,11 +71,16 @@ message) or a regression.
 
 Several real bugs were found this way; see the [ChangeLog](../../src/ChangeLog).
 
+## Continuous integration
+
+GitHub Actions ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)) builds windimp and runs
+`make check` on Linux, macOS (Apple Silicon) and Windows (MSYS2 UCRT64) at
+every push and pull request.
+
 ## What is not tested
 
 * `resppeak` (needs an ARSIS `.resp` file).
 * The programs built only for development (see [tools](tools.md)).
-* Windows / MinGW builds: all testing was done with GCC on Linux.
 * Interactive error paths other than a few (`menlen /dev/null`).
 * Numeric results of FFT-based tools (`sfft`, `formant`, `impls2imp`) are
   compared with relaxed tolerances because FFTW may round differently on

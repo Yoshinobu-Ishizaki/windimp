@@ -57,11 +57,14 @@ calcimp_dansa	calcimp dansa.men	dansa.imp
 
 この方法で実際のバグが複数見つかった。[ChangeLog](../../src/ChangeLog) を参照すること。
 
+## 継続的インテグレーション
+
+GitHub Actions([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml))が、push と PR のたびに Linux、macOS(Apple Silicon)、Windows(MSYS2 UCRT64)でビルドし、`make check` を実行する。
+
 ## テストされないもの
 
 * `resppeak`(ARSIS の `.resp` ファイルが必要)
 * 開発用にだけビルドされるプログラム([ツール一覧](tools.md)を参照)
-* Windows と MinGW のビルド。テストはすべて Linux の GCC で行った。
 * 一部(`menlen /dev/null`)を除くエラー経路
 * FFT を使うツール(`sfft`、`formant`、`impls2imp`)の数値結果。FFTW が CPU によって丸めを変える可能性があるため、緩い許容誤差で比較している。
 

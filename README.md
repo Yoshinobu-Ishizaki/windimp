@@ -89,8 +89,8 @@ pacman -S mingw-w64-ucrt-x86_64-toolchain mingw-w64-ucrt-x86_64-autotools \
 then follow the Ubuntu steps above.  `make bin` copies the
 executables into `src/windimp_bin`, which can be moved anywhere.
 
-> The Windows build was **not** re-tested after the latest cleanup of the
-> build files; it was only built and tested with GCC on Linux.
+> GitHub Actions builds windimp and runs `make check` on Windows (MSYS2
+> UCRT64) at every push, as on Linux and macOS (`.github/workflows/ci.yml`).
 
 ### macOS
 
@@ -109,9 +109,8 @@ make check
 make install
 ```
 
-> windimp has **not** been built on macOS yet.  The predecessor kanutils 1.7
-> was built there (October 2025) with a linker workaround for cephes-lib;
-> cephes-lib is no longer used, so no platform-specific setting is needed.
+> GitHub Actions builds windimp and runs `make check` on macOS (Apple
+> Silicon, `macos-latest`) at every push; no platform-specific setting is needed.
 > On Apple Silicon `long double` has the precision of `double`, so the Struve
 > function $H_1$ is accurate to about $10^{-9}$ instead of $10^{-11}$ (see
 > `src/specfun.c`); `make check` allows for that.
