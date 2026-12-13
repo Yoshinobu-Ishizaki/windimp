@@ -2,6 +2,8 @@
 
 	Done at the request of Yoshinobu Ishizaki.
 
+	* imp2impls.c: the part before t = 0 that the periodic inverse FFT
+	  puts at the end (last 8 samples) is added to h(0) and zeroed.
 	* blow.c: -R P2 sweeps the mouth pressure from -P to P2 and back.
 	* docs/*/evaluation.md, sample/model202611: evaluation of how easily
 	  notes speak (lipstab, blow -M, blow -R) with mouthpipe variants of

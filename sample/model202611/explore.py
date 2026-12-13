@@ -120,6 +120,8 @@ def _(mo, os, part, path, pick, plt, ss):
     _ax[0].set_ylabel("口腔内圧 P [Pa]")
     _ax[1].plot(_t, [r[2] if r[2] else None for r in _rows], ".")
     _ax[1].axhline(part.value, color="gray", lw=0.5)
+    _ax[1].set_ylim(part.value - 1.5, part.value + 1.5)  # the target and its neighbours
+    _ax[1].set_yticks([part.value - 1, part.value, part.value + 1])
     _ax[1].set_ylabel("共鳴の番号 n")
     _ax[2].plot(_t, [20 * __import__("math").log10(max(r[4], 2e-5) / 2e-5) for r in _rows])
     _ax[2].set_ylabel("音圧 [dB]")
@@ -130,6 +132,50 @@ def _(mo, os, part, path, pick, plt, ss):
     mo.vstack([mo.md(f"## クレッシェンド → デクレッシェンド: {pick.value}、第{part.value}倍音の唇\n"
                      "100 → 4000 → 100 Pa を 8 秒で。マウスピース内の音圧(ベルからの放射音ではない)。"),
                mo.audio(_wav), _fig])
+    return
+
+
+@app.cell
+def _(mo, names, os, part, path, plt, ss):
+    # hysteresis loop of the chosen partial: pitch against mouth pressure,
+    # rising (solid) until the sound leaves the partial, falling (dashed)
+    # until it stops, for every mouthpipe shape
+    import math as _m
+    _fig, _ax = plt.subplots(1, 2, figsize=(12, 5))
+    for _k, _nm in enumerate(names):
+        _wav = path(f"tri_{_nm}_{part.value}.wav")
+        if not os.path.exists(_wav):
+            continue
+        _rows, _T = ss.windows(path(f"{_nm}.imp"), _wav, 100, 4000, 8000)
+        _st = [r[2] for r in _rows]
+        _ok = [i + 2 < len(_st) and _st[i] == _st[i + 1] == _st[i + 2] == part.value or
+               (i >= 2 and _st[i] == _st[i - 1] == _st[i - 2] == part.value)
+               for i in range(len(_st))]
+        _up, _dn, _left = [], [], False
+        for _i, _r in enumerate(_rows):
+            if _r[0] < _T / 2:
+                if _ok[_i] and not _left:
+                    _up.append(_r)
+                elif _up and _st[_i] != part.value:
+                    _left = True
+            elif _ok[_i]:
+                _dn.append(_r)
+        _lab = _nm.replace("model202611_Bb_", "")
+        _c = f"C{_k}"
+        _res = ss.resonances(path(f"{_nm}.imp"))[part.value - 1]
+        _ax[0].plot([r[1] for r in _up], [r[3] for r in _up], "-", color=_c, label=f"{_lab} 上げ")
+        _ax[0].plot([r[1] for r in _dn], [r[3] for r in _dn], "--", color=_c, label=f"{_lab} 下げ")
+        _ax[1].plot([r[1] for r in _up], [_res * 2 ** (r[3] / 1200) for r in _up], "-", color=_c, label=_lab)
+        _ax[1].plot([r[1] for r in _dn], [_res * 2 ** (r[3] / 1200) for r in _dn], "--", color=_c)
+    _ax[0].set_ylabel(f"第{part.value}共鳴からのずれ [cent]")
+    _ax[1].set_ylabel("音の周波数 [Hz]")
+    for _a in _ax:
+        _a.set_xlabel("口腔内圧 P [Pa]")
+        _a.grid(alpha=0.3)
+    _ax[0].legend(fontsize=7, ncol=2)
+    plt.tight_layout()
+    mo.vstack([mo.md(f"## 第{part.value}倍音のヒステリシスループ(実線: 圧を上げる、破線: 下げる)\n"
+                     "上げるときは別の倍音に移る直前まで、下げるときは鳴らなくなるまで。唇の周波数は一定で、どの楽器でも同じ(`out/lip_ref.csv`)。"), _fig])
     return
 
 

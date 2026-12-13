@@ -32,19 +32,25 @@ has the same content with more discussion.
 
 ## 3. Results
 
-| s | Pth 4th / 6th / 8th / 10th [Pa] | gain at 2000 Pa, 4th / 6th / 8th / 10th | P_up_leave − P_on 5th / 7th / 9th [Pa] | hyst 5th / 7th / 9th [Pa] |
+| s | Pth 4th / 6th / 8th / 10th [Pa] | gain at 2000 Pa, 4th / 6th / 8th / 10th | P_up_leave − P_on 5th / 6th / 7th / 9th [Pa] | hyst 5th / 6th / 7th / 9th [Pa] |
 |---|---|---|---|---|
-| −1 | 451 / 803 / 1138 / 1566 | 1.24 / 0.85 / 0.71 / 0.37 | 974 / 1286 / 956 | 448 / 644 / 644 |
-| 0 | 447 / 792 / 1136 / 1562 | 1.16 / 0.83 / 0.68 / 0.36 | 1286 / 1170 / 995 | 429 / 585 / 644 |
-| 1.75 | 443 / 777 / 1122 / 1546 | 1.25 / 0.90 / 0.73 / 0.42 | 1950 / 1268 / 877 | 410 / 546 / 604 |
-| 3 | 442 / 770 / 1111 / 1529 | 1.27 / 0.94 / 0.75 / 0.45 | 2574 / 1229 / 1054 | 468 / 605 / 604 |
+| −1 | 451 / 803 / 1138 / 1566 | 1.20 / 0.79 / 0.66 / 0.34 | 1345 / 1560 / 1424 / 995 | 565 / 604 / 644 / 644 |
+| 0 | 447 / 792 / 1136 / 1562 | 1.20 / 0.81 / 0.67 / 0.34 | 1541 / 1424 / 1267 / 976 | 507 / 566 / 624 / 644 |
+| 1.75 | 443 / 777 / 1122 / 1546 | 1.21 / 0.83 / 0.68 / 0.38 | 2087 / 1130 / 1208 / 936 | 429 / 507 / 585 / 604 |
+| 3 | 442 / 770 / 1111 / 1529 | 1.22 / 0.84 / 0.69 / 0.39 | 2418 / 1053 / 1189 / 897 | 448 / 507 / 546 / 585 |
+
+![hysteresis loop of the 6th resonance](../images/evaluation_loop6.png)
+
+The lip of each `blow -R` sweep is the same for all instruments (the lowest
+`lipstab` threshold of the original s = 1.75, `out/lip_ref.csv`).
 
 - Higher resonances need more pressure and have a narrower pitch range.
   In a crescendo each note moves up at about 1.5-2.5 times its onset pressure;
   in a decrescendo it holds down to 35-60 % of it.
-- A bulging mouthpipe raises the gain above the 6th resonance (10th: +25 %),
-  lowers the thresholds there by 2-3 %, and widens the pressure range of the 5th
-  resonance from 974 to 2574 Pa.  The hysteresis hardly changes.
+- A bulging mouthpipe raises the gain above the 6th resonance (10th: +15 %),
+  lowers the thresholds and onsets there by 2-7 %, widens the pressure range
+  of the 5th resonance (1345 to 2418 Pa) but narrows those of the 6th to 9th
+  (6th: 1560 to 1053 Pa), and makes the hysteresis loops smaller.
 
 ## 4. Which measures look useful
 
@@ -57,9 +63,6 @@ pitch range of `blow -R` are noisy as calculated now.
 
 - One lip setting only; the sound is the pressure in the mouthpiece, not the
   radiated sound.
-- The impulse response of `imp2impls` carries the wrapped negative-time part
-  of the inverse FFT in its last ~100 samples, which echoes a sharp transient
-  every 0.4 s; `evaluate.sh` uses `blow -N 17500` until `imp2impls` is fixed.
 - The next step is to compare with instruments whose playing qualities are known.
 
 ## 6. Reproduce
