@@ -84,8 +84,7 @@ pacman -S mingw-w64-ucrt-x86_64-toolchain mingw-w64-ucrt-x86_64-autotools \
 そのあとは上の Ubuntu の手順に従う。
 最後に `make bin` を実行すると、実行ファイルが `src/windimp_bin` にコピーされる。これを適当な場所に移動して使う。
 
-> ビルド関連ファイルの最近の整理のあと、Windows でのビルドは**再確認していない**。
-> ビルドとテストは Linux の GCC でのみ行った。
+> GitHub Actions で push ごとに、Linux・macOS と同じく Windows(MSYS2 UCRT64)でもビルドと `make check` を行っている(`.github/workflows/ci.yml`)。
 
 ### macOS
 
@@ -103,9 +102,7 @@ make check
 make install
 ```
 
-> windimp は macOS でまだビルドしていない。
-> 前身の kanutils 1.7 は 2025 年 10 月に macOS でビルドできたが、そのときは cephes-lib のためにリンカの回避策が必要だった。
-> 今は cephes-lib を使わないので、プラットフォーム固有の設定はいらない。
+> GitHub Actions で push ごとに、macOS(Apple Silicon、`macos-latest`)でもビルドと `make check` を行っている。プラットフォーム固有の設定はいらない。
 > Apple Silicon では `long double` が `double` と同じ精度なので、ストルーブ関数 $H_1$ の精度は $10^{-11}$ ではなく $10^{-9}$ 程度になる(`src/specfun.c` を参照)。`make check` はこれを見込んでいる。
 
 ### Docker
