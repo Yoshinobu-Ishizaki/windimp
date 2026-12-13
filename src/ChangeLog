@@ -1,4 +1,4 @@
-2026-12-14 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
+2026-12-13 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
 
 	windimp 1.7.1, done at the request of Yoshinobu Ishizaki: faster
 	blow.
@@ -11,7 +11,7 @@
 	  16-bit sound is identical; 1.5 s at 44100 Hz with a 0.4 s response
 	  takes 0.06 s instead of 1.36 s.
 
-2026-12-14 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
+2026-12-13 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
 
 	windimp 1.7.0, done at the request of Yoshinobu Ishizaki: evaluate how
 	easily each resonance sounds.
@@ -29,7 +29,7 @@
 	* docs/*/tools.md: lipstab, blow -M.
 	* tests: lipstab_samplehorn, blow_map.
 
-2026-12-14 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
+2026-12-13 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
 
 	windimp 1.6.0, done at the request of Yoshinobu Ishizaki: choose the
 	lip parameters for the frequency to be sounded.
