@@ -4,7 +4,7 @@ For each instrument of evaluate.sh (out/), partial N (default 6, f'):
 
 1. Middle state.  At a mouth pressure P the lip frequency is swept slowly
    (blow -s/-p over 30 s; the sound runs on continuously) and the lip of the
-   largest level on partial N is taken.  P is chosen so that this largest
+   largest level on partial N (smoothed over 1 s) is taken.  P is chosen so that this largest
    level in the mouthpiece is LEVEL dB (default 150 dB re 20 uPa).  The
    frequency sounded there is the pitch centre, given in cents against the
    equal-tempered note (a' = 442 Hz).
@@ -17,7 +17,8 @@ For each instrument of evaluate.sh (out/), partial N (default 6, f'):
 Lip: -A 60 -g 1, other lip options at the defaults of blow.  Writes
 out/pitch_center_n<N>.csv and .png; the -L logs are out/pc_*.csv.
 
-usage: python3 pitch_center.py [N [LEVEL]]
+usage: python3 pitch_center.py [N [PAR [LEVEL]]]   PAR: s (lip frequency, default), g, Q, H
+       (the middle state is always found with the lip frequency)
        run evaluate.sh first; needs numpy and matplotlib; BIN as in evaluate.sh
 """
 import concurrent.futures as cf
@@ -40,7 +41,10 @@ LIP = ["-A", "60", "-g", "1"]
 TOL = 5.0      # cents
 OUT_MAX = 0.3  # s: longer outside TOL ends the range
 SETTLE = 3.0   # s at the middle pressure before the ramp
-RAMP = 40.0    # s from the middle pressure to the end of the ramp
+SMOOTH = 51    # log rows (20 ms each) to smooth the level of a lip sweep
+RAMP = 40.0
+NP = 6         # the partial (set in main)
+PAR = "s"      # the parameter that holds the pitch (blow -j)    # s from the middle pressure to the end of the ramp
 
 
 def note_freq(n):
@@ -48,8 +52,8 @@ def note_freq(n):
 
 
 def run(args, tag):
-    log = os.path.join(OUT, f"pc_{tag}.csv")
-    subprocess.run([f"{BIN}blow", *LIP, *args, "-l", log, "-o", os.path.join(OUT, f"pc_{tag}.wav")],
+    log = os.path.join(OUT, f"pc_n{NP}_{tag}.csv")
+    subprocess.run([f"{BIN}blow", *LIP, *args, "-l", log, "-o", os.path.join(OUT, f"pc_n{NP}_{tag}.wav")],
                    capture_output=True, check=True)
     with open(log) as f:
         return [{k: float(v) for k, v in r.items()} for r in csv.DictReader(f)]
@@ -60,10 +64,14 @@ def lip_sweep(ires, inst, fnote, flip0, P):
     rows = run(["-P", f"{P:.1f}", "-s", f"{1.1 * flip0:.3f}", "-p", f"{0.8 * flip0:.3f}",
                 "-L", f"{-fnote:.4f}", "-t", "30", ires], f"sweep_{inst}_{P:.0f}")
     on = [r for r in rows if r["f"] > 0 and abs(1200 * math.log2(r["f"] / fnote)) < 150 and r["t"] > 0.5]
-    if not on:
+    if len(on) < SMOOTH:
         return None
-    b = max(on, key=lambda r: r["prms"])
-    return 20 * math.log10(b["prms"] / 2e-5), b["flip"], b["f"]
+    # the level is a flat plateau with ripple: smooth it before taking the top
+    sm = np.convolve([r["prms"] for r in on], np.ones(SMOOTH) / SMOOTH, mode="valid")
+    k = int(np.argmax(sm)) + SMOOTH // 2
+    b = on[k]
+    f = float(np.median([r["f"] for r in on[k - SMOOTH // 4:k + SMOOTH // 4 + 1]]))
+    return 20 * math.log10(sm.max() / 2e-5), b["flip"], f
 
 
 def middle(ires, inst, fnote, flip0, level):
@@ -95,8 +103,8 @@ def hold(ires, inst, mid, P_end):
     sched = os.path.join(OUT, f"pc_sched_{inst}_{P_end:.0f}.csv")
     with open(sched, "w") as f:
         f.write(f"0,{P0:.1f}\n{SETTLE},{P0:.1f}\n{SETTLE + RAMP},{P_end:.1f}\n")
-    rows = run(["-K", sched, "-P", f"{P0:.1f}", "-s", f"{flip:.3f}", "-L", f"{fc:.4f}",
-                "-t", f"{SETTLE + RAMP + 0.5}", ires], f"hold_{inst}_{P_end:.0f}")
+    rows = run(["-K", sched, "-P", f"{P0:.1f}", "-s", f"{flip:.3f}", "-L", f"{fc:.4f}", "-j", PAR,
+                "-t", f"{SETTLE + RAMP + 0.5}", ires], f"hold_{PAR}_{inst}_{P_end:.0f}")
     reach, bad = P0, 0
     for r in rows:
         if r["t"] < SETTLE:
@@ -112,8 +120,10 @@ def hold(ires, inst, mid, P_end):
 
 
 def main():
-    n = int(sys.argv[1]) if len(sys.argv) > 1 else 6
-    level = float(sys.argv[2]) if len(sys.argv) > 2 else 150.0
+    global NP, PAR
+    n = NP = int(sys.argv[1]) if len(sys.argv) > 1 else 6
+    PAR = sys.argv[2] if len(sys.argv) > 2 else "s"
+    level = float(sys.argv[3]) if len(sys.argv) > 3 else 150.0
     fnote = note_freq(n)
     flip0 = None
     for line in open(os.path.join(OUT, "lip_ref.csv")):
@@ -127,17 +137,17 @@ def main():
         return i, m, hold(ires[i], i, m, 4000.0), hold(ires[i], i, m, 200.0)
     with cf.ThreadPoolExecutor(len(insts)) as ex:
         res = list(ex.map(one, insts))
-    stem = os.path.join(OUT, f"pitch_center_n{n}")
+    stem = os.path.join(OUT, f"pitch_center_n{n}" + ("" if PAR == "s" else f"_{PAR}"))
     with open(stem + ".csv", "w", newline="") as fo:
         w = csv.writer(fo)
         w.writerow(["instrument", "P_mid", "flip_mid", "f_center", "cents_vs_ET", "level_dB",
-                    "P_low", "P_high", "range_dB", "flip_at_low", "flip_at_high"])
+                    "P_low", "P_high", "range_dB", f"{PAR}_at_low", f"{PAR}_at_high"])
         for i, (P0, fl, fc, lv), (hi, rup), (lo, rdn) in res:
-            fl_hi = [r["flip"] for r in rup if r["t"] >= SETTLE and r["P"] <= hi][-1]
-            fl_lo = [r["flip"] for r in rdn if r["t"] >= SETTLE and r["P"] >= lo][-1]
+            fl_hi = [r["par"] for r in rup if r["t"] >= SETTLE and r["P"] <= hi][-1]
+            fl_lo = [r["par"] for r in rdn if r["t"] >= SETTLE and r["P"] >= lo][-1]
             w.writerow([i, f"{P0:.0f}", f"{fl:.2f}", f"{fc:.3f}", f"{1200 * math.log2(fc / fnote):.1f}",
                         f"{lv:.1f}", f"{lo:.0f}", f"{hi:.0f}", f"{20 * math.log10(hi / lo):.2f}",
-                        f"{fl_lo:.1f}", f"{fl_hi:.1f}"])
+                        f"{fl_lo:.3g}", f"{fl_hi:.3g}"])
     plot(res, n, fnote, level, stem)
 
 
@@ -152,17 +162,19 @@ def plot(res, n, fnote, level, stem):
         for k, rows in enumerate((rup, rdn)):
             r = [x for x in rows if x["t"] >= SETTLE and x["f"] > 0]
             P = np.array([x["P"] for x in r])
-            ax[0].plot(P, [x["flip"] for x in r], color=f"C{j}", lw=1, label=lab if k == 0 else None)
+            ax[0].plot(P, [x["par"] for x in r], color=f"C{j}", lw=1, label=lab if k == 0 else None)
             ax[1].plot(P, [1200 * math.log2(x["f"] / fc) for x in r], color=f"C{j}", lw=0.8)
             ax[2].plot(P, [20 * math.log10(x["prms"] / 2e-5) for x in r], color=f"C{j}", lw=1)
-        ax[0].plot([P0], [fl], "*", color=f"C{j}", ms=12)
+        if PAR == "s":
+            ax[0].plot([P0], [fl], "*", color=f"C{j}", ms=12)
         for a in ax[:2]:
             a.axvline(lo, color=f"C{j}", ls=":", lw=0.8)
             a.axvline(hi, color=f"C{j}", ls=":", lw=0.8)
     ax[1].set_ylim(-30, 30)
     ax[1].axhspan(-TOL, TOL, color="0.9")
     ax[2].axhline(level, color="0.5", lw=0.8)
-    ax[0].set_ylabel("lip frequency [Hz]  (*: middle state)")
+    ax[0].set_ylabel("lip frequency [Hz]  (*: middle state)" if PAR == "s"
+                     else {"g": "-g rest opening [mm]", "Q": "-Q", "H": "-H [mm]"}[PAR])
     ax[1].set_ylabel("cents from the centre")
     ax[2].set_ylabel("level in the mouthpiece [dB]")
     for a in ax:
@@ -170,8 +182,8 @@ def plot(res, n, fnote, level, stem):
         a.set_xlabel("mouth pressure [Pa]")
         a.grid(alpha=0.3, which="both")
     ax[0].legend(fontsize=8)
-    fig.suptitle(f"partial {n}: centre = largest level in a lip sweep at {level:g} dB; held by the lip "
-                 f"alone (blow -L) while the pressure moves; cents vs {fnote:.2f} Hz (a' = {A4:g})")
+    fig.suptitle(f"partial {n}: centre = largest level in a lip sweep at {level:g} dB; held by -{PAR} "
+                 f"alone (blow -L -j {PAR}) while the pressure moves; cents vs {fnote:.2f} Hz (a' = {A4:g})")
     plt.tight_layout()
     fig.savefig(stem + ".png", dpi=90)
 

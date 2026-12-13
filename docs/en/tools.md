@@ -216,8 +216,10 @@ holds the sounding frequency at `f`, as a player listening: every 20 ms the
 pitch of the last 40 ms is measured and the lip frequency (starting at `-s`)
 is corrected toward it, by at most 2 % at a time; nothing is corrected when
 the sound is silent or more than 150 cents away (another partial).  A
-negative `-L` only measures.  `-l log` writes `t,P,flip,f,cents,prms` for
-every measurement.
+negative `-L` only measures.  `-j g|Q|H` corrects that parameter instead of
+the lip frequency (`-j s`, the default).  `-l log` writes
+`t,P,flip,f,cents,prms,par` for every measurement (`par`: the value of the
+`-j` parameter).
 
 ```sh
 printf '0,1150\n3,1150\n43,4000\n' > ramp.csv

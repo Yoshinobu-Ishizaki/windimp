@@ -52,6 +52,7 @@ double *sched_t = NULL, *sched_P = NULL;
 /* -L: hold the sounding frequency by adjusting the lip frequency */
 double lock_freq = 0.0;
 char lock_log[256] = "";
+char lock_par = 's'; /* -j: the parameter -L corrects */
 double window_f0( const double* x, unsigned long start, unsigned long n,
 		  double target, double* rms );
 double Pramp = 0.0; /* -R: mouth pressure at the middle of a triangular sweep */
@@ -107,7 +108,8 @@ static char* message[] = {
     "L : 音の高さを L(Hz)に保つ。20 ms ごとに直近 40 ms の音の高さを測り、唇の共振周波数",
     "    (-s が初期値)を直す(1 回に 2 % まで)。測った音の高さが L から 150 セント以上",
     "    離れている(別の倍音)か鳴っていないときは直さない。負の値なら直さずに -l の記録だけ書く",
-    "l : -L の記録を書くファイル(各行 t,P,flip,f,cents,prms)",
+    "j : -L で直すパラメータ: s(唇の共振周波数、既定)、g、Q、H",
+    "l : -L の記録を書くファイル(各行 t,P,flip,f,cents,prms,par。par は -j のパラメータの値)",
     "R : 口腔内圧を -P から R(Pa)まで直線的に上げ、また -P まで下げる(-t の前半と",
     "    後半)。クレッシェンドとデクレッシェンドの計算に使う(-a は無視される)",
     "M : 吹奏マップ。カンマ区切りの口腔内圧(Pa)ごとに、唇共振周波数を -s から -p まで",
@@ -168,7 +170,7 @@ void parse_opt(int argc,char* argv[])
     int c;
 
     while( ( c = getopt(argc,argv,
-			"hvo:S:P:H:D:W:C:n:Q:x:y:Y:t:s:p:a:A:N:g:F:T:M:c:R:K:L:l:")) != EOF ){
+			"hvo:S:P:H:D:W:C:n:Q:x:y:Y:t:s:p:a:A:N:g:F:T:M:c:R:K:L:l:j:")) != EOF ){
 	switch(c){
 	case 'h':
 	    usage(message);
@@ -257,6 +259,13 @@ void parse_opt(int argc,char* argv[])
 	    break;
 	case 'L':
 	    lock_freq = atof(optarg);
+	    break;
+	case 'j':
+	    lock_par = optarg[0];
+	    if( strchr("sgQH",lock_par) == NULL ){
+		fprintf(stderr,"-j takes s, g, Q or H\n");
+		exit(255);
+	    }
 	    break;
 	case 'l':
 	    strncpy(lock_log,optarg,sizeof(lock_log)-1);
@@ -480,7 +489,7 @@ double* calc_blow(double *ires ,unsigned long nires)
 		fprintf(stderr,"cant open %s\n",lock_log);
 		exit(255);
 	    }
-	    fprintf(lockfp,"t,P,flip,f,cents,prms\n");
+	    fprintf(lockfp,"t,P,flip,f,cents,prms,par\n");
 	}
     }
 
@@ -516,16 +525,40 @@ double* calc_blow(double *ires ,unsigned long nires)
 	    double lf = fabs(lock_freq), rms, f0 = window_f0(pl, i - lock_win, i, lf, &rms);
 	    double c = ( f0 > 0 ) ? 1200*log2(f0/lf) : 0.0;
 	    if( lock_freq > 0 && f0 > 0 && fabs(c) < 150 ){
-		double k = lf/f0;
-		if( k > 1.02 ) k = 1.02;
-		if( k < 0.98 ) k = 0.98;
-		f *= k;
+		/* a step against the error, from the rough sensitivity of the
+		   pitch to each parameter, limited per correction */
+		double d;
+		switch( lock_par ){
+		case 'g': /* a wider rest opening lowers the pitch (~ -250 cents/mm) */
+		    d = c/300.0; if( d > 0.02 ) d = 0.02; if( d < -0.02 ) d = -0.02;
+		    y0Lip += d*0.001;
+		    if( y0Lip < 0 ) y0Lip = 0;
+		    break;
+		case 'Q': /* a higher Q lowers the pitch (~ -30 cents per unit) */
+		    d = c/40.0; if( d > 0.2 ) d = 0.2; if( d < -0.2 ) d = -0.2;
+		    QLip += d;
+		    if( QLip < 0.5 ) QLip = 0.5;
+		    break;
+		case 'H': /* a taller lip raises the pitch (~ +25 cents/mm) */
+		    d = -c/30.0; if( d > 0.05 ) d = 0.05; if( d < -0.05 ) d = -0.05;
+		    HLip += d*0.001;
+		    if( HLip < 0.0002 ) HLip = 0.0002;
+		    break;
+		default: { /* the lip frequency */
+		    double k = lf/f0;
+		    if( k > 1.02 ) k = 1.02;
+		    if( k < 0.98 ) k = 0.98;
+		    f *= k;
+		}
+		}
 		mL = nLip*QLip/PI2/f;
 		kL = nLip*QLip*PI2*f;
 	    }
 	    if( lockfp )
-		fprintf(lockfp,"%.3f,%.1f,%.3f,%.3f,%.2f,%.2f\n",now,P,f,f0,
-			f0 > 0 ? c : 0.0,rms);
+		fprintf(lockfp,"%.3f,%.1f,%.3f,%.3f,%.2f,%.2f,%.4f\n",now,P,f,f0,
+			f0 > 0 ? c : 0.0,rms,
+			lock_par == 'g' ? y0Lip*1000 : lock_par == 'Q' ? QLip
+			: lock_par == 'H' ? HLip*1000 : f);
 	}
 	if( fs != fp && lock_freq <= 0 ){ /* also with -L negative */
 	    f = fs + (fp-fs)*now/ts;

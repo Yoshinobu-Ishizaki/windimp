@@ -80,6 +80,49 @@ the 6th up.  The pitch of f' (cents from the equal-tempered F4 = 350.82 Hz,
 a' = 442 Hz) rises from about −50 cents at the onset to +125 cents at 2500 Pa
 with the lip fixed.
 
+### 3.0.1 Pitch centre and the range that keeps it
+
+As the tuning slide can correct the pitch, the reference is the instrument's
+own centre rather than the equal-tempered note.
+
+1. Middle state: at a fixed pressure the lip frequency is swept slowly over
+   30 s (the sound runs on), and the lip of the largest level on the partial
+   is taken (smoothed over 1 s; the top is a flat plateau).  The pressure
+   where that level is 150 dB in the mouthpiece is the middle pressure; the
+   frequency sounded there is the pitch centre.
+2. Range: from the middle state the pressure is moved in 40 s up to 4000 Pa
+   and down to 200 Pa while `blow -L` corrects one parameter only to hold the
+   centre.  The range ends where the pitch leaves ±5 cents for more than
+   0.3 s.  `pitch_center.py N [s|g|Q|H]`, about a minute per partial.
+
+Held by the lip frequency (`-j s`); centres in cents from the equal-tempered
+Bb3, F4, Bb4 (a' = 442 Hz):
+
+| s | 4th centre | 4th range | 6th centre | 6th range | 8th centre | 8th range |
+|---|---|---|---|---|---|---|
+| −1 | +17.9 | 502-1553 Pa (9.8 dB) | −39.5 | 775-3060 Pa (11.9 dB) | −28.3 | 1111-3645 Pa (10.3 dB) |
+| 0 | +24.9 | 505-1540 Pa (9.7 dB) | −46.5 | 765-3061 Pa (12.0 dB) | −28.4 | 1109-3694 Pa (10.5 dB) |
+| 1.75 | +26.7 | 507-1545 Pa (9.7 dB) | −56.1 | 750-2994 Pa (12.0 dB) | −28.6 | 1095-4000+ Pa (11.3 dB) |
+| 3 | +29.0 | 511-1562 Pa (9.7 dB) | −56.2 | 744-2970 Pa (12.0 dB) | −28.5 | 1086-4000+ Pa (11.3 dB) |
+
+![holding the centre of f' with the lip frequency](../images/evaluation_center6.png)
+
+A bulging mouthpipe raises the centre of the 4th and lowers that of the 6th
+(their interval changes by about 27 cents, which the slide cannot correct);
+the ranges hardly change.  The upper end is where the oscillation stops being
+periodic, not a jump to another partial.
+
+Held by the rest opening `-g` (`-j g`) the centre of the 6th and 8th is kept
+within ±1 cent over nearly all of 200-4000 Pa (26 dB), with `g` growing about
+in proportion to the pressure (0.2 → 3.3 mm): the force closing the shutter
+grows with the pressure, and an opening growing with it keeps the mean state
+of the lip.  For the 4th the range with `-g` is narrower (5-9 dB).  `-j Q`
+needs unrealistic Q (3-57), `-j H` gives narrow ranges.  In this model the
+lip frequency selects the partial and its pitch, and the opening holds the
+pitch through the dynamics.
+
+![holding the centre of f' with -g](../images/evaluation_center6_g.png)
+
 ### 3.1 How the lip parameters act (2nd to 12th resonance)
 
 From a base setting per partial (`-A 60 -g 1`, the other lip options at the
