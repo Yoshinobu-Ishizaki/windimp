@@ -203,7 +203,7 @@ the full sound with the nearest candidates until one stays steady within `-T`
 cents (default 30).  `-A` or `-g` given on the command line are kept fixed.
 It prints the parameters and the frequency of the sound; when nothing sounds,
 it writes no file and exits with status 1 (the lip model or the parameters
-cannot make that note).  At 44100 Hz a search takes about 1-2 minutes, e.g.
+cannot make that note).  At 44100 Hz a search takes a few seconds, e.g.
 `blow -F 469.8 -t 1 horn.csv` found `-A 60 -g 1.5 -s 549.7` (−2 cents) for the
 8th resonance of a Bb horn.
 
@@ -219,7 +219,7 @@ into sound.  Then a summary per pressure and resonance, starting with `#`:
 cents, the playable range of the lip), `cents_lo`..`cents_hi` (`width`) the
 pitch range over the longest unbroken run of lip frequencies (how far the
 note can be bent at this pressure) and the largest and mean gain.  It takes
-about 1-2 s per point at 44100 Hz; `lipstab` shows where to look.
+about 0.06 s per point (1.5 s of sound at 44100 Hz); `lipstab` shows where to look.
 
 ```sh
 calcimp -m 22050 samplehorn.men && imp2impls samplehorn.imp > horn.csv

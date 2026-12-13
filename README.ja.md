@@ -158,7 +158,7 @@ blow -t 1 -o horn.wav horn_impls.csv
 
 ## バージョン
 
-現在の版は windimp 1.7.0 である。版ごとの変更は [CHANGELOG.ja.md](CHANGELOG.ja.md) に、詳細は [src/ChangeLog](src/ChangeLog) にある。
+現在の版は windimp 1.7.1 である。版ごとの変更は [CHANGELOG.ja.md](CHANGELOG.ja.md) に、詳細は [src/ChangeLog](src/ChangeLog) にある。
 
 ## ライセンス
 

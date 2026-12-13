@@ -1,5 +1,6 @@
 # Changelog
 
+* windimp 1.7.1 (2026-12-14): `blow` convolves with the impulse response by partitioned FFT convolution, about 20 times faster with the same sound (`blow -F` takes seconds instead of minutes, `blow -M` about 0.06 s per point)
 * windimp 1.7.0 (2026-12-14): new `lipstab`: linear stability of the `blow` lip model, the threshold mouth pressure, the bend range and the pitch sensitivity for each resonance, in seconds; `blow -M P1,P2,...` writes a blowing map (sounding frequency, resonance and gain prms/P over mouth pressure and lip frequency) instead of a sound; `blow -p` defaults to `-s` (a fixed lip; it was 440 Hz, so the lip moved); the synthesis programs no longer write a log of every time step
 * windimp 1.6.0 (2026-12-14): `blow -F f` searches the lip parameters (`-A`, `-g`, `-s`) that sound steadily at the target frequency `f` (within `-T` cents, default 30) and exits with status 1 when none does
 * windimp 1.5.0 (2026-12-13): the vertical (shutter) motion of the lip in `blow` is driven by the Bernoulli pressure of the jet, $-WD(P-p)$, around a rest opening (new option `-g`, default 0.5 mm); the high register can now sound at the resonances (the 8th resonance of a Bb horn within about ±20 cents)

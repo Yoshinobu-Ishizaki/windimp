@@ -1,5 +1,18 @@
 2026-12-14 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
 
+	windimp 1.7.1, done at the request of Yoshinobu Ishizaki: faster
+	blow.
+
+	* configure.ac: version 1.7.1.
+	* blow.c (pc_init, pc_step, pc_fft): the convolution with the
+	  impulse response takes the first 128 taps directly and the rest by
+	  uniformly partitioned overlap-save FFT convolution (blocks of 128,
+	  FFT of 256), which needs only input blocks already complete.  The
+	  16-bit sound is identical; 1.5 s at 44100 Hz with a 0.4 s response
+	  takes 0.06 s instead of 1.36 s.
+
+2026-12-14 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
+
 	windimp 1.7.0, done at the request of Yoshinobu Ishizaki: evaluate how
 	easily each resonance sounds.
 

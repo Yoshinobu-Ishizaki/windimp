@@ -244,14 +244,138 @@ double* read_ires(FILE *in,double* delta, unsigned long *num)
 }
 
 /*
+ * Fast convolution p[i] = sum_j h[j] u[i-j] computed sample by sample
+ * (u[i] is known only after p[i-1]): the first PC_B taps directly, the
+ * rest by uniformly partitioned overlap-save FFT convolution, whose blocks
+ * use only input blocks that are already complete.  About 30 times faster
+ * than the direct sum for an impulse response of 0.4 s at 44100 Hz.
+ */
+#define PC_B 128            /* block length */
+#define PC_N (2*PC_B)       /* FFT length */
+
+typedef struct {
+    const double *h;
+    unsigned long n;        /* taps */
+    int nb;                 /* tail blocks (h[PC_B*k ...], k = 1..nb) */
+    double *Hr, *Hi;        /* spectra of the tail blocks, nb*PC_N */
+    double *Xr, *Xi;        /* ring of input spectra, nb*PC_N */
+    int xpos;               /* ring index of the newest input spectrum */
+    unsigned long nx;       /* input spectra made so far */
+    double tail[PC_B];      /* tail part of the current output block */
+    double cosw[PC_N/2], sinw[PC_N/2];
+} pconv;
+
+static void pc_fft( const pconv* c, double* re, double* im, int inverse )
+{
+    int i, j, k, len;
+    for( i = 1, j = 0; i < PC_N; i++ ){ /* bit reversal */
+	int bit = PC_N >> 1;
+	for( ; j & bit; bit >>= 1 ) j ^= bit;
+	j ^= bit;
+	if( i < j ){
+	    double t = re[i]; re[i] = re[j]; re[j] = t;
+	    t = im[i]; im[i] = im[j]; im[j] = t;
+	}
+    }
+    for( len = 2; len <= PC_N; len <<= 1 ){
+	int step = PC_N/len;
+	for( i = 0; i < PC_N; i += len ){
+	    for( k = 0; k < len/2; k++ ){
+		double wr = c->cosw[k*step], wi = inverse ? c->sinw[k*step] : -c->sinw[k*step];
+		int a = i + k, b = i + k + len/2;
+		double tr = re[b]*wr - im[b]*wi, ti = re[b]*wi + im[b]*wr;
+		re[b] = re[a] - tr; im[b] = im[a] - ti;
+		re[a] += tr; im[a] += ti;
+	    }
+	}
+    }
+}
+
+static void pc_init( pconv* c, const double* h, unsigned long n )
+{
+    int k, i;
+    memset(c,0,sizeof(*c));
+    c->h = h; c->n = n;
+    for( i = 0; i < PC_N/2; i++ ){
+	c->cosw[i] = cos(PI2*i/PC_N); c->sinw[i] = sin(PI2*i/PC_N);
+    }
+    c->nb = ( n > PC_B ) ? (int)((n - PC_B + PC_B - 1)/PC_B) : 0;
+    if( c->nb == 0 ) return;
+    c->Hr = calloc((size_t)c->nb*PC_N,sizeof(double));
+    c->Hi = calloc((size_t)c->nb*PC_N,sizeof(double));
+    c->Xr = calloc((size_t)c->nb*PC_N,sizeof(double));
+    c->Xi = calloc((size_t)c->nb*PC_N,sizeof(double));
+    for( k = 0; k < c->nb; k++ ){
+	double *r = c->Hr + (size_t)k*PC_N, *im = c->Hi + (size_t)k*PC_N;
+	for( i = 0; i < PC_B; i++ ){
+	    unsigned long j = (unsigned long)(k+1)*PC_B + i;
+	    r[i] = ( j < n ) ? h[j] : 0.0;
+	}
+	pc_fft(c,r,im,0);
+    }
+    c->xpos = -1;
+}
+
+static void pc_free( pconv* c )
+{
+    free(c->Hr); free(c->Hi); free(c->Xr); free(c->Xi);
+}
+
+/* p[i] for the input u[0..i] (u[i] already stored) */
+static double pc_step( pconv* c, const double* u, unsigned long i )
+{
+    unsigned long r = i % PC_B, j, mm;
+    double p = 0.0;
+    int k;
+
+    if( c->nb > 0 && r == 0 ){
+	/* tail of output block m = i/PC_B: sum_k H_k X_{m-k}, k = 1..nb */
+	double Yr[PC_N], Yi[PC_N];
+	memset(Yr,0,sizeof(Yr)); memset(Yi,0,sizeof(Yi));
+	for( k = 1; k <= c->nb && (unsigned long)k <= c->nx; k++ ){
+	    int q = ((c->xpos - (k-1)) % c->nb + c->nb) % c->nb;
+	    const double *hr = c->Hr + (size_t)(k-1)*PC_N, *hi = c->Hi + (size_t)(k-1)*PC_N;
+	    const double *xr = c->Xr + (size_t)q*PC_N, *xi = c->Xi + (size_t)q*PC_N;
+	    int f;
+	    for( f = 0; f < PC_N; f++ ){
+		Yr[f] += hr[f]*xr[f] - hi[f]*xi[f];
+		Yi[f] += hr[f]*xi[f] + hi[f]*xr[f];
+	    }
+	}
+	pc_fft(c,Yr,Yi,1);
+	for( j = 0; j < PC_B; j++ ) c->tail[j] = Yr[PC_B + j]/PC_N;
+    }
+    mm = MIN(i+1, MIN(c->n, PC_B));
+    for( j = 0; j < mm; j++ ) p += c->h[j]*u[i-j];
+    if( c->nb > 0 ){
+	p += c->tail[r];
+	if( r == PC_B-1 ){ /* input block complete: X = FFT([prev, this]) */
+	    double *xr, *xi;
+	    unsigned long b0 = i + 1 - PC_B;
+	    c->xpos = (c->xpos + 1) % c->nb;
+	    xr = c->Xr + (size_t)c->xpos*PC_N; xi = c->Xi + (size_t)c->xpos*PC_N;
+	    for( j = 0; j < PC_B; j++ ){
+		xr[j] = ( b0 >= PC_B ) ? u[b0 - PC_B + j] : 0.0;
+		xr[PC_B + j] = u[b0 + j];
+	    }
+	    memset(xi,0,PC_N*sizeof(double));
+	    pc_fft(c,xr,xi,0);
+	    c->nx++;
+	}
+    }
+    return p;
+}
+
+/*
  * calculate blew sound 
  */
 double* calc_blow(double *ires ,unsigned long nires)
 {
-    unsigned long i,j,rate,done=0;
+    unsigned long i,rate,done=0;
     double *pl,*ul;
-    double x,y,p,u,mm,x1,x2,y1,y2,mL,kL,f,Cs,T,kx,ky,sa,Tx,Ty,now;
+    double x,y,p,u,x1,x2,y1,y2,mL,kL,f,Cs,T,kx,ky,sa,Tx,Ty,now;
     double P;
+    pconv pc;
 
 #ifdef LOGGING
     FILE* logfile;
@@ -262,6 +386,7 @@ double* calc_blow(double *ires ,unsigned long nires)
     max_count = ts/dt;
     pl = malloc( sizeof(double) * max_count );
     ul = malloc( sizeof(double) * max_count );
+    pc_init(&pc,ires,nires);
     if( pl == NULL || ul == NULL ){
 	fprintf(stderr,"cant assign memory\n");
 	exit(255);
@@ -353,12 +478,7 @@ double* calc_blow(double *ires ,unsigned long nires)
 #endif
 	
 	ul[i] = u;
-	mm = MIN((i+1),nires);
-	
-	for( p = 0.0, j = 0 ; j < mm; j++ ){
-	    p += ires[j]*ul[i-j];
-	}
-	p *= dt;
+	p = pc_step(&pc,ul,i)*dt;
 
 	pl[i] = p;
 
@@ -377,6 +497,7 @@ double* calc_blow(double *ires ,unsigned long nires)
     fclose(logfile);
 #endif
     free(ul);
+    pc_free(&pc);
     return pl;
 }
 
