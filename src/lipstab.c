@@ -30,7 +30,7 @@
 static double HLip = 0.005, WLip = 0.01, DLip = 0.003, CDia = 0.02;
 static double nLip = 0.01, QLip = 10.0, y0Lip = 0.5E-3, angle = 45.0;
 static double fs = 100.0, fp = 1000.0, cstep = 5.0, Pmax = 3000.0;
-static double fmax_osc = 2000.0, rate = 0.0, jump = 50.0;
+static double fmax_osc = 2000.0, rate = 0.0;
 
 static int nz = 0;
 static double *zf;
@@ -47,12 +47,13 @@ static const char *message[] = {
     "周波数、cents は fres からのずれ、win はその flip で Pth が最も低い共鳴なら 1。",
     "Pth が -P を越える共鳴は出力しない。",
     "最後に共鳴ごとの要約を # で始まる行で出力する:",
-    "  n,fres,Pth_min,flip_at_min,cents_lo,cents_hi,width,sensitivity,win_lo,win_hi",
-    "  Pth_min    : 最も低いしきい圧(鳴りやすさ。低いほど鳴らしやすい)",
-    "  cents_lo/hi: Pth が -P 以下で、fosc が連続している(1 刻みで -j セント以内)",
-    "               範囲の音の高さ(fres からのセント)。width はその幅(音程可動幅)",
+    "  n,fres,Pth_min,flip_at_min,cents_lo,cents_hi,width,sensitivity,lip_width",
+    "  Pth_min    : 最も低いしきい圧(低いほど鳴らしやすい。口腔内圧が Pth_min を",
+    "               越えるとその共鳴が鳴りうる)",
+    "  cents_lo/hi: この共鳴のしきい圧が最も低い(この共鳴が勝つ)唇周波数での音の",
+    "               高さの範囲(fres からのセント)。width はその幅(音程可動幅)",
     "  sensitivity: その範囲での d(log fosc)/d(log flip)",
-    "  win_lo/hi  : そのうち、この共鳴が最も低いしきい圧になる範囲(セント)",
+    "  lip_width  : その唇周波数の範囲の幅(セント、唇で鳴らせる範囲)",
     "",
     "<options>",
     "h : HELP表示",
@@ -62,7 +63,6 @@ static const char *message[] = {
     "p : 唇共振周波数の終了値(Hz) default=1000",
     "c : 唇共振周波数の刻み(セント) default=5",
     "f : 調べる共鳴の上限(Hz) default=2000",
-    "j : 連続とみなす fosc の変化の上限(セント/刻み) default=50",
     "r : blow のサンプリング周波数(Hz)。指定すると blow の時間刻みでの",
     "    唇の運動方程式と 1 サンプルの遅れを使う。default=0(連続時間)",
     "",
@@ -192,7 +192,7 @@ int main(int argc,char *argv[])
     int c, i, k, np = 0, *pk, *w0, *w1, nf;
     double Cs, flip, *mag, *fl, **pth, **fos;
 
-    while( (c = getopt(argc,argv,"hP:H:D:W:C:n:Q:A:g:s:p:c:f:j:r:")) != EOF ){
+    while( (c = getopt(argc,argv,"hP:H:D:W:C:n:Q:A:g:s:p:c:f:r:")) != EOF ){
 	switch(c){
 	case 'h': usage(); exit(0);
 	case 'P': Pmax = atof(optarg); break;
@@ -208,7 +208,6 @@ int main(int argc,char *argv[])
 	case 'p': fp = atof(optarg); break;
 	case 'c': cstep = atof(optarg); break;
 	case 'f': fmax_osc = atof(optarg); break;
-	case 'j': jump = atof(optarg); break;
 	case 'r': rate = atof(optarg); break;
 	default: usage(); exit(255);
 	}
@@ -263,39 +262,34 @@ int main(int argc,char *argv[])
 	    if( k != kw && pth[k][i] > 0 ) pth[k][i] = -pth[k][i] - 1;
     }
 
-    /* summary per resonance */
-    printf("# n,fres,Pth_min,flip_at_min,cents_lo,cents_hi,width,sensitivity,win_lo,win_hi\n");
+    /* summary per resonance: over the lip frequencies where it has the
+       lowest threshold (compared with blow -M this predicts the bend
+       range; the whole range where Pth < -P is much wider than what
+       sounds, because there another resonance wins) */
+    printf("# n,fres,Pth_min,flip_at_min,cents_lo,cents_hi,width,sensitivity,lip_width\n");
     for( k = 0; k < np; k++ ){
-	int imin = -1, a, b, j, cnt = 0;
-	double fres = zf[pk[k]], lo, hi, wlo = 1e30, whi = -1e30;
+	int imin = -1, j, cnt = 0;
+	double fres = zf[pk[k]], lo = 1e30, hi = -1e30;
 	double sx = 0, sy = 0, sxx = 0, sxy = 0, sens;
 #define PTH(k,i) (pth[k][i] > 0 ? pth[k][i] : (pth[k][i] < -1 ? -pth[k][i]-1 : -1))
 	for( i = 0; i < nf; i++ )
 	    if( PTH(k,i) > 0 && (imin < 0 || PTH(k,i) < PTH(k,imin)) ) imin = i;
 	if( imin < 0 ) continue;
-	/* contiguous run around the minimum without jumps of fosc */
-	for( a = imin; a > 0 && PTH(k,a-1) > 0
-		 && fabs(1200*log2(fos[k][a-1]/fos[k][a])) <= jump; a-- );
-	for( b = imin; b < nf-1 && PTH(k,b+1) > 0
-		 && fabs(1200*log2(fos[k][b+1]/fos[k][b])) <= jump; b++ );
-	lo = 1e30; hi = -1e30;
-	for( j = a; j <= b; j++ ){
-	    double ce = 1200*log2(fos[k][j]/fres), x = log(fl[j]), y = log(fos[k][j]);
+	for( j = 0; j < nf; j++ ){
+	    double ce, x, y;
+	    if( pth[k][j] <= 0 ) continue; /* not the winner */
+	    ce = 1200*log2(fos[k][j]/fres); x = log(fl[j]); y = log(fos[k][j]);
 	    if( ce < lo ) lo = ce;
 	    if( ce > hi ) hi = ce;
-	    if( pth[k][j] > 0 ){
-		if( ce < wlo ) wlo = ce;
-		if( ce > whi ) whi = ce;
-	    }
 	    sx += x; sy += y; sxx += x*x; sxy += x*y; cnt++;
 	}
+	if( cnt == 0 ){
+	    printf("# %d,%.3f,%.1f,%.3f,,,,,0\n",k+1,fres,PTH(k,imin),fl[imin]);
+	    continue;
+	}
 	sens = (cnt > 1 && cnt*sxx - sx*sx > 0) ? (cnt*sxy - sx*sy)/(cnt*sxx - sx*sx) : 0;
-	if( wlo > whi )
-	    printf("# %d,%.3f,%.1f,%.3f,%.1f,%.1f,%.1f,%.3f,,\n",k+1,fres,
-		   PTH(k,imin),fl[imin],lo,hi,hi-lo,sens);
-	else
-	    printf("# %d,%.3f,%.1f,%.3f,%.1f,%.1f,%.1f,%.3f,%.1f,%.1f\n",k+1,fres,
-		   PTH(k,imin),fl[imin],lo,hi,hi-lo,sens,wlo,whi);
+	printf("# %d,%.3f,%.1f,%.3f,%.1f,%.1f,%.1f,%.3f,%.0f\n",k+1,fres,
+	       PTH(k,imin),fl[imin],lo,hi,hi-lo,sens,cnt*cstep);
     }
     return 0;
 }

@@ -249,10 +249,20 @@ one summary line per resonance, starting with `#`:
 
 | column | meaning |
 |---|---|
-| `Pth_min`, `flip_at_min` | lowest threshold and the lip frequency there: the lower, the easier the note speaks |
-| `cents_lo`, `cents_hi`, `width` | the pitch range (cents from the resonance) over which the lips can bend the note: threshold below `-P` (default 3000 Pa) and no jump larger than `-j` cents (default 50) between steps |
+| `Pth_min`, `flip_at_min` | lowest threshold and the lip frequency there: the lower, the easier the note speaks; above this mouth pressure the resonance can sound |
+| `cents_lo`, `cents_hi`, `width` | the pitch (cents from the resonance) over the lip frequencies where this resonance has the lowest threshold of all, i.e. where it wins: the range over which the note can be bent |
 | `sensitivity` | d(log fosc)/d(log flip) in that range: how much the pitch follows the lips |
-| `win_lo`, `win_hi` | the part of the range where this resonance has the lowest threshold of all |
+| `lip_width` | the width of that range of lip frequencies in cents: how precisely the lips must be set |
+
+Resonances with a threshold above `-P` (default 3000 Pa) are left out.
+Compared with `blow -M` on a Bb horn (`-A 60 -g 1`), the thresholds tell
+which resonances sound at a pressure (the 5th from 601 Pa, the 7th from
+934 Pa, the 9th from 1322 Pa, the 10th from 1733 Pa; `blow -M` found them at
+700, 1000, 1500 and 2000 Pa), and the upper end of the range agrees within
+about 20 cents.  The lower end fits the middle resonances (6th: −84 cents,
+`blow -M` −62 to −74), but for the low resonances it is too low: at higher
+pressure `blow` moves to a higher resonance, which the linear analysis
+cannot see.
 
 The lip options `-H -D -W -C -n -Q -A -g` and their defaults are those of
 `blow`.  `-r rate` uses the time stepping of `blow` at that sample rate
