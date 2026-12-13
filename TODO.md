@@ -9,6 +9,14 @@ The original author's wish list is in [src/TODO](src/TODO); its open entries are
 - [ ] **Windows / MinGW build.** Untested. `-D__STRICT_ANSI__` and `--allow-multiple-definition` were removed; build with MSYS2 (README steps), run `make check`, and fix what breaks. Re-test `--enable-sjis` there (only checked on Linux with GCC).
 - [ ] **Sanitizer re-run.** ASan/UBSan and `-ftrivial-auto-var-init=pattern` + `MALLOC_PERTURB_` were last run before the unused-variable cleanup and the sample regeneration (recipes in [docs/en/testing.md](docs/en/testing.md)).
 
+## Playing evaluation (blow, lipstab)
+
+- [ ] **Two-stage lip adjustment.** Check whether the strong parameters (`-A`, `-n` with `-Q`, `-W`, lip frequency; [evaluation 3.1](docs/en/evaluation.md)) can select the partial and then be held, while the medium ones (`-g`, `-Q`, `-H`, mouth pressure) correct the pitch within it (e.g. bring f' to 0 cents over a crescendo).
+- [ ] **Document how to use the lip parameters** of `blow`/`lipstab` (a separate page): what each does physically, which select the partial and which tune the pitch, typical values per register, and recipes.
+- [ ] Playable region in the lip frequency × mouth pressure plane (the range of 3.0 for every lip frequency) and its area as a measure; a 3-D map lip frequency × pressure → sounding frequency.
+- [ ] A lip nonlinearity (`-Y`, contact) that could give hysteresis within a partial, to compare with playing experience.
+- [ ] Compare the measures with instruments whose playing qualities are known.
+
 ## Untested tools
 
 - [ ] **`resppeak`**: needs an ARSIS `.resp` sample and a test. The `abs()` → `fabs()` change (outlier rejection threshold of 10) is unverified.
