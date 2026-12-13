@@ -205,6 +205,11 @@ cannot make that note).  At 44100 Hz a search takes a few seconds, e.g.
 `blow -F 469.8 -t 1 horn.csv` found `-A 60 -g 1.5 -s 549.7` (−2 cents) for the
 8th resonance of a Bb horn.
 
+`-R P2` sweeps the mouth pressure linearly from `-P` up to `P2` in the first
+half of `-t` and back down in the second half (a crescendo and decrescendo;
+`-a` is then ignored).  See [evaluation](evaluation.md) for how such sweeps
+measure the dynamic range and the hysteresis of a note.
+
 `-M P1,P2,...` writes a blowing map instead of a sound: for each mouth
 pressure and each lip frequency from `-s` to `-p` in `-c` cent steps (default
 10) the sound is calculated for `-t` seconds (1-1.5 s is needed to settle).

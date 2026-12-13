@@ -1,6 +1,6 @@
 # Changelog
 
-* Unreleased: `sblow` and the experimental programs `tblow`, `snps`, `bernoulli` and `vergezrodet` (older lip models than `blow`, not installed) are removed; they remain in the history up to v1.7.1
+* Unreleased: `sblow` and the experimental programs `tblow`, `snps`, `bernoulli` and `vergezrodet` (older lip models than `blow`, not installed) are removed; they remain in the history up to v1.7.1; `blow -R` sweeps the mouth pressure up and down; [evaluation](docs/en/evaluation.md) of how easily notes speak, with model202611 and its scripts in `sample/model202611`
 * windimp 1.7.1 (2026-12-13): `blow` convolves with the impulse response by partitioned FFT convolution, about 20 times faster with the same sound (`blow -F` takes seconds instead of minutes, `blow -M` about 0.06 s per point)
 * windimp 1.7.0 (2026-12-13): new `lipstab`: linear stability of the `blow` lip model, the threshold mouth pressure, the bend range and the pitch sensitivity for each resonance, in seconds; `blow -M P1,P2,...` writes a blowing map (sounding frequency, resonance and gain prms/P over mouth pressure and lip frequency) instead of a sound; `blow -p` defaults to `-s` (a fixed lip; it was 440 Hz, so the lip moved); the synthesis programs no longer write a log of every time step
 * windimp 1.6.0 (2026-12-13): `blow -F f` searches the lip parameters (`-A`, `-g`, `-s`) that sound steadily at the target frequency `f` (within `-T` cents, default 30) and exits with status 1 when none does

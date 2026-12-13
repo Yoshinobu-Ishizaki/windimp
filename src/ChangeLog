@@ -2,6 +2,10 @@
 
 	Done at the request of Yoshinobu Ishizaki.
 
+	* blow.c: -R P2 sweeps the mouth pressure from -P to P2 and back.
+	* docs/*/evaluation.md, sample/model202611: evaluation of how easily
+	  notes speak (lipstab, blow -M, blow -R) with mouthpipe variants of
+	  model202611 (horn_design).
 	* sblow.c, tblow.c, snps.c, bernoulli.c, vergezrodet.c: removed
 	  (older lip models; blow has all the later work).  Makefile.am,
 	  docs, TODO.md.

@@ -35,6 +35,7 @@ English: [`docs/en`](docs/en/) · 日本語: [`docs/ja`](docs/ja/)
 | File formats (`.men`, `.xy`, `.imp`, `.res`, `.spd`, …) | [file formats](docs/en/file-formats.md) | [ファイル形式](docs/ja/file-formats.md) |
 | Extended mensur (variables, tone holes, valves) | [zmensur](docs/en/zmensur.md) | [拡張メンズール](docs/ja/zmensur.md) |
 | Theory and equations | [theory](docs/en/theory.md) | [理論](docs/ja/theory.md) |
+| How easily notes speak (`lipstab`, `blow`) | [evaluation](docs/en/evaluation.md) | [発音のしやすさの評価](docs/ja/evaluation.md) |
 | Sample data | [samples](docs/en/samples.md) | [サンプルデータ](docs/ja/samples.md) |
 | Regression tests | [testing](docs/en/testing.md) | [テスト](docs/ja/testing.md) |
 

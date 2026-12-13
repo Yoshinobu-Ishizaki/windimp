@@ -46,6 +46,7 @@ double duffing = 0.0; /* これ以下だと振動が無くなる */
 double target_freq = 0.0; /* -F: search lip parameters for this frequency */
 double target_tol = 30.0; /* -T: accepted deviation in cents */
 int angle_set = 0, gap_set = 0; /* -A / -g given: keep them in the search */
+double Pramp = 0.0; /* -R: mouth pressure at the middle of a triangular sweep */
 char* map_pressures = NULL; /* -M: list of mouth pressures for the map */
 double map_step = 10.0; /* -c: lip frequency step of the map (cents) */
 int quiet = 0; /* no progress messages (during the search) */
@@ -93,6 +94,8 @@ static char* message[] = {
     "    (-A,-g を指定するとその値に固定して探す。-s,-p は無視される)。",
     "    -T 以内で鳴る組み合わせが無ければ、最も近い結果を表示して終了コード 1 で終わる",
     "T : -F で許すずれ(セント) default=30",
+    "R : 口腔内圧を -P から R(Pa)まで直線的に上げ、また -P まで下げる(-t の前半と",
+    "    後半)。クレッシェンドとデクレッシェンドの計算に使う(-a は無視される)",
     "M : 吹奏マップ。カンマ区切りの口腔内圧(Pa)ごとに、唇共振周波数を -s から -p まで",
     "    -c セント刻みで変えて -t 秒ずつ計算し、音声ファイルの代わりに表を標準出力に書く:",
     "      P,flip,f,n,cents,prms,gain",
@@ -114,7 +117,7 @@ void parse_opt(int argc,char* argv[])
     int c;
 
     while( ( c = getopt(argc,argv,
-			"hvo:S:P:H:D:W:C:n:Q:x:y:Y:t:s:p:a:A:N:g:F:T:M:c:")) != EOF ){
+			"hvo:S:P:H:D:W:C:n:Q:x:y:Y:t:s:p:a:A:N:g:F:T:M:c:R:")) != EOF ){
 	switch(c){
 	case 'h':
 	    usage(message);
@@ -194,6 +197,9 @@ void parse_opt(int argc,char* argv[])
 	    break;
 	case 'c':
 	    map_step = atof(optarg);
+	    break;
+	case 'R':
+	    Pramp = atof(optarg);
 	    break;
 	}
     }
@@ -422,6 +428,11 @@ double* calc_blow(double *ires ,unsigned long nires)
 	    P = Pb*now/attack_time;
 	else
 	    P = Pb;
+	if( Pramp > 0 ){ /* -R: Pb -> Pramp -> Pb, linear, over ts */
+	    double half = ts/2;
+	    P = ( now < half ) ? Pb + (Pramp - Pb)*now/half
+		: Pramp + (Pb - Pramp)*(now - half)/half;
+	}
 
 	/* LOOP */
 	if( fs != fp ){
@@ -890,7 +901,7 @@ int main( int argc, char* argv[])
 #endif
 
     /* make int16 data */
-    blow16 = double_to_int16( blow, Pb*scalefactor, max_count );
+    blow16 = double_to_int16( blow, (Pramp > Pb ? Pramp : Pb)*scalefactor, max_count );
 
     /* make SoundInfo */
     common.numChannels = 1;

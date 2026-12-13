@@ -42,6 +42,15 @@ calcimp dansa.men
 The regression tests use the **inputs** (`*.men`, `*.xy`, `test.imp`, …) and
 regenerate every result they compare.
 
+## model202611
+
+`sample/model202611/` holds the Bb horn model202611 of
+[horn_design](https://github.com/Yoshinobu-Ishizaki/horn_design) (right hand in the
+bell) with the scripts of [evaluation](evaluation.md): `mouthpipe_variants.py`
+(other mouthpipe shapes), `evaluate.sh` (lipstab, blow -M, blow -R),
+`sweep_summary.py` and the marimo notebook `explore.py`.  Results go to
+`out/`, which is not in the repository.
+
 ## XY data
 
 | file | description |

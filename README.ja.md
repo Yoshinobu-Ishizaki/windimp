@@ -31,6 +31,7 @@ English: [`docs/en`](docs/en/) · 日本語: [`docs/ja`](docs/ja/)
 | ファイル形式(`.men`、`.xy`、`.imp`、`.res`、`.spd` など) | [file formats](docs/en/file-formats.md) | [ファイル形式](docs/ja/file-formats.md) |
 | 拡張メンズール(変数、音孔、バルブ) | [zmensur](docs/en/zmensur.md) | [拡張メンズール](docs/ja/zmensur.md) |
 | 理論と数式 | [theory](docs/en/theory.md) | [理論](docs/ja/theory.md) |
+| 発音のしやすさの評価(`lipstab`、`blow`) | [evaluation](docs/en/evaluation.md) | [発音のしやすさの評価](docs/ja/evaluation.md) |
 | サンプルデータ | [samples](docs/en/samples.md) | [サンプルデータ](docs/ja/samples.md) |
 | 回帰テスト | [testing](docs/en/testing.md) | [テスト](docs/ja/testing.md) |
 

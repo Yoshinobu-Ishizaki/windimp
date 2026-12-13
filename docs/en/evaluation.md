@@ -1,0 +1,71 @@
+# How easily an instrument speaks (blow and lipstab)
+
+A first exploration of numbers for how easily the notes of an instrument
+speak, with `lipstab` (linear stability) and `blow` (nonlinear time-domain
+synthesis).  Four horns that differ only in the mouthpipe were calculated to
+see which measures tell them apart.  `sample/model202611/evaluate.sh`
+repeats the calculation and `explore.py` (a marimo notebook) shows the plots
+and plays the sounds.  The Japanese page [evaluation](../ja/evaluation.md)
+has the same content with more discussion.
+
+## 1. Instruments
+
+- **model202611** (Bb, right hand in the bell), a model of
+  [horn_design](https://github.com/Yoshinobu-Ishizaki/horn_design); its mensur
+  [`impedance/model202611/model202611_Bb.men`](https://github.com/Yoshinobu-Ishizaki/horn_design/blob/5850031ed22fd832864a1770812214a5fcf9110a/impedance/model202611/model202611_Bb.men)
+  is copied to `sample/model202611/`.
+- Only the bulge $s$ of the log-type mouthpipe ($D(x) = d_0 + (d_1 - d_0)\ln(1 + (e^s - 1)x/L)/s$,
+  ⌀7.5 → ⌀12 over 450 mm from the mouthpiece exit) is changed by
+  `mouthpipe_variants.py`: $s$ = −1, 0 (straight taper), 1.75 (the model) and 3.
+- Lip `-A 60 -g 1`, other lip options at their defaults; impulse responses at
+  44100 Hz (`calcimp -m 22050`).
+
+## 2. Measures
+
+| measure | meaning | tool |
+|---|---|---|
+| `Pth_min` | lowest mouth pressure at which the resonance starts to sound | `lipstab -r 44100` (seconds) |
+| `width`, `lip_width` | pitch range and lip range where the resonance wins | `lipstab` |
+| gain = prms/P | how much sound pressure the mouth pressure gives | `blow -M` (0.06 s per point) |
+| `P_on`, `P_up_leave` | crescendo: where the resonance starts and where the sound leaves it; the difference is the dynamic range on that note | `blow -R` (100 → 4000 → 100 Pa in 8 s) |
+| `P_off`, `hyst` | decrescendo: the lowest pressure where it still sounds, and `P_on − P_off` | `blow -R` |
+
+## 3. Results
+
+| s | Pth 4th / 6th / 8th / 10th [Pa] | gain at 2000 Pa, 4th / 6th / 8th / 10th | P_up_leave − P_on 5th / 7th / 9th [Pa] | hyst 5th / 7th / 9th [Pa] |
+|---|---|---|---|---|
+| −1 | 451 / 803 / 1138 / 1566 | 1.24 / 0.85 / 0.71 / 0.37 | 974 / 1286 / 956 | 448 / 644 / 644 |
+| 0 | 447 / 792 / 1136 / 1562 | 1.16 / 0.83 / 0.68 / 0.36 | 1286 / 1170 / 995 | 429 / 585 / 644 |
+| 1.75 | 443 / 777 / 1122 / 1546 | 1.25 / 0.90 / 0.73 / 0.42 | 1950 / 1268 / 877 | 410 / 546 / 604 |
+| 3 | 442 / 770 / 1111 / 1529 | 1.27 / 0.94 / 0.75 / 0.45 | 2574 / 1229 / 1054 | 468 / 605 / 604 |
+
+- Higher resonances need more pressure and have a narrower pitch range.
+  In a crescendo each note moves up at about 1.5-2.5 times its onset pressure;
+  in a decrescendo it holds down to 35-60 % of it.
+- A bulging mouthpipe raises the gain above the 6th resonance (10th: +25 %),
+  lowers the thresholds there by 2-3 %, and widens the pressure range of the 5th
+  resonance from 974 to 2574 Pa.  The hysteresis hardly changes.
+
+## 4. Which measures look useful
+
+The `lipstab` threshold (fast, no noise, orders even small differences) and the
+`blow -M` gain (large differences) per resonance, then a `blow -R` crescendo
+for the notes of interest.  The lip range of `blow -M`, the level range and the
+pitch range of `blow -R` are noisy as calculated now.
+
+## 5. Caveats
+
+- One lip setting only; the sound is the pressure in the mouthpiece, not the
+  radiated sound.
+- The impulse response of `imp2impls` carries the wrapped negative-time part
+  of the inverse FFT in its last ~100 samples, which echoes a sharp transient
+  every 0.4 s; `evaluate.sh` uses `blow -N 17500` until `imp2impls` is fixed.
+- The next step is to compare with instruments whose playing qualities are known.
+
+## 6. Reproduce
+
+```sh
+cd sample/model202611
+BIN=../../src sh evaluate.sh                 # about 10 min, results in out/
+uv run --with marimo --with numpy --with matplotlib marimo edit explore.py
+```

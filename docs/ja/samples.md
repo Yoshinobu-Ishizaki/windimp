@@ -41,6 +41,12 @@ calcimp dansa.men
 
 回帰テストは**入力**(`*.men`、`*.xy`、`test.imp` など)を使い、比較する結果はすべて再生成する。
 
+## model202611
+
+`sample/model202611/` には [horn_design](https://github.com/Yoshinobu-Ishizaki/horn_design) の Bb 管 model202611(右手補正あり)と、
+[発音のしやすさの評価](evaluation.md)のスクリプトがある。`mouthpipe_variants.py`(吹込管の形を変えたメンズール)、`evaluate.sh`
+(lipstab、blow -M、blow -R)、`sweep_summary.py`、marimo ノートブック `explore.py` である。結果は `out/` に出る(リポジトリには入れない)。
+
 ## XY データ
 
 | ファイル | 内容 |
