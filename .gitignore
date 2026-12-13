@@ -37,3 +37,4 @@ src/windimp_bin/
 # keep the license file tracked
 !LICENSE
 sample/model202611/out/
+__pycache__/
