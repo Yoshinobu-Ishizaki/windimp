@@ -174,3 +174,5 @@ MIT License (see [LICENSE](LICENSE)), Copyright (c) 1998-2026 Yoshinobu Ishizaki
 
 Binaries that link the GPL libraries GSL and FFTW3 must be distributed under the
 GPL: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Developed with the assistance of [Claude Code](https://claude.com/claude-code) (Anthropic).
