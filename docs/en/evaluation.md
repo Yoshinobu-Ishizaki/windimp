@@ -63,7 +63,7 @@ about 1500 sounds of 1.5 s, 3-4 minutes).
 ![range of each parameter that sounds the target partial](../images/evaluation_param_ranges.png)
 
 Narrow and strong: the spring angle `-A` (52.5-67.5° from the 3rd up), the
-lip viscosity `-n` (0.9-1.4 times the base; with `-Q` fixed it also scales the
+lip viscosity `-n` (0.87-1.17 times the base for most partials; with `-Q` fixed it also scales the
 lip mass and stiffness), the width `-W` (8-10 mm) and the lip frequency (0.9-1.05
 times the base at the 10th-12th).  Medium: `-g` (up to 1.5 mm), `-Q` (6-16), the
 mouth pressure (1-2 times the threshold, 4-5 times for low partials) and `-H`
