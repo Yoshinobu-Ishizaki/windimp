@@ -210,6 +210,20 @@ half of `-t` and back down in the second half (a crescendo and decrescendo;
 `-a` is then ignored).  See [evaluation](evaluation.md) for how such sweeps
 measure the dynamic range and the hysteresis of a note.
 
+`-K file` takes the mouth pressure from a file of `t,P` rows (linear between
+rows, constant after the last; it overrides `-P`, `-R` and `-a`).  `-L f`
+holds the sounding frequency at `f`, as a player listening: every 20 ms the
+pitch of the last 40 ms is measured and the lip frequency (starting at `-s`)
+is corrected toward it, by at most 2 % at a time; nothing is corrected when
+the sound is silent or more than 150 cents away (another partial).  A
+negative `-L` only measures.  `-l log` writes `t,P,flip,f,cents,prms` for
+every measurement.
+
+```sh
+printf '0,1150\n3,1150\n43,4000\n' > ramp.csv
+blow -A 60 -g 1 -K ramp.csv -s 387.8 -L 341.8 -l hold.csv -t 43 -o hold.wav horn.csv
+```
+
 `-M P1,P2,...` writes a blowing map instead of a sound: for each mouth
 pressure and each lip frequency from `-s` to `-p` in `-c` cent steps (default
 10) the sound is calculated for `-t` seconds (1-1.5 s is needed to settle).

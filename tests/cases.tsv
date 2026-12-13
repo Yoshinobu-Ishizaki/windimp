@@ -62,3 +62,4 @@ blow_target_fail	imp2impls samplehorn.imp > h.csv && "$SRC/blow" -F 242.2 -t 0.5
 lipstab_samplehorn	lipstab -A 60 -g 1 -s 150 -p 600 -c 20 samplehorn.imp	-	1e-3	0.5
 blow_map	calcimp -m 22050 samplehorn.men >/dev/null && "$SRC/imp2impls" samplehorn.imp > horn.csv && "$SRC/blow" -M 1500 -A 60 -g 1 -s 231 -p 320 -c 300 -t 1 horn.csv	-	1e-3	0.5
 blow_ramp	blow -P 500 -R 2000 -t 0.05 -o out.wav test_impls.csv >/dev/null && "$SRC/wavread" out.wav	-	0	2
+blow_lock	blow -K <(printf "0,500\n0.05,2000\n") -s 400 -L 350 -l lock.csv -t 0.1 -o out.wav test_impls.csv >/dev/null && cat lock.csv	-	1e-6	0.01

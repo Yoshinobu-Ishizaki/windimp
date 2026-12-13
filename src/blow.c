@@ -46,6 +46,14 @@ double duffing = 0.0; /* これ以下だと振動が無くなる */
 double target_freq = 0.0; /* -F: search lip parameters for this frequency */
 double target_tol = 30.0; /* -T: accepted deviation in cents */
 int angle_set = 0, gap_set = 0; /* -A / -g given: keep them in the search */
+/* -K: mouth pressure schedule (t,P rows, linear between them) */
+int nsched = 0;
+double *sched_t = NULL, *sched_P = NULL;
+/* -L: hold the sounding frequency by adjusting the lip frequency */
+double lock_freq = 0.0;
+char lock_log[256] = "";
+double window_f0( const double* x, unsigned long start, unsigned long n,
+		  double target, double* rms );
 double Pramp = 0.0; /* -R: mouth pressure at the middle of a triangular sweep */
 char* map_pressures = NULL; /* -M: list of mouth pressures for the map */
 double map_step = 10.0; /* -c: lip frequency step of the map (cents) */
@@ -94,6 +102,12 @@ static char* message[] = {
     "    (-A,-g を指定するとその値に固定して探す。-s,-p は無視される)。",
     "    -T 以内で鳴る組み合わせが無ければ、最も近い結果を表示して終了コード 1 で終わる",
     "T : -F で許すずれ(セント) default=30",
+    "K : 口腔内圧の時間変化のファイル(各行 t,P。行の間は直線、最後の行の後は一定)。",
+    "    -P、-R、-a より優先する",
+    "L : 音の高さを L(Hz)に保つ。20 ms ごとに直近 40 ms の音の高さを測り、唇の共振周波数",
+    "    (-s が初期値)を直す(1 回に 2 % まで)。測った音の高さが L から 150 セント以上",
+    "    離れている(別の倍音)か鳴っていないときは直さない。負の値なら直さずに -l の記録だけ書く",
+    "l : -L の記録を書くファイル(各行 t,P,flip,f,cents,prms)",
     "R : 口腔内圧を -P から R(Pa)まで直線的に上げ、また -P まで下げる(-t の前半と",
     "    後半)。クレッシェンドとデクレッシェンドの計算に使う(-a は無視される)",
     "M : 吹奏マップ。カンマ区切りの口腔内圧(Pa)ごとに、唇共振周波数を -s から -p まで",
@@ -112,12 +126,49 @@ static char* message[] = {
     NULL
 };
 
+static void read_sched( const char* fname )
+{
+    FILE* fp_s = fopen(fname,"r");
+    char buf[256];
+    double t, P;
+    int cap = 0;
+    if( fp_s == NULL ){
+	fprintf(stderr,"cant open %s\n",fname);
+	exit(255);
+    }
+    while( fgets(buf,sizeof(buf),fp_s) ){
+	if( sscanf(buf,"%lf,%lf",&t,&P) != 2 ) continue;
+	if( nsched == cap ){
+	    cap = cap ? 2*cap : 64;
+	    sched_t = realloc(sched_t,sizeof(double)*cap);
+	    sched_P = realloc(sched_P,sizeof(double)*cap);
+	}
+	sched_t[nsched] = t; sched_P[nsched] = P; nsched++;
+    }
+    fclose(fp_s);
+    if( nsched == 0 ){
+	fprintf(stderr,"no t,P rows in %s\n",fname);
+	exit(255);
+    }
+}
+
+static double sched_at( double t )
+{
+    int k;
+    if( t <= sched_t[0] ) return sched_P[0];
+    for( k = 1; k < nsched; k++ )
+	if( t <= sched_t[k] )
+	    return sched_P[k-1] + (sched_P[k] - sched_P[k-1])
+		*(t - sched_t[k-1])/(sched_t[k] - sched_t[k-1]);
+    return sched_P[nsched-1];
+}
+
 void parse_opt(int argc,char* argv[])
 {
     int c;
 
     while( ( c = getopt(argc,argv,
-			"hvo:S:P:H:D:W:C:n:Q:x:y:Y:t:s:p:a:A:N:g:F:T:M:c:R:")) != EOF ){
+			"hvo:S:P:H:D:W:C:n:Q:x:y:Y:t:s:p:a:A:N:g:F:T:M:c:R:K:L:l:")) != EOF ){
 	switch(c){
 	case 'h':
 	    usage(message);
@@ -200,6 +251,15 @@ void parse_opt(int argc,char* argv[])
 	    break;
 	case 'R':
 	    Pramp = atof(optarg);
+	    break;
+	case 'K':
+	    read_sched(optarg);
+	    break;
+	case 'L':
+	    lock_freq = atof(optarg);
+	    break;
+	case 'l':
+	    strncpy(lock_log,optarg,sizeof(lock_log)-1);
 	    break;
 	}
     }
@@ -382,6 +442,8 @@ double* calc_blow(double *ires ,unsigned long nires)
     double x,y,p,u,x1,x2,y1,y2,mL,kL,f,Cs,T,kx,ky,sa,Tx,Ty,now;
     double P;
     pconv pc;
+    unsigned long lock_ctl = 0, lock_win = 0;
+    FILE* lockfp = NULL;
 
 #ifdef LOGGING
     FILE* logfile;
@@ -409,6 +471,18 @@ double* calc_blow(double *ires ,unsigned long nires)
     Tx = mL + nLip*dt + kx*dt*dt;
     Ty = mL + nLip*dt + ky*dt*dt;
     Cs = PI*CDia*CDia/4;
+    if( lock_freq != 0 ){
+	lock_ctl = (unsigned long)(0.02/dt + 0.5);
+	lock_win = (unsigned long)(0.04/dt + 0.5);
+	if( strlen(lock_log) > 0 ){
+	    lockfp = fopen(lock_log,"w");
+	    if( lockfp == NULL ){
+		fprintf(stderr,"cant open %s\n",lock_log);
+		exit(255);
+	    }
+	    fprintf(lockfp,"t,P,flip,f,cents,prms\n");
+	}
+    }
 
     for(i = 0 ; i < max_count ; i++){
 	if( i == 0 ){
@@ -428,14 +502,32 @@ double* calc_blow(double *ires ,unsigned long nires)
 	    P = Pb*now/attack_time;
 	else
 	    P = Pb;
-	if( Pramp > 0 ){ /* -R: Pb -> Pramp -> Pb, linear, over ts */
+	if( nsched > 0 )
+	    P = sched_at(now);
+	else if( Pramp > 0 ){ /* -R: Pb -> Pramp -> Pb, linear, over ts */
 	    double half = ts/2;
 	    P = ( now < half ) ? Pb + (Pramp - Pb)*now/half
 		: Pramp + (Pb - Pramp)*(now - half)/half;
 	}
 
 	/* LOOP */
-	if( fs != fp ){
+	/* -L: like a player listening, correct the lip toward the pitch */
+	if( lock_freq != 0 && i >= lock_win && i % lock_ctl == 0 ){
+	    double lf = fabs(lock_freq), rms, f0 = window_f0(pl, i - lock_win, i, lf, &rms);
+	    double c = ( f0 > 0 ) ? 1200*log2(f0/lf) : 0.0;
+	    if( lock_freq > 0 && f0 > 0 && fabs(c) < 150 ){
+		double k = lf/f0;
+		if( k > 1.02 ) k = 1.02;
+		if( k < 0.98 ) k = 0.98;
+		f *= k;
+		mL = nLip*QLip/PI2/f;
+		kL = nLip*QLip*PI2*f;
+	    }
+	    if( lockfp )
+		fprintf(lockfp,"%.3f,%.1f,%.3f,%.3f,%.2f,%.2f\n",now,P,f,f0,
+			f0 > 0 ? c : 0.0,rms);
+	}
+	if( fs != fp && lock_freq <= 0 ){ /* also with -L negative */
 	    f = fs + (fp-fs)*now/ts;
 	    mL = nLip*QLip/PI2/f;
 	    kL = nLip*QLip*PI2*f;
@@ -509,6 +601,7 @@ double* calc_blow(double *ires ,unsigned long nires)
 #endif
     free(ul);
     pc_free(&pc);
+    if( lockfp ) fclose(lockfp);
     return pl;
 }
 
