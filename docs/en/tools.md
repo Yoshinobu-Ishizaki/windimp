@@ -362,6 +362,6 @@ $ xysort test.xy
 ## Programs that are built but not installed
 
 `make` also builds small programs used for development and experiments:
-`testcdiv`, `specfun_test`, `snps`, `funcptr`,
-`tblow`, `bernoulli`, `vergezrodet`, `wnlr`, `radimp`, `test_imp`, `wavread`,
+`testcdiv`, `specfun_test`, `funcptr`,
+`wnlr`, `radimp`, `test_imp`, `wavread`,
 `notetest` and `polyfittest`.  They are not part of the supported tool set.

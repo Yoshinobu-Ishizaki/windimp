@@ -12,7 +12,7 @@ The original author's wish list is in [src/TODO](src/TODO); its open entries are
 ## Untested tools
 
 - [ ] **`resppeak`**: needs an ARSIS `.resp` sample and a test. The `abs()` → `fabs()` change (outlier rejection threshold of 10) is unverified.
-- [ ] Development-only programs built by `make` (`snps`, `tblow`, `bernoulli`, …) have no tests.
+- [ ] Development-only programs built by `make` (`funcptr`, `wnlr`, …) have no tests.
 
 ## Robustness bugs seen but not fixed
 
@@ -26,7 +26,7 @@ The original author's wish list is in [src/TODO](src/TODO); its open entries are
 ## Warnings still reported by `-Wall -O2`
 
 - [ ] `-Wunused-but-set-variable` (10 places): remove the variable together with its assignments.
-- [ ] `-Wmaybe-uninitialized` (about 60): mostly `sscanf`-style `x,y` in the blow family and `bernoulli`; initialise at declaration.
+- [ ] `-Wmaybe-uninitialized` (about 60): mostly `sscanf`-style `x,y` in `blow`; initialise at declaration.
 - [ ] `-Wunused-result` for `fread` (`zmensur.c`), `-Wstringop-truncation` (`sfft.c`, `formant.c`), `-Wformat-security` leftovers.
 - [ ] Orphan comments left behind where a variable declaration was removed (`/* ... */` alone on a line in a declaration block).
 - [ ] Try `-Wextra`.

@@ -9,8 +9,8 @@ bin_PROGRAMS = calcimp xy2men men2xy reversemen \
 	impls2imp zmen2men imp2adm \
 	resppeak sfft formant xysort intrplte lipstab
 
-noinst_PROGRAMS = testcdiv specfun_test snps \
-	funcptr tblow  bernoulli vergezrodet wnlr \
+noinst_PROGRAMS = testcdiv specfun_test \
+	funcptr wnlr \
 	radimp test_imp wavread notetest polyfittest
 
 calcimp_SOURCES = calcimp.c calcimp.h zmensur.c zmensur.h kutils.c kutils.h xydata.c xydata.h specfun.c specfun.h
@@ -50,10 +50,6 @@ impls2imp_SOURCES = impls2imp.c kutils.c kutils.h
 impls2imp_LDADD = @FFTWLIBS@
 
 blow_SOURCES = blow.c kutils.c kutils.h  sound.c sound.h
-tblow_SOURCES = tblow.c kutils.c kutils.h  sound.c sound.h
-bernoulli_SOURCES = bernoulli.c kutils.c kutils.h  sound.c sound.h
-vergezrodet_SOURCES = vergezrodet.c kutils.c kutils.h  sound.c sound.h
-snps_SOURCES = snps.c kutils.c kutils.h  sound.c sound.h
 wnlr_SOURCES = wnlr.c kutils.c kutils.h
 lipstab_SOURCES = lipstab.c
 

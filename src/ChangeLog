@@ -2,8 +2,9 @@
 
 	Done at the request of Yoshinobu Ishizaki.
 
-	* sblow.c: removed (an older, simpler lip model; blow has all the
-	  later work).  Makefile.am, docs, TODO.md.
+	* sblow.c, tblow.c, snps.c, bernoulli.c, vergezrodet.c: removed
+	  (older lip models; blow has all the later work).  Makefile.am,
+	  docs, TODO.md.
 
 2026-12-13 Claude Opus 5.5 (Anthropic) <noreply@anthropic.com>
 

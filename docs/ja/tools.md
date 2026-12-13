@@ -319,5 +319,5 @@ $ xysort test.xy
 ## ビルドされるがインストールされないプログラム
 
 `make` は開発と実験に使う小さなプログラムもビルドする。
-`testcdiv`、`specfun_test`、`snps`、`funcptr`、`tblow`、`bernoulli`、`vergezrodet`、`wnlr`、`radimp`、`test_imp`、`wavread`、`notetest`、`polyfittest` である。
+`testcdiv`、`specfun_test`、`funcptr`、`wnlr`、`radimp`、`test_imp`、`wavread`、`notetest`、`polyfittest` である。
 これらはサポート対象のツールではない。
