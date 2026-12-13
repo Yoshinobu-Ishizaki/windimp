@@ -194,8 +194,8 @@ the note; for example the 8th resonance of a Bb horn at 469.8 Hz sounds within
 about ±20 cents with `-A 70 -g 1.5 -s 560`…`600` or `-A 75 -g 1 -s 600`.
 Some combinations (large `-g`, `-A` near 90) give a high, non-physical squeal
 around 1-1.5 kHz.  A slow sweep from `-s` to `-p` shows which lip frequencies
-lock to which resonance.  Note that `-p` defaults to 440 Hz: give `-p` equal
-to `-s` for a fixed lip.
+lock to which resonance.  Without `-p` the lip frequency stays at `-s`
+(up to 1.6.0 `-p` defaulted to 440 Hz, so the lip moved towards 440 Hz).
 
 `-F f` chooses the lip parameters for a target frequency: short trials over
 `-A` 45/60/70/75, `-g` 0.5/1/1.5 mm and a lip from 0.6 to 1.4 times `f`, then
@@ -240,7 +240,7 @@ The lip options `-H -D -W -C -n -Q -A -g` and their defaults are those of
 (backward-difference lip equation and one-sample delay), which raises the
 threshold by about 10 % at 44100 Hz; with `-r 44100` the threshold and the
 frequency agree with `blow` to a few percent (Bb horn, 5th resonance:
-623.6 Pa and 284 Hz, `blow -p` with a fixed lip starts between 610 and 640 Pa
+623.6 Pa and 284 Hz, `blow` with a fixed lip starts between 610 and 640 Pa
 at 291 Hz).  `fosc` is the frequency at the threshold; above it the sound
 can move, also to another resonance.
 

@@ -18,7 +18,7 @@ extern char* optarg;
 static char vcid[] = "$Id: vergezrodet.c 3 2013-08-03 07:37:16Z yoshinobu $";
 #endif /* lint */
 
-#define LOGGING
+/* #define LOGGING */ /* writes a large log of every time step */
 
 /* globals */
 #define DSIZE 4096

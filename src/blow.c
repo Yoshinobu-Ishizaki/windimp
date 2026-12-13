@@ -11,7 +11,7 @@
 #include <string.h>
 #include <math.h>
 
-#define LOGGING
+/* #define LOGGING */ /* writes a large log of every time step */
 
 extern int optind;
 extern char* optarg;
@@ -33,7 +33,7 @@ double nLip = 0.01;
 double QLip = 10.0;
 double ts = 0.2;
 double fs = 440.0;
-double fp = 440.0;
+double fp = 0.0; /* 0: same as fs (a fixed lip) */
 double scalefactor = 1.0;
 double sprng_angle = 45.0;
 double xmax = 0.0; /* 0.8E-3; */
@@ -77,7 +77,7 @@ static char* message[] = {
     "    default=0mm。0を指定すると線形バネとして扱う。0.8mmぐらいが推奨",
     "t : 計算する時間間隔(s) default=0.2sec",
     "s : 唇共振周波数の初期値(Hz) default=440Hz",
-    "p : 唇共振周波数の終了値(Hz) default=440Hz",
+    "p : 唇共振周波数の終了値(Hz) default=-s と同じ(唇の周波数は一定)",
     "a : アタック時間を指定(s)(この間に0->Pまで呼気圧が増大する)default=0.0",
     "S : 出力振幅の限界値の係数(限界=PxS Pa)",
     "A : 唇バネの角度を指定する。0°なら前後方向,90°なら垂直方向のバネとなる",
@@ -579,6 +579,7 @@ int main( int argc, char* argv[])
     strcpy(outname,"");
 
     parse_opt(argc,argv);
+    if( fp <= 0.0 ) fp = fs;
     fname = argv[optind];
 
     fin = fopen(fname,"r");

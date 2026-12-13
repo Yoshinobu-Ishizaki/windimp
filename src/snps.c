@@ -17,7 +17,7 @@
 #include <getopt.h>
 #include <string.h>
 
-#define LOGGING
+/* #define LOGGING */ /* writes a large log of every time step */
 
 extern int optind;
 extern char* optarg;
