@@ -179,5 +179,14 @@ def _(mo, names, os, part, path, plt, ss):
     return
 
 
+@app.cell
+def _(mo, os, path):
+    # playable.py: playable range and the pitch of f' against the equal-tempered note
+    _png = path("playable.png")
+    mo.stop(not os.path.exists(_png), mo.md("`playable.py` を実行すると、発音可能範囲の図がここに出ます。"))
+    mo.vstack([mo.md("## 発音可能範囲(playable.py)\n縦軸の音の高さは a′ = 442 Hz の平均律からのセント。"), mo.image(_png)])
+    return
+
+
 if __name__ == "__main__":
     app.run()

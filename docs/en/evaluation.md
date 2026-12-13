@@ -52,6 +52,34 @@ The lip of each `blow -R` sweep is the same for all instruments (the lowest
   of the 5th resonance (1345 to 2418 Pa) but narrows those of the 6th to 9th
   (6th: 1560 to 1053 Pa), and makes the hysteresis loops smaller.
 
+### 3.0 Playable range (mouth pressure with a fixed lip)
+
+With slower sweeps the pressure where a decrescendo stops and where a
+crescendo starts both approach the `lipstab` threshold (6th, s = 0: 8 s round
+trip 607 / 1172 Pa, 96 s 734 / 922 Pa, threshold 777 Pa): this lip model has
+no hysteresis within a partial, the `hyst` of an 8 s sweep is the time the
+oscillation takes to grow or decay, and the pitch follows the same curve up
+and down.  The hysteresis is between partials.
+
+So the **playable range** with a fixed lip is taken from the `lipstab`
+threshold up to the pressure where a slow crescendo (100 → 4000 Pa in 32 s)
+leaves the partial (`playable.py`, 2-3 minutes; the upper end changes by only
+5 % between 8 s and 96 s sweeps).
+
+![playable range and the pitch of f'](../images/evaluation_playable.png)
+
+| range [dB] | 4th Bb3 | 5th D4 | 6th F4 | 7th Ab4 | 8th Bb4 | 9th C5 | 10th D5 | 11th E5 |
+|---|---|---|---|---|---|---|---|---|
+| s = −1 | 16.3 | 11.2 | 10.3 | 9.2 | 7.6 | 6.4 | 5.7 | 5.9 |
+| s = 0 | 16.1 | 12.1 | 9.9 | 8.7 | 7.5 | 6.4 | 5.6 | 5.9 |
+| s = 1.75 | 17.1 | 13.4 | 9.3 | 8.8 | 7.4 | 6.2 | 5.4 | 5.4 |
+| s = 3 | 18.2 | 14.0 | 8.9 | 8.6 | 7.4 | 6.1 | 5.1 | 5.1 |
+
+A bulging mouthpipe widens the range of the 4th and 5th and narrows it from
+the 6th up.  The pitch of f' (cents from the equal-tempered F4 = 350.82 Hz,
+a' = 442 Hz) rises from about −50 cents at the onset to +125 cents at 2500 Pa
+with the lip fixed.
+
 ### 3.1 How the lip parameters act (2nd to 12th resonance)
 
 From a base setting per partial (`-A 60 -g 1`, the other lip options at the
