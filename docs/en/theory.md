@@ -205,9 +205,17 @@ input end) always reads $20\log_{10} 0.02 = -33.98$ dB (see
   $h(t_n) = \Delta f \sum_k Z_k e^{i 2\pi f_k t_n}$ (the sum over both
   sides of the spectrum, $\Delta f$ the frequency step), a discrete form of
   $h(t) = \int Z(f) e^{i 2\pi f t} df$; `-d` first multiplies by
-  $i\omega$ to obtain the derivative.  `impls2imp` performs the forward
+  $i\omega$ to obtain the derivative.  The taper smears the spike at
+  $t = 0$ (the frequency-independent resistance) over a few samples on both
+  sides, and the inverse transform is periodic, so the part before $t = 0$
+  lands at the end of the response.  A response is causal: the sum of the
+  last 8 samples is added to $h(0)$ and they are set to 0, which keeps the
+  area and so the impedance at low frequencies (up to 1.7.1 that part stayed
+  and echoed a sharp transient in `blow` once per response length, 0.4 s).
+  `impls2imp` performs the forward
   transform, multiplies by the time step $\Delta t$ and divides by the same
-  taper, so that the round trip gives back the impedance.  (Up to 1.3.1 the
+  taper, so that the round trip gives back the impedance (apart from the part moved to
+  $h(0)$: at 44100 Hz below 0.02 % of the largest $|Z|$ up to 2 kHz, at 4000 Hz 1-5 %).  (Up to 1.3.1 the
   factor $\Delta f$ was missing in `imp2impls`, and `impls2imp` returned twice
   the impedance.)
 * **Driver's response** (`imp2drsp`): for each frequency $f_i$ the mean of the

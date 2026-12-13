@@ -7,6 +7,8 @@ static char vcid[] = "$Id: imp2impls.c 3 2013-08-03 07:37:16Z yoshinobu $";
 #endif /* lint */
 
 #include "kutils.h"
+
+#define CAUSAL_TAIL 8 /* samples at the end that belong to t < 0 */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -180,6 +182,21 @@ int main( int argc,char* argv[])
 	   step df = xl[1].  Up to 1.3.1 this factor was missing, so the
 	   response (and the coupling of the bore in blow etc.) was too small
 	   by df and depended on the step of calcimp -s. */
+
+	/* The low-pass filter smears the spike at t = 0 over a few samples
+	   to both sides; the inverse FFT is periodic, so the part before
+	   t = 0 lands at the end of the response.  A response is causal:
+	   that part is moved to t = 0 (its sum is added to h(0)), which keeps
+	   its area and so the impedance at low frequencies, and the end is
+	   set to 0.  Up to 1.7.1 it stayed and echoed a sharp transient once per
+	   response length in blow. */
+	if( count*2 > 4*CAUSAL_TAIL ){
+	    unsigned long n2 = count*2, k;
+	    for( k = 1; k <= CAUSAL_TAIL; k++ ){
+		tm[0] += tm[n2 - k];
+		tm[n2 - k] = 0.0;
+	    }
+	}
 
 	printf("time,response\n");
 	for( i = 0; i < count * 2 ; i++ ){

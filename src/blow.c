@@ -11,7 +11,7 @@
 #include <string.h>
 #include <math.h>
 
-#define LOGGING
+/* #define LOGGING */ /* writes a large log of every time step */
 
 extern int optind;
 extern char* optarg;
@@ -33,7 +33,7 @@ double nLip = 0.01;
 double QLip = 10.0;
 double ts = 0.2;
 double fs = 440.0;
-double fp = 440.0;
+double fp = 0.0; /* 0: same as fs (a fixed lip) */
 double scalefactor = 1.0;
 double sprng_angle = 45.0;
 double xmax = 0.0; /* 0.8E-3; */
@@ -46,6 +46,18 @@ double duffing = 0.0; /* これ以下だと振動が無くなる */
 double target_freq = 0.0; /* -F: search lip parameters for this frequency */
 double target_tol = 30.0; /* -T: accepted deviation in cents */
 int angle_set = 0, gap_set = 0; /* -A / -g given: keep them in the search */
+/* -K: mouth pressure schedule (t,P rows, linear between them) */
+int nsched = 0;
+double *sched_t = NULL, *sched_P = NULL;
+/* -L: hold the sounding frequency by adjusting the lip frequency */
+double lock_freq = 0.0;
+char lock_log[256] = "";
+char lock_par = 's'; /* -j: the parameter -L corrects */
+double window_f0( const double* x, unsigned long start, unsigned long n,
+		  double target, double* rms );
+double Pramp = 0.0; /* -R: mouth pressure at the middle of a triangular sweep */
+char* map_pressures = NULL; /* -M: list of mouth pressures for the map */
+double map_step = 10.0; /* -c: lip frequency step of the map (cents) */
 int quiet = 0; /* no progress messages (during the search) */
 
 static char* message[] = {
@@ -77,7 +89,7 @@ static char* message[] = {
     "    default=0mm。0を指定すると線形バネとして扱う。0.8mmぐらいが推奨",
     "t : 計算する時間間隔(s) default=0.2sec",
     "s : 唇共振周波数の初期値(Hz) default=440Hz",
-    "p : 唇共振周波数の終了値(Hz) default=440Hz",
+    "p : 唇共振周波数の終了値(Hz) default=-s と同じ(唇の周波数は一定)",
     "a : アタック時間を指定(s)(この間に0->Pまで呼気圧が増大する)default=0.0",
     "S : 出力振幅の限界値の係数(限界=PxS Pa)",
     "A : 唇バネの角度を指定する。0°なら前後方向,90°なら垂直方向のバネとなる",
@@ -91,18 +103,74 @@ static char* message[] = {
     "    (-A,-g を指定するとその値に固定して探す。-s,-p は無視される)。",
     "    -T 以内で鳴る組み合わせが無ければ、最も近い結果を表示して終了コード 1 で終わる",
     "T : -F で許すずれ(セント) default=30",
+    "K : 口腔内圧の時間変化のファイル(各行 t,P。行の間は直線、最後の行の後は一定)。",
+    "    -P、-R、-a より優先する",
+    "L : 音の高さを L(Hz)に保つ。20 ms ごとに直近 40 ms の音の高さを測り、唇の共振周波数",
+    "    (-s が初期値)を直す(1 回に 2 % まで)。測った音の高さが L から 150 セント以上",
+    "    離れている(別の倍音)か鳴っていないときは直さない。負の値なら直さずに -l の記録だけ書く",
+    "j : -L で直すパラメータ: s(唇の共振周波数、既定)、g、Q、H",
+    "l : -L の記録を書くファイル(各行 t,P,flip,f,cents,prms,par。par は -j のパラメータの値)",
+    "R : 口腔内圧を -P から R(Pa)まで直線的に上げ、また -P まで下げる(-t の前半と",
+    "    後半)。クレッシェンドとデクレッシェンドの計算に使う(-a は無視される)",
+    "M : 吹奏マップ。カンマ区切りの口腔内圧(Pa)ごとに、唇共振周波数を -s から -p まで",
+    "    -c セント刻みで変えて -t 秒ずつ計算し、音声ファイルの代わりに表を標準出力に書く:",
+    "      P,flip,f,n,cents,prms,gain",
+    "    f は定常に鳴った音の周波数(鳴らない・定常でなければ空)、n はインパルス応答から",
+    "    求めた何番目の共鳴に近いか、cents はその共鳴からのずれ、prms は後半の音圧の",
+    "    実効値(Pa)、gain = prms/P(鳴りやすさ)。最後に # で始まる行で、圧力と共鳴ごとの",
+    "    要約 P,n,fres,count,lip_width,cents_lo,cents_hi,width,gain_max,gain_mean を書く",
+    "    (count: 鳴った唇周波数の数、lip_width: その幅(セント、発音可能範囲)、",
+    "    cents_lo/hi, width: 唇周波数が連続する最も長い区間で鳴った音の高さの範囲)",
+    "c : -M での唇共振周波数の刻み(セント) default=10",
     "",
     "<impulse resp> : imp2implsで作成されたインパルス応答データ",
     "  このデータの時間刻みが計算の時間刻みとして使われる",
     NULL
 };
 
+static void read_sched( const char* fname )
+{
+    FILE* fp_s = fopen(fname,"r");
+    char buf[256];
+    double t, P;
+    int cap = 0;
+    if( fp_s == NULL ){
+	fprintf(stderr,"cant open %s\n",fname);
+	exit(255);
+    }
+    while( fgets(buf,sizeof(buf),fp_s) ){
+	if( sscanf(buf,"%lf,%lf",&t,&P) != 2 ) continue;
+	if( nsched == cap ){
+	    cap = cap ? 2*cap : 64;
+	    sched_t = realloc(sched_t,sizeof(double)*cap);
+	    sched_P = realloc(sched_P,sizeof(double)*cap);
+	}
+	sched_t[nsched] = t; sched_P[nsched] = P; nsched++;
+    }
+    fclose(fp_s);
+    if( nsched == 0 ){
+	fprintf(stderr,"no t,P rows in %s\n",fname);
+	exit(255);
+    }
+}
+
+static double sched_at( double t )
+{
+    int k;
+    if( t <= sched_t[0] ) return sched_P[0];
+    for( k = 1; k < nsched; k++ )
+	if( t <= sched_t[k] )
+	    return sched_P[k-1] + (sched_P[k] - sched_P[k-1])
+		*(t - sched_t[k-1])/(sched_t[k] - sched_t[k-1]);
+    return sched_P[nsched-1];
+}
+
 void parse_opt(int argc,char* argv[])
 {
     int c;
 
     while( ( c = getopt(argc,argv,
-			"hvo:S:P:H:D:W:C:n:Q:x:y:Y:t:s:p:a:A:N:g:F:T:")) != EOF ){
+			"hvo:S:P:H:D:W:C:n:Q:x:y:Y:t:s:p:a:A:N:g:F:T:M:c:R:K:L:l:j:")) != EOF ){
 	switch(c){
 	case 'h':
 	    usage(message);
@@ -177,6 +245,31 @@ void parse_opt(int argc,char* argv[])
 	case 'N':
 	    conv_num = atol(optarg);
 	    break;
+	case 'M':
+	    map_pressures = optarg;
+	    break;
+	case 'c':
+	    map_step = atof(optarg);
+	    break;
+	case 'R':
+	    Pramp = atof(optarg);
+	    break;
+	case 'K':
+	    read_sched(optarg);
+	    break;
+	case 'L':
+	    lock_freq = atof(optarg);
+	    break;
+	case 'j':
+	    lock_par = optarg[0];
+	    if( strchr("sgQH",lock_par) == NULL ){
+		fprintf(stderr,"-j takes s, g, Q or H\n");
+		exit(255);
+	    }
+	    break;
+	case 'l':
+	    strncpy(lock_log,optarg,sizeof(lock_log)-1);
+	    break;
 	}
     }
 }
@@ -226,14 +319,140 @@ double* read_ires(FILE *in,double* delta, unsigned long *num)
 }
 
 /*
+ * Fast convolution p[i] = sum_j h[j] u[i-j] computed sample by sample
+ * (u[i] is known only after p[i-1]): the first PC_B taps directly, the
+ * rest by uniformly partitioned overlap-save FFT convolution, whose blocks
+ * use only input blocks that are already complete.  About 30 times faster
+ * than the direct sum for an impulse response of 0.4 s at 44100 Hz.
+ */
+#define PC_B 128            /* block length */
+#define PC_N (2*PC_B)       /* FFT length */
+
+typedef struct {
+    const double *h;
+    unsigned long n;        /* taps */
+    int nb;                 /* tail blocks (h[PC_B*k ...], k = 1..nb) */
+    double *Hr, *Hi;        /* spectra of the tail blocks, nb*PC_N */
+    double *Xr, *Xi;        /* ring of input spectra, nb*PC_N */
+    int xpos;               /* ring index of the newest input spectrum */
+    unsigned long nx;       /* input spectra made so far */
+    double tail[PC_B];      /* tail part of the current output block */
+    double cosw[PC_N/2], sinw[PC_N/2];
+} pconv;
+
+static void pc_fft( const pconv* c, double* re, double* im, int inverse )
+{
+    int i, j, k, len;
+    for( i = 1, j = 0; i < PC_N; i++ ){ /* bit reversal */
+	int bit = PC_N >> 1;
+	for( ; j & bit; bit >>= 1 ) j ^= bit;
+	j ^= bit;
+	if( i < j ){
+	    double t = re[i]; re[i] = re[j]; re[j] = t;
+	    t = im[i]; im[i] = im[j]; im[j] = t;
+	}
+    }
+    for( len = 2; len <= PC_N; len <<= 1 ){
+	int step = PC_N/len;
+	for( i = 0; i < PC_N; i += len ){
+	    for( k = 0; k < len/2; k++ ){
+		double wr = c->cosw[k*step], wi = inverse ? c->sinw[k*step] : -c->sinw[k*step];
+		int a = i + k, b = i + k + len/2;
+		double tr = re[b]*wr - im[b]*wi, ti = re[b]*wi + im[b]*wr;
+		re[b] = re[a] - tr; im[b] = im[a] - ti;
+		re[a] += tr; im[a] += ti;
+	    }
+	}
+    }
+}
+
+static void pc_init( pconv* c, const double* h, unsigned long n )
+{
+    int k, i;
+    memset(c,0,sizeof(*c));
+    c->h = h; c->n = n;
+    for( i = 0; i < PC_N/2; i++ ){
+	c->cosw[i] = cos(PI2*i/PC_N); c->sinw[i] = sin(PI2*i/PC_N);
+    }
+    c->nb = ( n > PC_B ) ? (int)((n - PC_B + PC_B - 1)/PC_B) : 0;
+    if( c->nb == 0 ) return;
+    c->Hr = calloc((size_t)c->nb*PC_N,sizeof(double));
+    c->Hi = calloc((size_t)c->nb*PC_N,sizeof(double));
+    c->Xr = calloc((size_t)c->nb*PC_N,sizeof(double));
+    c->Xi = calloc((size_t)c->nb*PC_N,sizeof(double));
+    for( k = 0; k < c->nb; k++ ){
+	double *r = c->Hr + (size_t)k*PC_N, *im = c->Hi + (size_t)k*PC_N;
+	for( i = 0; i < PC_B; i++ ){
+	    unsigned long j = (unsigned long)(k+1)*PC_B + i;
+	    r[i] = ( j < n ) ? h[j] : 0.0;
+	}
+	pc_fft(c,r,im,0);
+    }
+    c->xpos = -1;
+}
+
+static void pc_free( pconv* c )
+{
+    free(c->Hr); free(c->Hi); free(c->Xr); free(c->Xi);
+}
+
+/* p[i] for the input u[0..i] (u[i] already stored) */
+static double pc_step( pconv* c, const double* u, unsigned long i )
+{
+    unsigned long r = i % PC_B, j, mm;
+    double p = 0.0;
+    int k;
+
+    if( c->nb > 0 && r == 0 ){
+	/* tail of output block m = i/PC_B: sum_k H_k X_{m-k}, k = 1..nb */
+	double Yr[PC_N], Yi[PC_N];
+	memset(Yr,0,sizeof(Yr)); memset(Yi,0,sizeof(Yi));
+	for( k = 1; k <= c->nb && (unsigned long)k <= c->nx; k++ ){
+	    int q = ((c->xpos - (k-1)) % c->nb + c->nb) % c->nb;
+	    const double *hr = c->Hr + (size_t)(k-1)*PC_N, *hi = c->Hi + (size_t)(k-1)*PC_N;
+	    const double *xr = c->Xr + (size_t)q*PC_N, *xi = c->Xi + (size_t)q*PC_N;
+	    int f;
+	    for( f = 0; f < PC_N; f++ ){
+		Yr[f] += hr[f]*xr[f] - hi[f]*xi[f];
+		Yi[f] += hr[f]*xi[f] + hi[f]*xr[f];
+	    }
+	}
+	pc_fft(c,Yr,Yi,1);
+	for( j = 0; j < PC_B; j++ ) c->tail[j] = Yr[PC_B + j]/PC_N;
+    }
+    mm = MIN(i+1, MIN(c->n, PC_B));
+    for( j = 0; j < mm; j++ ) p += c->h[j]*u[i-j];
+    if( c->nb > 0 ){
+	p += c->tail[r];
+	if( r == PC_B-1 ){ /* input block complete: X = FFT([prev, this]) */
+	    double *xr, *xi;
+	    unsigned long b0 = i + 1 - PC_B;
+	    c->xpos = (c->xpos + 1) % c->nb;
+	    xr = c->Xr + (size_t)c->xpos*PC_N; xi = c->Xi + (size_t)c->xpos*PC_N;
+	    for( j = 0; j < PC_B; j++ ){
+		xr[j] = ( b0 >= PC_B ) ? u[b0 - PC_B + j] : 0.0;
+		xr[PC_B + j] = u[b0 + j];
+	    }
+	    memset(xi,0,PC_N*sizeof(double));
+	    pc_fft(c,xr,xi,0);
+	    c->nx++;
+	}
+    }
+    return p;
+}
+
+/*
  * calculate blew sound 
  */
 double* calc_blow(double *ires ,unsigned long nires)
 {
-    unsigned long i,j,rate,done=0;
+    unsigned long i,rate,done=0;
     double *pl,*ul;
-    double x,y,p,u,mm,x1,x2,y1,y2,mL,kL,f,Cs,T,kx,ky,sa,Tx,Ty,now;
+    double x,y,p,u,x1,x2,y1,y2,mL,kL,f,Cs,T,kx,ky,sa,Tx,Ty,now;
     double P;
+    pconv pc;
+    unsigned long lock_ctl = 0, lock_win = 0;
+    FILE* lockfp = NULL;
 
 #ifdef LOGGING
     FILE* logfile;
@@ -244,6 +463,7 @@ double* calc_blow(double *ires ,unsigned long nires)
     max_count = ts/dt;
     pl = malloc( sizeof(double) * max_count );
     ul = malloc( sizeof(double) * max_count );
+    pc_init(&pc,ires,nires);
     if( pl == NULL || ul == NULL ){
 	fprintf(stderr,"cant assign memory\n");
 	exit(255);
@@ -260,6 +480,18 @@ double* calc_blow(double *ires ,unsigned long nires)
     Tx = mL + nLip*dt + kx*dt*dt;
     Ty = mL + nLip*dt + ky*dt*dt;
     Cs = PI*CDia*CDia/4;
+    if( lock_freq != 0 ){
+	lock_ctl = (unsigned long)(0.02/dt + 0.5);
+	lock_win = (unsigned long)(0.04/dt + 0.5);
+	if( strlen(lock_log) > 0 ){
+	    lockfp = fopen(lock_log,"w");
+	    if( lockfp == NULL ){
+		fprintf(stderr,"cant open %s\n",lock_log);
+		exit(255);
+	    }
+	    fprintf(lockfp,"t,P,flip,f,cents,prms,par\n");
+	}
+    }
 
     for(i = 0 ; i < max_count ; i++){
 	if( i == 0 ){
@@ -279,9 +511,56 @@ double* calc_blow(double *ires ,unsigned long nires)
 	    P = Pb*now/attack_time;
 	else
 	    P = Pb;
+	if( nsched > 0 )
+	    P = sched_at(now);
+	else if( Pramp > 0 ){ /* -R: Pb -> Pramp -> Pb, linear, over ts */
+	    double half = ts/2;
+	    P = ( now < half ) ? Pb + (Pramp - Pb)*now/half
+		: Pramp + (Pb - Pramp)*(now - half)/half;
+	}
 
 	/* LOOP */
-	if( fs != fp ){
+	/* -L: like a player listening, correct the lip toward the pitch */
+	if( lock_freq != 0 && i >= lock_win && i % lock_ctl == 0 ){
+	    double lf = fabs(lock_freq), rms, f0 = window_f0(pl, i - lock_win, i, lf, &rms);
+	    double c = ( f0 > 0 ) ? 1200*log2(f0/lf) : 0.0;
+	    if( lock_freq > 0 && f0 > 0 && fabs(c) < 150 ){
+		/* a step against the error, from the rough sensitivity of the
+		   pitch to each parameter, limited per correction */
+		double d;
+		switch( lock_par ){
+		case 'g': /* a wider rest opening lowers the pitch (~ -250 cents/mm) */
+		    d = c/300.0; if( d > 0.02 ) d = 0.02; if( d < -0.02 ) d = -0.02;
+		    y0Lip += d*0.001;
+		    if( y0Lip < 0 ) y0Lip = 0;
+		    break;
+		case 'Q': /* a higher Q lowers the pitch (~ -30 cents per unit) */
+		    d = c/40.0; if( d > 0.2 ) d = 0.2; if( d < -0.2 ) d = -0.2;
+		    QLip += d;
+		    if( QLip < 0.5 ) QLip = 0.5;
+		    break;
+		case 'H': /* a taller lip raises the pitch (~ +25 cents/mm) */
+		    d = -c/30.0; if( d > 0.05 ) d = 0.05; if( d < -0.05 ) d = -0.05;
+		    HLip += d*0.001;
+		    if( HLip < 0.0002 ) HLip = 0.0002;
+		    break;
+		default: { /* the lip frequency */
+		    double k = lf/f0;
+		    if( k > 1.02 ) k = 1.02;
+		    if( k < 0.98 ) k = 0.98;
+		    f *= k;
+		}
+		}
+		mL = nLip*QLip/PI2/f;
+		kL = nLip*QLip*PI2*f;
+	    }
+	    if( lockfp )
+		fprintf(lockfp,"%.3f,%.1f,%.3f,%.3f,%.2f,%.2f,%.4f\n",now,P,f,f0,
+			f0 > 0 ? c : 0.0,rms,
+			lock_par == 'g' ? y0Lip*1000 : lock_par == 'Q' ? QLip
+			: lock_par == 'H' ? HLip*1000 : f);
+	}
+	if( fs != fp && lock_freq <= 0 ){ /* also with -L negative */
 	    f = fs + (fp-fs)*now/ts;
 	    mL = nLip*QLip/PI2/f;
 	    kL = nLip*QLip*PI2*f;
@@ -335,12 +614,7 @@ double* calc_blow(double *ires ,unsigned long nires)
 #endif
 	
 	ul[i] = u;
-	mm = MIN((i+1),nires);
-	
-	for( p = 0.0, j = 0 ; j < mm; j++ ){
-	    p += ires[j]*ul[i-j];
-	}
-	p *= dt;
+	p = pc_step(&pc,ul,i)*dt;
 
 	pl[i] = p;
 
@@ -359,6 +633,8 @@ double* calc_blow(double *ires ,unsigned long nires)
     fclose(logfile);
 #endif
     free(ul);
+    pc_free(&pc);
+    if( lockfp ) fclose(lockfp);
     return pl;
 }
 
@@ -566,6 +842,122 @@ int16* double_to_int16( double* data, double sf,unsigned long num )
     return out;
 }
 
+/*
+ * -M: blowing map.  For each mouth pressure and lip frequency the sound is
+ * calculated; its frequency (when steady), the nearest resonance of the
+ * bore, and the gain prms/P are written as a table, then a summary per
+ * pressure and resonance.
+ */
+typedef struct { double P, flip, f, cents, prms; int n; } map_row;
+
+static int find_resonances( double* ires, unsigned long nires, double** res )
+{
+    double fmax = 0.4/dt, f, *mag;
+    int nf, i, np = 0;
+    unsigned long k;
+
+    if( fmax > 2000.0 ) fmax = 2000.0;
+    nf = (int)fmax;
+    mag = malloc(sizeof(double)*(nf+1));
+    *res = malloc(sizeof(double)*(nf+1));
+    for( i = 0; i <= nf; i++ ){
+	double re = 0, im = 0, c = 1, sn = 0, c1, s1, t;
+	f = i;
+	c1 = cos(PI2*f*dt); s1 = -sin(PI2*f*dt);
+	for( k = 0; k < nires; k++ ){
+	    re += ires[k]*c; im += ires[k]*sn;
+	    t = c*c1 - sn*s1; sn = c*s1 + sn*c1; c = t;
+	}
+	mag[i] = hypot(re,im);
+    }
+    /* a resonance is the largest |Z| within +-20 Hz (the truncated
+       response has small ripples) */
+    for( i = 21; i < nf; i++ ){
+	int j, top = 1;
+	for( j = i-20; j <= i+20 && top; j++ )
+	    if( j >= 0 && j <= nf && j != i && mag[j] > mag[i] ) top = 0;
+	if( top ) (*res)[np++] = i;
+    }
+    free(mag);
+    return np;
+}
+
+static void blow_map( double* ires, unsigned long nires )
+{
+    double *res, *pl, flip, f0 = fs, f1 = fp, P;
+    char *list = strdup(map_pressures), *tok;
+    int np, nrow = 0, cap = 256, i, j, k;
+    map_row *row = malloc(sizeof(map_row)*cap);
+
+    if( f1 < f0 ) f1 = f0;
+    np = find_resonances(ires,nires,&res);
+    quiet = 1;
+    printf("P,flip,f,n,cents,prms,gain\n");
+    for( tok = strtok(list,","); tok; tok = strtok(NULL,",") ){
+	P = atof(tok);
+	if( P <= 0 ) continue;
+	Pb = P;
+	for( i = 0; ; i++ ){
+	    map_row r;
+	    flip = f0*pow(2.0,i*map_step/1200.0);
+	    if( flip > f1*1.000001 ) break;
+	    fs = fp = flip;
+	    pl = calc_blow(ires,nires);
+	    r.P = P; r.flip = flip; r.n = 0; r.cents = 0; r.prms = 0;
+	    r.f = measure_f0(pl,max_count,flip);
+	    if( r.f > 0 ){
+		unsigned long a = max_count/2, m;
+		double mean = 0, var = 0, best = 1e30;
+		for( m = a; m < max_count; m++ ) mean += pl[m];
+		mean /= (max_count - a);
+		for( m = a; m < max_count; m++ ) var += (pl[m]-mean)*(pl[m]-mean);
+		r.prms = sqrt(var/(max_count - a));
+		for( k = 0; k < np; k++ ){
+		    double c = 1200*log2(r.f/res[k]);
+		    if( fabs(c) < best ){ best = fabs(c); r.n = k+1; r.cents = c; }
+		}
+		printf("%g,%.3f,%.3f,%d,%.1f,%.2f,%.5f\n",P,flip,r.f,r.n,r.cents,
+		       r.prms,r.prms/P);
+	    }else
+		printf("%g,%.3f,,,,,\n",P,flip);
+	    fflush(stdout);
+	    free(pl);
+	    if( nrow == cap ){ cap *= 2; row = realloc(row,sizeof(map_row)*cap); }
+	    row[nrow++] = r;
+	}
+    }
+
+    printf("# P,n,fres,count,lip_width,cents_lo,cents_hi,width,gain_max,gain_mean\n");
+    for( i = 0; i < nrow; ){
+	int e = i;
+	while( e < nrow && row[e].P == row[i].P ) e++;
+	for( k = 1; k <= np; k++ ){
+	    int cnt = 0, best_a = -1, best_len = 0, a;
+	    double gmax = 0, gsum = 0, lo = 1e30, hi = -1e30;
+	    for( j = i; j < e; j++ ){
+		if( row[j].n != k ) continue;
+		cnt++;
+		gsum += row[j].prms/row[j].P;
+		if( row[j].prms/row[j].P > gmax ) gmax = row[j].prms/row[j].P;
+	    }
+	    if( cnt == 0 ) continue;
+	    for( j = i; j < e; ){ /* longest contiguous run of flips on k */
+		if( row[j].n != k ){ j++; continue; }
+		for( a = j; j < e && row[j].n == k; j++ );
+		if( j - a > best_len ){ best_len = j - a; best_a = a; }
+	    }
+	    for( j = best_a; j < best_a + best_len; j++ ){
+		if( row[j].cents < lo ) lo = row[j].cents;
+		if( row[j].cents > hi ) hi = row[j].cents;
+	    }
+	    printf("# %g,%d,%.1f,%d,%.0f,%.1f,%.1f,%.1f,%.5f,%.5f\n",row[i].P,k,
+		   res[k-1],cnt,cnt*map_step,lo,hi,hi-lo,gmax,gsum/cnt);
+	}
+	i = e;
+    }
+    free(row); free(res); free(list);
+}
+
 int main( int argc, char* argv[])
 {
     char* fname,*s,header[1024];
@@ -579,6 +971,7 @@ int main( int argc, char* argv[])
     strcpy(outname,"");
 
     parse_opt(argc,argv);
+    if( fp <= 0.0 ) fp = fs;
     fname = argv[optind];
 
     fin = fopen(fname,"r");
@@ -613,6 +1006,10 @@ int main( int argc, char* argv[])
     /* never read past the response (the default 2048 did at 4000 Hz) */
     if( conv_num == 0 || conv_num > ires_num )
       conv_num = ires_num;
+    if( map_pressures != NULL ){
+	blow_map(ires,conv_num);
+	return 0;
+    }
     if( target_freq > 0 ){
 	blow = search_lip(ires,conv_num);
 	if( blow == NULL ){
@@ -630,7 +1027,7 @@ int main( int argc, char* argv[])
 #endif
 
     /* make int16 data */
-    blow16 = double_to_int16( blow, Pb*scalefactor, max_count );
+    blow16 = double_to_int16( blow, (Pramp > Pb ? Pramp : Pb)*scalefactor, max_count );
 
     /* make SoundInfo */
     common.numChannels = 1;

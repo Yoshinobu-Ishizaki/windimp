@@ -10,7 +10,7 @@ inside a copy of [`sample/`](../../sample/), and their output is compared with
 
 | group | tools |
 |-------|-------|
-| [Acoustics](#acoustics) | `calcimp` `calcspd` `imppeak` `imp2drsp` `imp2adm` `imp2corr` `imp2impls` `impls2imp` `resppeak` `blow` `sblow` `sfft` `formant` |
+| [Acoustics](#acoustics) | `calcimp` `calcspd` `imppeak` `imp2drsp` `imp2adm` `imp2corr` `imp2impls` `impls2imp` `resppeak` `blow` `lipstab` `sfft` `formant` |
 | [Mensur utilities](#mensur-utilities) | `menlen` `menvol` `men2xy` `xy2men` `reversemen` `zmen2men` `righthand` |
 | [XY utilities](#xy-utilities) | `reslice` `intrplte` `smoothing` `xysort` |
 
@@ -138,11 +138,10 @@ Peak search for the response files of the old ARSIS measurement system (no
 fit of the table data).  *Not covered by the regression tests* (no `.resp`
 sample is available).
 
-### `blow`, `sblow` — synthesis of a played tone
+### `blow` — synthesis of a played tone
 
 ```text
-blow  [options] impulse.csv
-sblow [options] impulse.csv
+blow [options] impulse.csv
 ```
 
 Convolve the impulse response of [`imp2impls`](#other-impedance-tools) with a
@@ -152,9 +151,8 @@ the input name with `.wav`).  `blow` models the lip as a resonating oscillator
 diameter, `-n` viscosity, `-Q`, `-s/-p` start/end lip frequency, `-a` attack
 time, `-t` duration, `-S` amplitude limit factor, `-A` spring angle, `-g` rest
 opening of the vertical motion in mm, `-F`/`-T` target frequency and tolerance, `-N` convolution length in samples,
-default the whole impulse response); `sblow` is a simpler aperture model (`-u` blowing upward,
-`-p -w -y -a -q -f -c -t -s -n`).  `-o` names the output file.  Both print
-`PROGRAM -h` in full.
+default the whole impulse response).  `-o` names the output file.  `blow -h`
+prints all options.
 
 The sample rate of the sound is that of the impulse response, which is **twice
 the highest frequency** that `calcimp` computed.  The default `calcimp` range
@@ -194,7 +192,8 @@ the note; for example the 8th resonance of a Bb horn at 469.8 Hz sounds within
 about ±20 cents with `-A 70 -g 1.5 -s 560`…`600` or `-A 75 -g 1 -s 600`.
 Some combinations (large `-g`, `-A` near 90) give a high, non-physical squeal
 around 1-1.5 kHz.  A slow sweep from `-s` to `-p` shows which lip frequencies
-lock to which resonance.
+lock to which resonance.  Without `-p` the lip frequency stays at `-s`
+(up to 1.6.0 `-p` defaulted to 440 Hz, so the lip moved towards 440 Hz).
 
 `-F f` chooses the lip parameters for a target frequency: short trials over
 `-A` 45/60/70/75, `-g` 0.5/1/1.5 mm and a lip from 0.6 to 1.4 times `f`, then
@@ -202,13 +201,100 @@ the full sound with the nearest candidates until one stays steady within `-T`
 cents (default 30).  `-A` or `-g` given on the command line are kept fixed.
 It prints the parameters and the frequency of the sound; when nothing sounds,
 it writes no file and exits with status 1 (the lip model or the parameters
-cannot make that note).  At 44100 Hz a search takes about 1-2 minutes, e.g.
+cannot make that note).  At 44100 Hz a search takes a few seconds, e.g.
 `blow -F 469.8 -t 1 horn.csv` found `-A 60 -g 1.5 -s 549.7` (−2 cents) for the
 8th resonance of a Bb horn.
+
+`-R P2` sweeps the mouth pressure linearly from `-P` up to `P2` in the first
+half of `-t` and back down in the second half (a crescendo and decrescendo;
+`-a` is then ignored).  See [evaluation](evaluation.md) for how such sweeps
+measure the dynamic range of a note and the switching between partials
+(the pressure going up to the next one and coming back).
+
+`-K file` takes the mouth pressure from a file of `t,P` rows (linear between
+rows, constant after the last; it overrides `-P`, `-R` and `-a`).  `-L f`
+holds the sounding frequency at `f`, as a player listening: every 20 ms the
+pitch of the last 40 ms is measured and the lip frequency (starting at `-s`)
+is corrected toward it, by at most 2 % at a time; nothing is corrected when
+the sound is silent or more than 150 cents away (another partial).  A
+negative `-L` only measures.  `-j g|Q|H` corrects that parameter instead of
+the lip frequency (`-j s`, the default).  `-l log` writes
+`t,P,flip,f,cents,prms,par` for every measurement (`par`: the value of the
+`-j` parameter).
+
+```sh
+printf '0,1150\n3,1150\n43,4000\n' > ramp.csv
+blow -A 60 -g 1 -K ramp.csv -s 387.8 -L 341.8 -l hold.csv -t 43 -o hold.wav horn.csv
+```
+
+`-M P1,P2,...` writes a blowing map instead of a sound: for each mouth
+pressure and each lip frequency from `-s` to `-p` in `-c` cent steps (default
+10) the sound is calculated for `-t` seconds (1-1.5 s is needed to settle).
+One line `P,flip,f,n,cents,prms,gain` per point: the frequency when the
+second half is steady (empty otherwise), the nearest resonance of the
+impulse response, the distance from it in cents, the rms pressure of the
+second half and `gain = prms/P`, how well the bore turns the mouth pressure
+into sound.  Then a summary per pressure and resonance, starting with `#`:
+`count` lip frequencies sounded this resonance (`lip_width` = count × step in
+cents, the playable range of the lip), `cents_lo`..`cents_hi` (`width`) the
+pitch range over the longest unbroken run of lip frequencies (how far the
+note can be bent at this pressure) and the largest and mean gain.  It takes
+about 0.06 s per point (1.5 s of sound at 44100 Hz); `lipstab` shows where to look.
+
+```sh
+calcimp -m 22050 samplehorn.men && imp2impls samplehorn.imp > horn.csv
+blow -M 1500 -A 60 -g 1 -s 231 -p 320 -c 300 -t 1 horn.csv
+```
 
 ```console
 $ blow -t 0.05 -o out.wav test_impls.csv
 $ blow -t 0.05 test_impls.csv
+```
+
+### `lipstab` — how easily each resonance sounds (linear stability)
+
+`lipstab` linearizes the lip model of `blow` around its static state at the
+mouth pressure P and finds, for each resonance of the input impedance, where a
+small oscillation starts to grow: the loop gain Z·Y/Cs (Y: the small-signal
+flow admittance of the lips) reaches 1 with zero phase.  Each resonance is
+searched only between the midpoints to its neighbours, so every resonance has
+its own threshold, whichever wins.  It takes seconds instead of the minutes
+of a `blow` search.
+
+The lip frequency is swept from `-s` to `-p` in `-c` cent steps.  One line per
+lip frequency and resonance, `flip,n,fres,Pth,fosc,cents,win`: the threshold
+mouth pressure (Pa), the frequency at the threshold, its distance from the
+resonance in cents and 1 when this resonance has the lowest threshold.  Then
+one summary line per resonance, starting with `#`:
+
+| column | meaning |
+|---|---|
+| `Pth_min`, `flip_at_min` | lowest threshold and the lip frequency there: the lower, the easier the note speaks; above this mouth pressure the resonance can sound |
+| `cents_lo`, `cents_hi`, `width` | the pitch (cents from the resonance) over the lip frequencies where this resonance has the lowest threshold of all, i.e. where it wins: the range over which the note can be bent |
+| `sensitivity` | d(log fosc)/d(log flip) in that range: how much the pitch follows the lips |
+| `lip_width` | the width of that range of lip frequencies in cents: how precisely the lips must be set |
+
+Resonances with a threshold above `-P` (default 3000 Pa) are left out.
+Compared with `blow -M` on a Bb horn (`-A 60 -g 1`), the thresholds tell
+which resonances sound at a pressure (the 5th from 601 Pa, the 7th from
+934 Pa, the 9th from 1322 Pa, the 10th from 1733 Pa; `blow -M` found them at
+700, 1000, 1500 and 2000 Pa), and the upper end of the range agrees within
+about 20 cents.  The lower end fits the middle resonances (6th: −84 cents,
+`blow -M` −62 to −74), but for the low resonances it is too low: at higher
+pressure `blow` moves to a higher resonance, which the linear analysis
+cannot see.
+
+The lip options `-H -D -W -C -n -Q -A -g` and their defaults are those of
+`blow`.  `-r rate` uses the time stepping of `blow` at that sample rate
+(backward-difference lip equation and one-sample delay), which raises the
+threshold by about 10 % at 44100 Hz; with `-r 44100` the threshold and the
+frequency agree with `blow` to a few percent (Bb horn, 5th resonance:
+623.6 Pa and 284 Hz, `blow` with a fixed lip starts between 610 and 640 Pa
+at 291 Hz).  `fosc` is the frequency at the threshold; above it the sound
+can move, also to another resonance.
+
+```console
+$ lipstab -A 60 -g 1 -s 150 -p 600 -c 20 samplehorn.imp
 ```
 
 ### `sfft`, `formant`, `wavread` — analysis of sound files
@@ -298,6 +384,6 @@ $ xysort test.xy
 ## Programs that are built but not installed
 
 `make` also builds small programs used for development and experiments:
-`testcdiv`, `specfun_test`, `snps`, `funcptr`,
-`tblow`, `bernoulli`, `vergezrodet`, `wnlr`, `radimp`, `test_imp`, `wavread`,
+`testcdiv`, `specfun_test`, `funcptr`,
+`wnlr`, `radimp`, `test_imp`, `wavread`,
 `notetest` and `polyfittest`.  They are not part of the supported tool set.

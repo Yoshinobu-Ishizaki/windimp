@@ -9,10 +9,18 @@ The original author's wish list is in [src/TODO](src/TODO); its open entries are
 - [ ] **Windows / MinGW build.** Untested. `-D__STRICT_ANSI__` and `--allow-multiple-definition` were removed; build with MSYS2 (README steps), run `make check`, and fix what breaks. Re-test `--enable-sjis` there (only checked on Linux with GCC).
 - [ ] **Sanitizer re-run.** ASan/UBSan and `-ftrivial-auto-var-init=pattern` + `MALLOC_PERTURB_` were last run before the unused-variable cleanup and the sample regeneration (recipes in [docs/en/testing.md](docs/en/testing.md)).
 
+## Playing evaluation (blow, lipstab)
+
+- [ ] **Two-stage lip adjustment.** Check whether the strong parameters (`-A`, `-n` with `-Q`, `-W`, lip frequency; [evaluation 3.1](docs/en/evaluation.md)) can select the partial and then be held, while the medium ones (`-g`, `-Q`, `-H`, mouth pressure) correct the pitch within it (e.g. bring f' to 0 cents over a crescendo).
+- [ ] **Document how to use the lip parameters** of `blow`/`lipstab` (a separate page): what each does physically, which select the partial and which tune the pitch, typical values per register, and recipes.
+- [ ] Playable region in the lip frequency × mouth pressure plane (the range of 3.0 for every lip frequency) and its area as a measure; a 3-D map lip frequency × pressure → sounding frequency.
+- [ ] A lip nonlinearity (`-Y`, contact) that could give hysteresis within a partial, to compare with playing experience.
+- [ ] Compare the measures with instruments whose playing qualities are known.
+
 ## Untested tools
 
 - [ ] **`resppeak`**: needs an ARSIS `.resp` sample and a test. The `abs()` → `fabs()` change (outlier rejection threshold of 10) is unverified.
-- [ ] Development-only programs built by `make` (`snps`, `tblow`, `bernoulli`, …) have no tests.
+- [ ] Development-only programs built by `make` (`funcptr`, `wnlr`, …) have no tests.
 
 ## Robustness bugs seen but not fixed
 
@@ -26,7 +34,7 @@ The original author's wish list is in [src/TODO](src/TODO); its open entries are
 ## Warnings still reported by `-Wall -O2`
 
 - [ ] `-Wunused-but-set-variable` (10 places): remove the variable together with its assignments.
-- [ ] `-Wmaybe-uninitialized` (about 60): mostly `sscanf`-style `x,y` in the blow family and `bernoulli`; initialise at declaration.
+- [ ] `-Wmaybe-uninitialized` (about 60): mostly `sscanf`-style `x,y` in `blow`; initialise at declaration.
 - [ ] `-Wunused-result` for `fread` (`zmensur.c`), `-Wstringop-truncation` (`sfft.c`, `formant.c`), `-Wformat-security` leftovers.
 - [ ] Orphan comments left behind where a variable declaration was removed (`/* ... */` alone on a line in a declaration block).
 - [ ] Try `-Wextra`.
@@ -41,7 +49,7 @@ The original author's wish list is in [src/TODO](src/TODO); its open entries are
 
 - [ ] `sample/test.spd` is in an older format (see [samples](docs/en/samples.md)); regenerate or drop it.
 - [ ] `imp2adm -h` advertises `-a`, which does not exist.
-- [ ] `docs/`: add worked examples for `blow`/`sblow` (needs a listening check) and `righthand` with a real bell profile.
+- [ ] `docs/`: add worked examples for `blow` (needs a listening check) and `righthand` with a real bell profile.
 - [ ] Review the Japanese pages with a native reader (written in the style of the `techdoc` conventions).
 
 ## Carried over from the original `src/TODO`

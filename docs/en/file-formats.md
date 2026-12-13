@@ -107,13 +107,13 @@ time,response
 
 Time in seconds and the real response $h(t)$ (Pa·s/m per second, so that
 $p(t) = \int h(\tau)\,v(t-\tau)\,d\tau$ for the particle velocity $v$ at the
-input).  `blow` and `sblow` read this file; `impls2imp` transforms it back to
+input).  `blow` reads this file; `impls2imp` transforms it back to
 the same impedance.  Files made before 1.4.0 are smaller by the frequency step
 of `calcimp` (2.5 with the default `-s`).
 
 ## Sound files
 
-`blow`, `sblow` and the other synthesis programs write **WAV** (RIFF, 16-bit
+`blow` and the other synthesis programs write **WAV** (RIFF, 16-bit
 PCM, little endian); the sample rate is $1/\Delta t$ of the impulse response,
 rounded to an integer Hz, and the parameters of the run are stored as a
 comment (`LIST`/`INFO`/`ICMT` chunk).  `sfft`, `formant` and `wavread` read
