@@ -209,6 +209,22 @@
 **まとめると**、設計案の比較には、倍音ごとの **発音可能範囲**(`playable.py`)を中心にし、`lipstab` のしきい圧と `blow -M` の gain を添える。
 s による向きが唇で変わらないかを、別の唇で 1 回確かめる(3.0.2 節)。
 
+### 4.1 発音可能範囲と gain の倍音ごとの比較
+
+評価に使う 2 つの指標、発音可能範囲(3.0 節)と gain(`blow -M`)を、倍音ごとに 4 本で並べた。`summary_plot.py` で描く。
+
+![発音可能範囲と gain の倍音ごとの比較](../images/evaluation_summary.png)
+
+図 6. 左上: 発音可能範囲(`-A 60 -g 1`、3.0 節の表と同じ値)。右上: 口腔内圧 2000 Pa での gain(唇の周波数を動かしたときの最大値。3 節の表と同じ値)。
+下段: 元のモデル(s = 1.75)との差。発音可能範囲は dB の差で、灰色の帯は計算の揺らぎ(±0.2 dB)。gain は比の % である。
+第3 倍音は唇の周波数が合っておらず信頼できないので除いた(3.0 節)。gain の第11 は、`blow -M` の唇の周波数の範囲(150〜750 Hz)で、2000 Pa では鳴らないので図にない。
+
+- **発音可能範囲** は、膨らむほど第4・5 で広がり(s = −1 → 3 で第5 は +2.8 dB)、第6・7・9〜11 で狭まる。第8 は揺らぎの帯の中である。
+  向きが倍音の第5 と第6 の間で入れ替わるので、「膨らむと低い音域は吹ける幅が広がり、高い音域は狭まる」とまとめられる。唇を変えても保たれるのは第4・5 と第7・9〜11(3.0.2 節)。
+- **gain** は、第4〜10 のすべてで膨らむほど大きい(s の順に並び、入れ替わりはない)。差は第4・5 で 1〜2 % と小さく、第6・7・10 で大きい(s = −1 → 3 で第7 は +11 %、第10 は +15 %)。
+  多くの倍音で s = −1 と 0、s = 1.75 と 3 がそれぞれ近く、0 と 1.75 の間で大きく変わる。gain はまだ別の唇で確かめていない。
+- つまり、吹込管を膨らませると、高い倍音は「同じ圧でより大きく鳴る」が「その倍音のまま吹ける圧の幅は狭まる」。2 つの指標は高い倍音で逆向きに動くので、両方を並べて見る必要がある。
+
 ## 5. 注意と今後
 
 - **唇モデルは割り切って使う。** 唇は前後と縦のばねを角度 `-A` で配分した簡単なモデル(2 方向の周波数・Q・質量は独立でない)で、人間の唇の再現は目指さない。
@@ -230,6 +246,7 @@ BIN=../../src uv run --with numpy --with matplotlib python playable.py   # 3.0 �
 for n in 4 6 8 10; do CENTER=et BIN=../../src uv run --with numpy --with matplotlib python pitch_center.py $n; done      # 3.0.1 節
 for n in 4 6 8; do CENTER=et BIN=../../src uv run --with numpy --with matplotlib python pitch_center.py $n g; done       # 3.0.1 節(-g)
 BIN=../../src uv run --with numpy --with matplotlib python param_ranges.py   # 3.1 節、3〜4 分
+uv run --with matplotlib python summary_plot.py   # 4.1 節(evaluate.sh と playable.py の結果から)
 # 3.0.2 節: 別の唇の lip_ref を作ってから playable.py(<唇> は空白と - を除いたもの、例 A45g0.5)
 (cd out && ../../../src/lipstab -A 45 -g 0.5 -s 80 -p 1000 -c 5 -r 44100 model202611_Bb_s+1.75.imp > lip_ref_A45g0.5.csv)
 LIP="-A 45 -g 0.5" BIN=../../src uv run --with numpy --with matplotlib python playable.py

@@ -200,6 +200,34 @@ used: it is not definite in this model.  The onset, offset and `hyst` of the
 replaced by the playable range; the lip range of `blow -M`, the level range
 and the pitch range of `blow -R` are noisy.
 
+### 4.1 Playable range and gain per partial
+
+The two measures kept for evaluation, the playable range (3.0) and the gain of
+`blow -M`, side by side for the four instruments (`summary_plot.py`).
+
+![Playable range and gain per partial](../images/evaluation_summary.png)
+
+Top left: the playable range (`-A 60 -g 1`, as in the table of 3.0).  Top
+right: the gain at 2000 Pa mouth pressure (the largest over the lip frequency,
+as in the table of 3).  Bottom: the difference from the original model
+(s = 1.75), in dB for the range (grey: the ±0.2 dB noise) and in % for the
+gain.  The 3rd partial is left out (its lip frequency does not suit it, 3.0);
+the 11th does not sound at 2000 Pa within the lip frequencies of `blow -M`
+(150-750 Hz), so it has no gain.
+
+- The **playable range** widens with the bulge on the 4th and 5th (5th:
+  +2.8 dB from s = -1 to 3) and narrows on the 6th, 7th and 9th-11th; the 8th
+  is within the noise.  Lower partials gain room, higher ones lose it; with
+  other lips this holds for the 4th, 5th, 7th and 9th-11th (3.0.2).
+- The **gain** grows with the bulge on every partial from the 4th to the 10th,
+  always in the order of s: by 1-2 % on the 4th and 5th, more on the 6th, 7th
+  and 10th (7th: +11 %, 10th: +15 % from s = -1 to 3).  On most partials
+  s = -1 and 0 are close, and so are 1.75 and 3.  The gain has not been
+  checked with other lips yet.
+- So a bulging mouthpipe makes the higher partials louder for the same
+  pressure but narrows the pressure range they hold: the two measures move
+  in opposite ways there, and both are needed.
+
 ## 5. Caveats
 
 - The lip model is kept simple on purpose (two springs set by one angle
@@ -223,6 +251,7 @@ BIN=../../src uv run --with numpy --with matplotlib python playable.py   # 3.0
 for n in 4 6 8 10; do CENTER=et BIN=../../src uv run --with numpy --with matplotlib python pitch_center.py $n; done      # 3.0.1
 for n in 4 6 8; do CENTER=et BIN=../../src uv run --with numpy --with matplotlib python pitch_center.py $n g; done       # 3.0.1 (-g)
 BIN=../../src uv run --with numpy --with matplotlib python param_ranges.py   # 3.1
+uv run --with matplotlib python summary_plot.py   # 4.1 (from evaluate.sh and playable.py)
 # 3.0.2: lip_ref of another lip (<lip> = the options without spaces and -), then playable.py
 (cd out && ../../../src/lipstab -A 45 -g 0.5 -s 80 -p 1000 -c 5 -r 44100 model202611_Bb_s+1.75.imp > lip_ref_A45g0.5.csv)
 LIP="-A 45 -g 0.5" BIN=../../src uv run --with numpy --with matplotlib python playable.py
