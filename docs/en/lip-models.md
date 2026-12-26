@@ -1,0 +1,93 @@
+# Lip models: windimp and the one-degree-of-freedom outward lip
+
+How the lip model of `blow` and `lipstab` relates to the one-degree-of-freedom
+(1-DOF) outward-striking lip used in the literature, how to set windimp close
+to it, and what `lipstab` gives with each setting.  The Japanese page
+[唇モデルの比較](../ja/lip-models.md) has the same content.
+
+## 1. The two models
+
+| | windimp (`blow`, `lipstab`) | 1-DOF outward lip (e.g. Petiot et al.) |
+|---|---|---|
+| motion | front-back $x$ (outward, $+W H (P-p)$) and vertical $y$ (shutter, $-W D (P-p)$), common mass, springs $k\cos A$ and $k\sin A$ | opening $h$ only: $\ddot h + \frac{\omega_l}{Q_l}\dot h + \omega_l^2 (h-h_0) = (P_m - p)/\mu_l$ |
+| rest opening | `-g`, split by the angle: $g\cos A$ front-back, $g\sin A$ vertical | $h_0$ |
+| mass and stiffness | $m = nQ/(2\pi f_s)$, $k = nQ\,2\pi f_s$ ($n$, $Q$ fixed, so $m \propto 1/f_s$, $k \propto f_s$) | surface density $\mu_l$ fixed ($k \propto f_l^2$) |
+| flow | $u = W\sqrt{x^2+y^2}\sqrt{2\lvert P-p\rvert/\rho}$ (divided by the cup area, as the impedance is) | $u = b\,h\sqrt{2(P_m-p)/\rho}$, $u = 0$ for $h < 0$ |
+| resonator | impulse response from `calcimp` + `imp2impls` | measured input impedance (modal fit) |
+| threshold | `lipstab`: linearized loop gain $Z Y / C_s = 1$, per resonance, over a sweep of the lip frequency | linear stability analysis per regime (Velut et al.) |
+
+With `-A 0` the vertical spring vanishes and windimp's lip is the 1-DOF
+outward lip with $h_0 = g$.  The surface density is $\mu = m/(W H)$, so a fixed
+$\mu$ needs $n = \mu W H\,2\pi f_s / Q$ for each lip frequency.
+
+## 2. Thresholds and pitch on `samplehorn.imp`
+
+`lipstab` with `-P 10000` (up to 30000 for the last column), lip frequency 50 to
+1200 Hz in 10 cent steps, other parameters at their defaults ($W = 10$ mm,
+$H = 5$ mm, $Q = 10$, $n = 0.01$, $g = 0.5$ mm).  Pth is `Pth_min` (Pa), and
+"cents" is `cents_lo`, the lowest pitch at the threshold (cents from the
+resonance) over the lip frequencies where the resonance wins.  `cents_hi` is
+left out: for most resonances it is the edge of the search window.
+
+The last column is close to the setting of Petiot et al.: `-A 0 -g 0.5 -Q 5`
+and $n$ for $\mu = 1.3$ kg/m² at each lip frequency (one `lipstab` run per lip
+frequency, section 4).
+
+| n | fres (Hz) | `-A 45` Pth | cents | `-A 0` Pth | cents | 1-DOF, μ = 1.3, Q = 5: Pth | cents |
+|---|---|---|---|---|---|---|---|
+| 3 | 195.0 | 441 | +43 | 335 | +42 | 700 | +65 |
+| 4 | 242.5 | 508 | +49 | 369 | +48 | 910 | +70 |
+| 5 | 310.0 | 680 | +49 | 506 | +47 | 1647 | +68 |
+| 6 | 385.0 | 1028 | +36 | 858 | +34 | 4258 | +44 |
+| 7 | 442.5 | 1425 | +38 | 1306 | +37 | 11649 | +39 |
+| 8 | 500.0 | 1316 | +41 | 1087 | +41 | 6839 | +49 |
+| 9 | 570.0 | 1554 | +38 | 1313 | +38 | 9982 | +38 |
+| 10 | 632.5 | 2096 | +34 | 1948 | +34 | 28047 | – |
+| 11 | 690.0 | 1873 | +37 | 1579 | +37 | 14440 | +37 |
+| 12 | 755.0 | 1770 | +40 | 1380 | +40 | 11479 | +38 |
+| 13 | 820.0 | 1903 | +31 | 1478 | +31 | 13228 | +37 |
+| 14 | 877.5 | 1853 | +34 | 1368 | +34 | 12176 | +30 |
+
+- All three sound above the resonance at the threshold, as an outward valve
+  does.  `-A 45` and `-A 0` give almost the same pitch; the shutter part raises
+  the threshold by 8–38 %.
+- With a fixed surface density the lips get stiffer as $f^2$, and the
+  threshold rises steeply with the resonance (above 10 kPa from the 7th).
+  windimp's $m \propto 1/f$ keeps the high register within about 2 kPa.
+  Which of the two is closer to real lips is not settled here.
+- Up to windimp 1.7.1 `-g` was the vertical opening only, the outward motion
+  was closed at rest, and `-A 0` gave thresholds of a few Pa.
+
+## 3. What can be compared with the papers
+
+The model can be set like theirs (section 1), but not the instrument: the
+papers use measured impedances of Bb trumpets (fitted with 11 modes), which
+are not published.  With a trumpet bore calculated by `calcimp` one can compare
+the pattern over the regimes (the intonation, EFP, and the order of magnitude
+of the thresholds), not the numbers.  For the numbers the impedances or their
+modal parameters are needed.
+
+## 4. Reproducing
+
+```sh
+lipstab -P 10000 -s 50 -p 1200 -c 10 -f 1000 samplehorn.imp        # -A 45
+lipstab -A 0 -P 10000 -s 50 -p 1200 -c 10 -f 1000 samplehorn.imp   # -A 0
+# 1-DOF with a fixed surface density: one run per lip frequency
+for f in $(python3 -c "print(' '.join(f'{50*2**(i/120):.6f}' for i in range(551)))"); do
+  n=$(python3 -c "import math; print(1.3*0.010*0.005*2*math.pi*$f/5)")
+  lipstab -A 0 -g 0.5 -Q 5 -n $n -P 30000 -s $f -p $f -f 1000 samplehorn.imp | tail -n +2 | grep -v '^#'
+done
+```
+
+The rows of the loop are `flip,n,fres,Pth,fosc,cents,win`; Pth is the lowest
+`Pth` of each resonance, and cents the lowest `cents` among the rows with
+`win` = 1.
+
+## References
+
+- J.-F. Petiot, M. Roatta, V. Fréour, K. Arimoto, "Contribution of machine
+  learning and physics-based sound simulations for the characterization of
+  brass instruments", Forum Acusticum 2023.
+- J.-F. Petiot, V. Fréour, K. Arimoto, "Numerical design of a trumpet
+  leadpipe: from the numerical model to the evaluation of the hardware
+  prototype", Forum Acusticum 2025.
