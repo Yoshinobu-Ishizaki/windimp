@@ -48,6 +48,11 @@ frequency, section 4).
 | 13 | 820.0 | 1903 | +31 | 1478 | +31 | 13228 | +37 |
 | 14 | 877.5 | 1853 | +34 | 1368 | +34 | 12176 | +30 |
 
+![Threshold and pitch at the threshold for each resonance](../images/lip_models.png)
+
+The threshold is on a log scale.  The 1-DOF line has no pitch at the 10th
+resonance, which never has the lowest threshold there.
+
 - All three sound above the resonance at the threshold, as an outward valve
   does.  `-A 45` and `-A 0` give almost the same pitch; the shutter part raises
   the threshold by 8–38 %.
@@ -68,6 +73,10 @@ of the thresholds), not the numbers.  For the numbers the impedances or their
 modal parameters are needed.
 
 ## 4. Reproducing
+
+`sample/lipmodels/lip_models.py` runs all three and writes
+`sample/lipmodels/out/lip_models.csv` and the figure above (needs
+matplotlib; `BIN` is the directory of `lipstab`, default the PATH).  By hand:
 
 ```sh
 lipstab -P 10000 -s 50 -p 1200 -c 10 -f 1000 samplehorn.imp        # -A 45
