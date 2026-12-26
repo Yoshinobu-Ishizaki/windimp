@@ -609,6 +609,13 @@ double* calc_blow(double *ires ,unsigned long nires)
 	    y = 0.0;
 	if( ymax != 0 && y > ymax )
 	    y = ymax;
+	/* a direction without a spring does not move (-A 0: outward only,
+	   -A 90: shutter only), as in lipstab; without a spring it would
+	   open freely whenever p > P */
+	if( fabs(kx) <= 1e-12*kL )
+	    x = 0.0;
+	if( fabs(ky) <= 1e-12*kL )
+	    y = 0.0;
 
 	u = WLip/Cs*sqrt( 2/RHO*(x*x+y*y)*fabs(P-p) );
 	if( P < p )

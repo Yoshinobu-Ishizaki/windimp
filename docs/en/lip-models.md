@@ -17,7 +17,9 @@ to it, and what `lipstab` gives with each setting.  The Japanese page
 | threshold | `lipstab`: linearized loop gain $Z Y / C_s = 1$, per resonance, over a sweep of the lip frequency | linear stability analysis per regime (Velut et al.) |
 
 With `-A 0` the vertical spring vanishes and windimp's lip is the 1-DOF
-outward lip with $h_0 = g$.  The surface density is $\mu = m/(W H)$, so a fixed
+outward lip with $h_0 = g$: `lipstab` drops the vertical motion, and `blow`
+holds it shut (likewise the front-back motion at `-A 90`).  What is then left
+to differ from the papers is the mass law and $Q$ (section 2.1).  The surface density is $\mu = m/(W H)$, so a fixed
 $\mu$ needs $n = \mu W H\,2\pi f_s / Q$ for each lip frequency.
 
 ## 2. Thresholds and pitch on `samplehorn.imp`
@@ -29,11 +31,12 @@ $H = 5$ mm, $Q = 10$, $n = 0.01$, $g = 0.5$ mm).  Pth is `Pth_min` (Pa), and
 resonance) over the lip frequencies where the resonance wins.  `cents_hi` is
 left out: for most resonances it is the edge of the search window.
 
-The last column is close to the setting of Petiot et al.: `-A 0 -g 0.5 -Q 5`
+The last column ("Petiot-like", also 1-DOF) is close to the setting of
+Petiot et al.: `-A 0 -g 0.5 -Q 5`
 and $n$ for $\mu = 1.3$ kg/m² at each lip frequency (one `lipstab` run per lip
 frequency, section 4).
 
-| n | fres (Hz) | `-A 45` Pth | cents | `-A 0` Pth | cents | 1-DOF, μ = 1.3, Q = 5: Pth | cents |
+| n | fres (Hz) | `-A 45` Pth | cents | `-A 0` Pth | cents | Petiot-like (μ = 1.3, Q = 5) Pth | cents |
 |---|---|---|---|---|---|---|---|
 | 3 | 195.0 | 441 | +43 | 335 | +42 | 700 | +65 |
 | 4 | 242.5 | 508 | +49 | 369 | +48 | 910 | +70 |
@@ -50,7 +53,7 @@ frequency, section 4).
 
 ![Threshold and pitch at the threshold for each resonance](../images/lip_models.png)
 
-The threshold is on a log scale.  The 1-DOF line has no pitch at the 10th
+The threshold is on a log scale.  The Petiot-like line has no pitch at the 10th
 resonance, which never has the lowest threshold there.
 
 - All three sound above the resonance at the threshold, as an outward valve
@@ -63,6 +66,27 @@ resonance, which never has the lowest threshold there.
 - Up to windimp 1.7.1 `-g` was the vertical opening only, the outward motion
   was closed at rest, and `-A 0` gave thresholds of a few Pa.
 
+### 2.1 Where `-A 0` and the Petiot-like setting differ
+
+Both are the same 1-DOF outward lip; they differ in $Q$ (10 or 5) and in the
+mass law ($m \propto 1/f$ with a fixed $n$, or a fixed $\mu$).  Changing one
+at a time (resonances 3–14):
+
+| setting | Pth (Pa) | pitch (cents) |
+|---|---|---|
+| `-A 0` (Q = 10, $m \propto 1/f$) | 335–1948 | +31 to +48 |
+| `-A 0` with Q = 5 only | 515–7018 | +34 to +70 |
+| `-A 0` with μ = 1.3 kg/m² only (Q = 10) | 250–4540 | +27 to +50 |
+| Petiot-like (both) | 700–28047 | +30 to +70 |
+
+![Threshold and pitch: changing Q and the mass law one at a time](../images/lip_models_breakdown.png)
+
+- The pitch follows $Q$: with $Q = 5$ the 3rd to 5th resonances sound about
+  +70 cents, with $Q = 10$ about +45, whatever the mass law.
+- The thresholds of the high resonances follow the mass law: with a fixed
+  $\mu$ the stiffness grows as $f^2$ and they rise to 4–5 kPa at $Q = 10$.
+  The lower $Q$ multiplies this, so the Petiot-like setting goes past 10 kPa.
+
 ## 3. What can be compared with the papers
 
 The model can be set like theirs (section 1), but not the instrument: the
@@ -74,8 +98,8 @@ modal parameters are needed.
 
 ## 4. Reproducing
 
-`sample/lipmodels/lip_models.py` runs all three and writes
-`sample/lipmodels/out/lip_models.csv` and the figure above (needs
+`sample/lipmodels/lip_models.py` runs all the settings and writes
+`sample/lipmodels/out/lip_models.csv` and the figures above (needs
 matplotlib; `BIN` is the directory of `lipstab`, default the PATH).  By hand:
 
 ```sh

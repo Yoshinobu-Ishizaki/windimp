@@ -7,9 +7,15 @@ Runs lipstab on ../samplehorn.imp for three settings of the lip:
   1dof   outward only with a fixed surface density mu = 1.3 kg/m2 and Q = 5,
          as in Petiot et al. (one run per lip frequency, n = mu W H 2 pi f / Q)
 
-and writes out/lip_models.csv (per resonance: Pth_min in Pa and cents_lo,
-the lowest pitch at the threshold where the resonance wins) and
-out/lip_models.png.
+and, to tell the two differences between A0 and 1dof apart,
+
+  A0Q5   A0 with Q = 5 (windimp's mass law m = nQ / (2 pi f))
+  mu10   1dof with Q = 10 (fixed surface density only)
+
+It writes out/lip_models.csv (per resonance: Pth_min in Pa and cents_lo,
+the lowest pitch at the threshold where the resonance wins),
+out/lip_models.png (A45, A0, 1dof) and out/lip_models_breakdown.png
+(A0, A0Q5, mu10, 1dof).
 
 usage: python3 lip_models.py          needs matplotlib; BIN (environment)
                                       is the directory of lipstab, default PATH
@@ -43,14 +49,14 @@ def summary(args):
     return res
 
 
-def one_dof():
+def one_dof(q):
     """one lipstab run per lip frequency with n for a fixed surface density"""
     rows = collections.defaultdict(list)
     for i in range(551):  # 50 .. 1199 Hz in 10 cent steps
         f = 50 * 2 ** (i / 120)
-        n = MU * W * H * 2 * math.pi * f / Q1
+        n = MU * W * H * 2 * math.pi * f / q
         out = subprocess.run(
-            [LIPSTAB, "-A", "0", "-g", "0.5", "-Q", str(Q1), "-n", f"{n:.6g}",
+            [LIPSTAB, "-A", "0", "-g", "0.5", "-Q", str(q), "-n", f"{n:.6g}",
              "-P", "30000", "-s", f"{f:.6f}", "-p", f"{f:.6f}", "-f", "1000",
              IMP], capture_output=True, text=True, check=True).stdout
         for line in out.splitlines()[1:]:
@@ -70,7 +76,9 @@ def main():
     data = {
         "A45": summary(["-P", "10000", *SWEEP]),
         "A0": summary(["-A", "0", "-P", "10000", *SWEEP]),
-        "1dof": one_dof(),
+        "1dof": one_dof(Q1),
+        "A0Q5": summary(["-A", "0", "-Q", str(Q1), "-P", "30000", *SWEEP]),
+        "mu10": one_dof(10.0),
     }
     with open(os.path.join(OUT, "lip_models.csv"), "w", newline="") as fp:
         w = csv.writer(fp)
@@ -80,23 +88,29 @@ def main():
                 if k in d:
                     w.writerow([k, d[k][0], name, d[k][1],
                                 "" if d[k][2] is None else d[k][2]])
-    plot(data)
+    plot(data, ["A45", "A0", "1dof"], "lip_models.png")
+    plot(data, ["A0", "A0Q5", "mu10", "1dof"], "lip_models_breakdown.png")
 
 
-def plot(data):
+STYLE = {  # categorical slots of the docs palette, one per setting
+    "A45": ("#257de0", "o", "-A 45 (default)"),
+    "A0": ("#f47230", "s", "-A 0: Q = 10, m ∝ 1/f"),
+    "1dof": ("#00a383", "^", "Petiot-like: μ = 1.3 kg/m², Q = 5"),
+    "A0Q5": ("#6a4ce2", "D", "-A 0 with Q = 5 only"),
+    "mu10": ("#8a5a00", "v", "-A 0 with μ = 1.3 kg/m² only"),
+}
+
+
+def plot(data, names, fname):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    style = {  # categorical slots 1-3 of the docs palette, fixed order
-        "A45": ("#257de0", "o", "-A 45 (default)"),
-        "A0": ("#f47230", "s", "-A 0"),
-        "1dof": ("#00a383", "^", "1-DOF, μ = 1.3 kg/m², Q = 5"),
-    }
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(7, 7), sharex=True,
                                    constrained_layout=True)
-    for name, d in data.items():
-        col, mk, label = style[name]
+    for name in names:
+        d = data[name]
+        col, mk, label = STYLE[name]
         ks = [k for k in NS if k in d]
         ax1.plot(ks, [d[k][1] for k in ks], color=col, marker=mk, ms=6,
                  lw=2, label=label)
@@ -118,7 +132,8 @@ def plot(data):
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)
     ax1.legend(frameon=False, fontsize=9)
-    fig.savefig(os.path.join(OUT, "lip_models.png"), dpi=90)
+    fig.savefig(os.path.join(OUT, fname), dpi=90)
+    plt.close(fig)
 
 
 if __name__ == "__main__":
