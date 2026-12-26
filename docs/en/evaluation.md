@@ -8,6 +8,11 @@ repeats the calculation and `explore.py` (a marimo notebook) shows the plots
 and plays the sounds.  The Japanese page [evaluation](../ja/evaluation.md)
 has the same content with more discussion.
 
+The numbers on this page were calculated up to windimp 1.7.1, when `-g` was
+the rest opening of the vertical motion only.  Since then `-g` is split by the
+spring angle (see [tools](tools.md#blow)), so the same options give other
+numbers.
+
 ## 1. Instruments
 
 - **model202611** (Bb, right hand in the bell), a model of

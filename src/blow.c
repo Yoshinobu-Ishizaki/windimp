@@ -38,7 +38,8 @@ double scalefactor = 1.0;
 double sprng_angle = 45.0;
 double xmax = 0.0; /* 0.8E-3; */
 double ymax = 0.0; /* 0.15E-3; */
-double y0Lip = 0.5E-3; /* rest opening of the shutter (vertical) motion */
+double gLip = 0.5E-3; /* rest opening of the lip (-g), split by the spring
+			 angle: g cos A front-back, g sin A vertical */
 double attack_time = 0.0;
 double dt = 0.0; /* jikan kizami */
 unsigned long max_count,conv_num = 0; /* 0: the whole impulse response */
@@ -95,7 +96,9 @@ static char* message[] = {
     "A : 唇バネの角度を指定する。0°なら前後方向,90°なら垂直方向のバネとなる",
     "    (default 45°は等方的唇を仮定していることにもなる。)",
     "N : p=g*u畳み込み積分の点数を指定する default=0 (インパルス応答の全長)",
-    "g : 上下方向(シャッター)の唇の静止時の開き(mm) default=0.5mm",
+    "g : 唇の静止時の開き(mm) default=0.5mm。-A の角度で前後 g*cosA と",
+    "    上下 g*sinA に分け、それぞれのばねがその開きに引き戻す",
+    "    (-A 0 なら前後だけ、-A 90 なら上下だけ)。",
     "    上下方向は アパチュア内の圧力(噴流のベルヌーイ圧 = p)と口腔の P の差",
     "    -W*D*(P-p) で閉じる向きに押される。",
     "F : 目標の発振周波数(Hz)。-A,-g,-s の候補で短い試し吹きをして、",
@@ -217,7 +220,7 @@ void parse_opt(int argc,char* argv[])
 	    duffing = atof(optarg)*0.001;
 	    break;
 	case 'g':
-	    y0Lip = atof(optarg)*0.001;
+	    gLip = atof(optarg)*0.001;
 	    gap_set = 1;
 	    break;
 	case 'F':
@@ -448,7 +451,7 @@ double* calc_blow(double *ires ,unsigned long nires)
 {
     unsigned long i,rate,done=0;
     double *pl,*ul;
-    double x,y,p,u,x1,x2,y1,y2,mL,kL,f,Cs,T,kx,ky,sa,Tx,Ty,now;
+    double x,y,p,u,x1,x2,y1,y2,mL,kL,f,Cs,T,kx,ky,sa,Tx,Ty,now,xr,yr;
     double P;
     pconv pc;
     unsigned long lock_ctl = 0, lock_win = 0;
@@ -495,8 +498,9 @@ double* calc_blow(double *ires ,unsigned long nires)
 
     for(i = 0 ; i < max_count ; i++){
 	if( i == 0 ){
-	    x1 = x2 = 0.0;
-	    y1 = y2 = y0Lip; /* the shutter starts at its rest opening */
+	    /* both motions start at their rest openings */
+	    x1 = x2 = gLip*cos(sa);
+	    y1 = y2 = gLip*sin(sa);
 	    p = 0.0;
 	}else{
 	    x2 = x1;
@@ -531,8 +535,8 @@ double* calc_blow(double *ires ,unsigned long nires)
 		switch( lock_par ){
 		case 'g': /* a wider rest opening lowers the pitch (~ -250 cents/mm) */
 		    d = c/300.0; if( d > 0.02 ) d = 0.02; if( d < -0.02 ) d = -0.02;
-		    y0Lip += d*0.001;
-		    if( y0Lip < 0 ) y0Lip = 0;
+		    gLip += d*0.001;
+		    if( gLip < 0 ) gLip = 0;
 		    break;
 		case 'Q': /* a higher Q lowers the pitch (~ -30 cents per unit) */
 		    d = c/40.0; if( d > 0.2 ) d = 0.2; if( d < -0.2 ) d = -0.2;
@@ -557,7 +561,7 @@ double* calc_blow(double *ires ,unsigned long nires)
 	    if( lockfp )
 		fprintf(lockfp,"%.3f,%.1f,%.3f,%.3f,%.2f,%.2f,%.4f\n",now,P,f,f0,
 			f0 > 0 ? c : 0.0,rms,
-			lock_par == 'g' ? y0Lip*1000 : lock_par == 'Q' ? QLip
+			lock_par == 'g' ? gLip*1000 : lock_par == 'Q' ? QLip
 			: lock_par == 'H' ? HLip*1000 : f);
 	}
 	if( fs != fp && lock_freq <= 0 ){ /* also with -L negative */
@@ -576,17 +580,22 @@ double* calc_blow(double *ires ,unsigned long nires)
 
 	Tx = mL + nLip*dt + kx*dt*dt;
 	Ty = mL + nLip*dt + ky*dt*dt;
+	/* rest opening -g split by the spring angle (-L -j g may change it) */
+	xr = gLip*cos(sa);
+	yr = gLip*sin(sa);
 
 #if 1
 	/* 2-dimensional model */
-	x = ( WLip*HLip*dt*dt*(P-p) + (2*mL+nLip*dt)*x1 - mL*x2 )/Tx;
+	/* the outward spring pulls back to the rest opening xr */
+	x = ( WLip*HLip*dt*dt*(P-p) + kx*dt*dt*xr
+	      + (2*mL+nLip*dt)*x1 - mL*x2 )/Tx;
 	/* vertical (shutter) motion: the jet through the aperture has the
 	   Bernoulli pressure P - rho v^2/2 = p (the jet separates at the
 	   exit), the mouth side of the lip has P, so the net force
 	   -W*D*(P-p) closes the lips when the pressure difference (and the
 	   speed of the jet) grows.  The spring pulls back to the rest
-	   opening y0Lip.  (Up to 1.4.0 the force was +W*D*p around 0.) */
-	y = ( -WLip*DLip*dt*dt*(P-p) + ky*dt*dt*y0Lip
+	   opening yr.  (Up to 1.4.0 the force was +W*D*p around 0.) */
+	y = ( -WLip*DLip*dt*dt*(P-p) + ky*dt*dt*yr
 	      + (2*mL+nLip*dt)*y1 - mL*y2 )/Ty;
 	
 	/* if( x < 0 && y < 0 ) 
@@ -719,7 +728,7 @@ double measure_f0( const double* x, unsigned long n, double target )
  * -F: try lip parameters in short trials, then make the sound with the
  * candidates nearest to target_freq until one of them stays steady and
  * within target_tol for the whole duration.  Returns the sound (NULL when
- * none did) and sets sprng_angle, y0Lip, fs, fp.
+ * none did) and sets sprng_angle, gLip, fs, fp.
  */
 typedef struct { double A, g, s, c; } lip_cand;
 
@@ -734,7 +743,7 @@ static void try_lip( double* ires, unsigned long nires, double A, double g,
 {
     double *pl, f;
 
-    sprng_angle = A; y0Lip = g; fs = fp = s;
+    sprng_angle = A; gLip = g; fs = fp = s;
     pl = calc_blow(ires,nires);
     f = measure_f0(pl,max_count,target_freq);
     free(pl);
@@ -752,7 +761,7 @@ double* search_lip( double* ires, unsigned long nires )
 {
     static const double angles[] = { 45, 60, 70, 75 };
     static const double gaps[] = { 0.5e-3, 1.0e-3, 1.5e-3 };
-    double save_ts = ts, A0 = sprng_angle, g0 = y0Lip, ratio, *pl, f, c;
+    double save_ts = ts, A0 = sprng_angle, g0 = gLip, ratio, *pl, f, c;
     double best_c = 1e9, best_f = 0.0;
     lip_cand *cand = NULL, bestc = { 0, 0, 0, 0 };
     int ia, ig, na, ng, nc = 0, cap = 0, i, n0, tried = 0;
@@ -788,7 +797,7 @@ double* search_lip( double* ires, unsigned long nires )
     /* make the sound with the nearest candidates */
     ts = save_ts;
     for( i = 0; i < nc && tried < 8 && fabs(cand[i].c) <= target_tol; i++, tried++ ){
-	sprng_angle = cand[i].A; y0Lip = cand[i].g; fs = fp = cand[i].s;
+	sprng_angle = cand[i].A; gLip = cand[i].g; fs = fp = cand[i].s;
 	fprintf(stderr,"trying -A %g -g %g -s %.1f (trial %+.1f cents)\n",
 		cand[i].A, cand[i].g*1000, cand[i].s, cand[i].c);
 	pl = calc_blow(ires,nires);
@@ -1041,7 +1050,7 @@ int main( int argc, char* argv[])
 	exit(255);
     }
     
-    sprintf(header,"Pb:%f,HLip:%f,DLip:%f,WLip:%f,nLip:%f,QLip:%f,CDia:%f,y0Lip:%f,angle:%f,ts:%f,fs:%f,fp:%f,ires:%s",Pb,HLip,DLip,WLip,nLip,QLip,CDia,y0Lip,sprng_angle,ts,fs,fp,fname);
+    sprintf(header,"Pb:%f,HLip:%f,DLip:%f,WLip:%f,nLip:%f,QLip:%f,CDia:%f,gLip:%f,angle:%f,ts:%f,fs:%f,fp:%f,ires:%s",Pb,HLip,DLip,WLip,nLip,QLip,CDia,gLip,sprng_angle,ts,fs,fp,fname);
 
     write_wav(fout,&common,blow16,header);
     fclose(fout);
