@@ -150,7 +150,7 @@ the input name with `.wav`).  `blow` models the lip as a resonating oscillator
 (`-Y` makes its spring nonlinear; `-P` blowing pressure in Pa, `-H/-D/-W` lip dimensions, `-C` cup
 diameter, `-n` viscosity, `-Q`, `-s/-p` start/end lip frequency, `-a` attack
 time, `-t` duration, `-S` amplitude limit factor, `-A` spring angle, `-g` rest
-opening of the vertical motion in mm, `-F`/`-T` target frequency and tolerance, `-N` convolution length in samples,
+opening of the lip in mm (split by `-A`), `-F`/`-T` target frequency and tolerance, `-N` convolution length in samples,
 default the whole impulse response).  `-o` names the output file.  `blow -h`
 prints all options.
 
@@ -175,13 +175,22 @@ lip of `blow` moves in two directions, whose springs share the stiffness of
 common, so their resonances are $f_s\sqrt{\cos A}$ and $f_s\sqrt{\sin A}$):
 
 * front-back (outward): the blowing pressure $P$ against the mouthpiece
-  pressure $p$ pushes the lip open ($W H (P-p)$).  Such a valve sounds
-  **above** its own resonance;
+  pressure $p$ pushes the lip open ($W H (P-p)$).  The spring pulls back to
+  the rest opening $g\cos A$.  Such a valve sounds **above** its own
+  resonance;
 * vertical (shutter): the jet through the aperture has the Bernoulli pressure
   $P - \rho v^2/2 = p$, the mouth side of the lip has $P$, so the force
   $-W D (P-p)$ closes the lips more when the pressure difference, and the
-  speed of the jet, grows.  The spring pulls back to the rest opening `-g`
-  (default 0.5 mm).  This motion sounds **below** its own resonance.
+  speed of the jet, grows.  The spring pulls back to the rest opening $g\sin A$.
+  This motion sounds **below** its own resonance.
+
+The rest opening `-g` (default 0.5 mm) is one aperture, split by the spring
+angle: $g\cos A$ front-back and $g\sin A$ vertical.  `-A 0` is the
+one-degree-of-freedom outward-striking lip with an opening $g$ at rest, as in
+the literature, and `-A 90` a shutter alone.  Up to 1.7.1 `-g` was the opening
+of the vertical motion only (the front-back motion was closed at rest), so the
+numbers below and in [evaluation](evaluation.md), which were calculated
+then, change with this version.
 
 With the defaults (`-A 45 -g 0.5`) the low register is dominated by the
 outward motion, because the closing force exceeds the rest opening: set the

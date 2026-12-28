@@ -28,7 +28,7 @@
 #define PI 3.14159265358979323846
 
 static double HLip = 0.005, WLip = 0.01, DLip = 0.003, CDia = 0.02;
-static double nLip = 0.01, QLip = 10.0, y0Lip = 0.5E-3, angle = 45.0;
+static double nLip = 0.01, QLip = 10.0, gLip = 0.5E-3, angle = 45.0;
 static double fs = 100.0, fp = 1000.0, cstep = 5.0, Pmax = 3000.0;
 static double fmax_osc = 2000.0, rate = 0.0;
 
@@ -127,8 +127,9 @@ static double complex lip_adm(double w,double P,double flip)
 
     if( fabs(kx) < 1e-12*kL ) kx = 0;
     if( fabs(ky) < 1e-12*kL ) ky = 0;
-    x0 = (kx > 0) ? WLip*HLip*P/kx : 0.0;
-    y0 = (ky > 0) ? y0Lip - WLip*DLip*P/ky : 0.0;
+    /* the rest opening -g is split by the spring angle, as in blow */
+    x0 = (kx > 0) ? gLip*cos(a) + WLip*HLip*P/kx : 0.0;
+    y0 = (ky > 0) ? gLip*sin(a) - WLip*DLip*P/ky : 0.0;
     if( y0 < 0 ) y0 = 0;
     h0 = sqrt(x0*x0 + y0*y0);
     if( h0 <= 0 ) return 0;
@@ -203,7 +204,7 @@ int main(int argc,char *argv[])
 	case 'n': nLip = atof(optarg); break;
 	case 'Q': QLip = atof(optarg); break;
 	case 'A': angle = atof(optarg); break;
-	case 'g': y0Lip = atof(optarg)/1000.0; break;
+	case 'g': gLip = atof(optarg)/1000.0; break;
 	case 's': fs = atof(optarg); break;
 	case 'p': fp = atof(optarg); break;
 	case 'c': cstep = atof(optarg); break;

@@ -36,6 +36,7 @@ English: [`docs/en`](docs/en/) · 日本語: [`docs/ja`](docs/ja/)
 | Extended mensur (variables, tone holes, valves) | [zmensur](docs/en/zmensur.md) | [拡張メンズール](docs/ja/zmensur.md) |
 | Theory and equations | [theory](docs/en/theory.md) | [理論](docs/ja/theory.md) |
 | How easily notes speak (`lipstab`, `blow`) | [evaluation](docs/en/evaluation.md) | [発音のしやすさの評価](docs/ja/evaluation.md) |
+| Lip models compared with the 1-DOF outward lip | [lip models](docs/en/lip-models.md) | [唇モデルの比較](docs/ja/lip-models.md) |
 | Sample data | [samples](docs/en/samples.md) | [サンプルデータ](docs/ja/samples.md) |
 | Regression tests | [testing](docs/en/testing.md) | [テスト](docs/ja/testing.md) |
 
