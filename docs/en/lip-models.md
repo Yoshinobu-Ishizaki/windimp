@@ -19,7 +19,9 @@ to it, and what `lipstab` gives with each setting.  The Japanese page
 With `-A 0` the vertical spring vanishes and windimp's lip is the 1-DOF
 outward lip with $h_0 = g$: `lipstab` drops the vertical motion, and `blow`
 holds it shut (likewise the front-back motion at `-A 90`).  What is then left
-to differ from the papers is the mass law and $Q$ (section 2.1).  The surface density is $\mu = m/(W H)$, so a fixed
+to differ from the papers is the mass law and $Q$ (section 2.1).  The
+equations also differ in how the resonator is coupled and in what happens
+when the lips close (section 5).  The surface density is $\mu = m/(W H)$, so a fixed
 $\mu$ needs $n = \mu W H\,2\pi f_s / Q$ for each lip frequency.
 
 ## 2. Thresholds and pitch on `samplehorn.imp`
@@ -116,6 +118,100 @@ The rows of the loop are `flip,n,fres,Pth,fosc,cents,win`; Pth is the lowest
 `Pth` of each resonance, and cents the lowest `cents` among the rows with
 `win` = 1.
 
+## 5. Other differences, and which model to use
+
+The differences that the table of section 1 leaves out, read from the
+equations in `src/blow.c` and `src/lipstab.c`.  The numbers in this section
+come from the equations, not from runs of `lipstab` or `blow`.
+
+### 5.1 How the resonator is coupled
+
+The papers use $P(j\omega) = Z_\text{in}(j\omega)\,U(j\omega)$ with the
+acoustic impedance $Z_\text{in}$ (Pa·s/m³).  windimp's `calcimp` writes
+$S_1 Z_\text{in}$ (multiplied by the area of the first section,
+[theory](theory.md) section 6), and `blow` and `lipstab` divide it by the cup
+area $C_s = \pi C^2/4$ (`-C`, default 20 mm).  The lips therefore see
+
+$$
+\frac{S_1}{C_s}\,Z_\text{in}
+$$
+
+which equals the papers' impedance only when `-C` is the first diameter of
+the bore.  `samplehorn.men` starts at 17 mm, so the default `-C 20` gives a
+factor $(17/20)^2 = 0.72$ (`model202611_Bb.men`, 21.37 mm: 1.14).  The
+Petiot-like column of section 2 was computed with the default `-C` and
+carries this factor.  How much it moves the thresholds has not been
+computed yet.
+
+### 5.2 When the lips close
+
+| | windimp | papers |
+|---|---|---|
+| displacement | $x$, $y$ clipped at 0 (no contact force, no rebound) | $h$ may go negative (the lips overlap); no contact force |
+| flow | $u = 0$ when $\sqrt{x^2+y^2} = 0$ | $u = 0$ for $h < 0$ |
+| other | upper limits `-x`/`-y`, nonlinear spring `-Y` ($k\,(1 + (x^2+y^2)/Y^2)$) | none |
+
+The motion while the lips are shut differs, so the waveform at large
+amplitude and the closed time can differ.  The threshold comes from the
+linearization around the static state and does not depend on this.
+Mohamed et al. (2024), from the same group, also only set the flow to zero
+with $\theta(y) = (|y| + y)/2$ and do not clip the displacement.
+
+### 5.3 Natural frequency when `-A` is neither 0 nor 90
+
+Dividing the front-back equation by $m$, the spring is $k\cos A$, so the
+natural angular frequency and $Q$ of that motion are
+
+$$
+\omega_x = \omega_s\sqrt{\cos A},\qquad Q_x = Q\sqrt{\cos A}
+$$
+
+(replace $\cos$ by $\sin$ for the vertical motion).  The lip frequency given
+by `-s` is the natural frequency of a motion only at `-A 0` and `-A 90`; at
+the default `-A 45` both motions have 0.84 times the `-s` frequency, and 0.84
+times $Q$.  How this relates to the advice for `blow` in [tools](tools.md)
+to set the lip 20–25 % below the resonance has not been checked.
+
+### 5.4 How the parameters follow the lip frequency
+
+When the lip frequency changes, windimp keeps $\sqrt{mk} = nQ$ (the
+mechanical impedance of the lip) and the damping $n$ fixed; the papers keep
+the surface density $\mu_l$ and $Q_l$ fixed.  Per unit area:
+
+| quantity (per area) | papers | windimp (`-A 0`) |
+|---|---|---|
+| surface density | $\mu_l$ (fixed) | $nQ/(\omega_s W H) \propto 1/f_s$ |
+| stiffness | $\mu_l \omega_l^2 \propto f_l^2$ | $nQ\omega_s/(W H) \propto f_s$ |
+| damping | $\mu_l \omega_l / Q_l \propto f_l$ | $n/(W H)$ (fixed) |
+| static opening by the mouth pressure $P$ | $P/(\mu_l \omega_l^2) \propto 1/f_l^2$ | $P\,W H/k \propto 1/f_s$ |
+
+With the usual values (papers: $\mu_l = 1.3$ kg/m², $Q_l = 5$; windimp:
+$n = 0.01$, $Q = 10$, $W = 10$ mm, $H = 5$ mm) the two surface densities meet
+at about 245 Hz.  The static opening is for $P = 2000$ Pa in both.
+
+| lip frequency (Hz) | surface density papers / windimp (kg/m²) | stiffness papers / windimp (MN/m³) | damping papers / windimp (N·s/m³) | static opening papers / windimp (mm) |
+|---|---|---|---|---|
+| 100 | 1.3 / 3.18 | 0.51 / 1.26 | 163 / 200 | 3.90 / 1.59 |
+| 245 | 1.3 / 1.30 | 3.08 / 3.08 | 400 / 200 | 0.65 / 0.65 |
+| 500 | 1.3 / 0.64 | 12.8 / 6.28 | 817 / 200 | 0.16 / 0.32 |
+| 1000 | 1.3 / 0.32 | 51.3 / 12.6 | 1634 / 200 | 0.04 / 0.16 |
+
+At 1000 Hz the papers' lip is about 4 times stiffer than windimp's and opens
+a quarter as much under the mouth pressure, which is why a fixed surface
+density raises the thresholds of the high resonances in section 2.1.
+
+### 5.5 Which model to use
+
+| purpose | model | setting and caveats |
+|---|---|---|
+| compare with the thresholds or regimes of Petiot, Fréour, Velut et al. | papers' | the Petiot-like setting of section 2, plus `-C` equal to the first diameter of the bore (5.1) |
+| rank instruments by measured impedances | papers' | `lipstab` reads `freq,real,imag` rows, so measured values multiplied by $S_1$ should work (not tried) |
+| compare design variants of a bore | both | `calcimp` feeds both directly; some measures change direction with the lip setting ([evaluation](evaluation.md) 3.0.2), so run the papers' model alongside |
+| play the high register (above the 7th resonance) at realistic mouth pressures | windimp's | keep $m \propto 1/f$; which is closer to real lips is not settled |
+| study how a player adjusts the lips by ear | windimp's | `blow -L`, `-j`, `-K`, `-R`, `-F`; the virtual players of the papers have fixed parameters |
+| valves sounding below the resonance, or mixed with the outward motion | windimp's | vary `-A` from 0 to 90; the papers' model is outward only |
+| closed time or waveform at large amplitude | choose by purpose and state which | section 5.2 |
+
 ## References
 
 - J.-F. Petiot, M. Roatta, V. Fréour, K. Arimoto, "Contribution of machine
@@ -124,3 +220,6 @@ The rows of the loop are `flip,n,fres,Pth,fosc,cents,win`; Pth is the lowest
 - J.-F. Petiot, V. Fréour, K. Arimoto, "Numerical design of a trumpet
   leadpipe: from the numerical model to the evaluation of the hardware
   prototype", Forum Acusticum 2025.
+- M. Mohamed, V. Fréour, C. Vergez, K. Arimoto, V. Emiya, B. Cochelin,
+  "Prediction of trumpet performance descriptors using machine learning",
+  Acta Acustica 8, 65 (2024).
